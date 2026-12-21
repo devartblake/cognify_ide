@@ -125,7 +125,7 @@ jobs:
         run: sudo apt update -y && sudo apt install -y build-essential pkg-config libx11-dev libx11-xcb-dev libxkbfile-dev libnotify-bin libkrb5-dev libsecret-1-dev xvfb libgtk-3-0 libgbm1
 
       - name: Install Electron headers
-        run: node build/npm/preinstall.ts
+        run: pnpm run preinstall
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
