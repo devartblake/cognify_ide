@@ -21,6 +21,10 @@ What Cognify IDE doesn't do yet, or does differently from what you might expect,
 - **Flutter projects target the web only.** The Flutter template builds and runs a Flutter web app; mobile and desktop targets aren't set up.
 - **The preview doesn't reload by itself.** After you save, FastAPI and ASP.NET Core restart or hot-reload the app and Next.js reloads its page, but the preview tab needs a refresh (**Ctrl+R**). Flutter's web server needs a restart. See [Run and preview](DevDocs/Guides/RUN_AND_PREVIEW.md).
 - **In Restricted Mode** (a folder you haven't trusted), Cognify doesn't offer Run or the project's tasks, and Project Cognition reads only manifests and workflows. Trust the folder to use them.
+- **A new project can open in Restricted Mode.** Cognify IDE doesn't ask whether you trust a folder when it opens; it shows a banner at the top. If a project you've just created has no **▶ Run** in the status bar, choose **Manage** in the banner and trust the folder. Found in the release-candidate checks; a fix is planned after the MVP.
+- **ASP.NET Core projects need the .NET 10 SDK on this machine.** The template pins .NET 10. With only a newer SDK installed (for example 11.0), New Project and Check Environment still say "Ready", but Run stops with "stopped before it was ready" and the terminal asks for 10.0.100. Install the .NET 10 SDK, or create the project in a Dev Container.
+- **The Flutter preview is blank the first time.** The preview opens before Flutter's first web build is done. Wait until the terminal lists Flutter's key commands, then refresh the preview (**Ctrl+R**).
+- **In a Dev Container, Stop doesn't end the app.** The status bar goes back to **▶ Run**, but the app keeps answering on its port. **Cognify: Stop Environment** stops the container and the app with it.
 - **No cloud workspaces or deployment.** Projects run on your machine or in a local Dev Container (Docker Desktop). Cloud workspaces and publishing are v1.5 candidates.
 
 ## Product
