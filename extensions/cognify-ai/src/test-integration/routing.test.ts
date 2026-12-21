@@ -504,6 +504,7 @@ suite('Cognify router (integration, fake vendors)', () => {
 				{
 					answered: text.startsWith('answer from copilot'),
 					footerRole: text.includes('role **Tutor**') && text.includes('task `explain`'),
+					footerInput: /input [1-9]\d* tokens/.test(text),
 					footerLink: text.includes('command:cognify.ai.explainRoute'),
 					metadata: [result.metadata?.cognify.role, result.metadata?.cognify.task, result.metadata?.cognify.servedBy?.vendor, result.metadata?.cognify.handoff],
 					audit: audit.map(r => [r.role, r.task, r.outcome, r.servedBy?.vendor]),
@@ -512,6 +513,7 @@ suite('Cognify router (integration, fake vendors)', () => {
 				{
 					answered: true,
 					footerRole: true,
+					footerInput: true,
 					footerLink: true,
 					metadata: ['tutor', 'explain', 'copilot', undefined],
 					audit: [['tutor', 'explain', 'success', 'copilot']],

@@ -4,6 +4,12 @@ Changes to the built-in Cognify AI extension, newest first. The extension is ver
 
 ## [Unreleased]
 
+### Fixed
+
+- **Trust for a new project (#119):** New Project notes the folder it created in global state (`cognify.newProject.created.v1`, valid for ten minutes); `onboarding.ts` asks to trust it when that folder opens untrusted, through `vscode.workspace.requestWorkspaceTrust` (the `workspaceTrust` proposal). `pickProject` asks for trust in the same way.
+- **ASP.NET Core template (#116):** `global.json` rolls forward to a newer SDK (`latestMajor`), and both projects set `RollForward` to `Major`. Snapshot updated.
+- **Footer:** `formatTraceFooter` adds the input size when it isn't 0.
+
 ### Added
 
 - **MVP scenario test (S6-06):** `src/test-integration/mvp.test.ts` runs the MVP end to end with real runtimes and fake vendors: New Project (FastAPI, host), install and test, Run and preview, `/guide` and `/fix` with the project context, Stop. Opt-in with `COGNIFY_TEST_MVP=1`; on in `Cognify (dev)`, with a Python virtual environment.

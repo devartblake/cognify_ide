@@ -1,6 +1,6 @@
 # Sprint 7: Cognify Visual Identity
 
-- **Status:** Proposed (2026-11-06). Starts after the MVP release (Sprint 6, `cognify-v0.1.0`). Waiting on the owner's brand inputs (S7-01) and decisions D1–D6 below.
+- **Status:** **Started 2026-12-21**, the day `cognify-v0.1.0` was released (proposed 2026-11-06). The first step is the owner's: the brand inputs (S7-01) and decisions D1–D6 below. Until then, the fixes carried from the release-candidate checks (#116 to #119, and the two follow-ups in [`MVP_CERTIFICATION.md`](../Quality/MVP_CERTIFICATION.md), section 4.1) are worked on `dev`.
 - **Duration:** 1–2 weeks, depending on how much workbench change the owner chooses (D4).
 - **Why:** the owner wants Cognify to have its own UI and UX, not a VS Code look-alike. The installed MVP launches as Cognify IDE with Cognify icons, but the theme, layout, start page and most of the chrome are upstream's defaults.
 - **Inputs:**
