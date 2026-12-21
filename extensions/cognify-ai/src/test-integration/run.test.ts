@@ -68,6 +68,24 @@ suite('Run Project (S5-04, S5-05)', () => {
 		assert.ok((await vscode.commands.getCommands(true)).includes('cognify.project.run'));
 	});
 
+	test('an app that answers after Run stopped waiting still becomes running (#117)', async () => {
+		const port = await freePort();
+		const folder = hostProject(root, 'late', ['server.js'], [port], {
+			'server.js': `setTimeout(() => require('http').createServer((q, r) => r.end('hello')).listen(${port}, '127.0.0.1'), 4000);`,
+		});
+		const first = await api.runProject(folder, { timeoutMs: 1_000 });
+		const deadline = Date.now() + 30_000;
+		while (api.projectRunState(folder).state !== 'running' && Date.now() < deadline) {
+			await new Promise(resolve => setTimeout(resolve, 250));
+		}
+		const later = api.projectRunState(folder);
+		await api.stopProject(folder);
+		assert.deepStrictEqual({ first, later }, {
+			first: { outcome: 'timeout', port },
+			later: { state: 'running', port, url: `http://localhost:${port}/` },
+		});
+	});
+
 	test('a port already in use, an app that never answers, and an app that exits early', async () => {
 		const busyPort = await freePort();
 		const busy = createServer(() => { });

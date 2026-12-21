@@ -29,7 +29,7 @@ In the desktop app, the preview is the integrated browser, in a tab beside the e
 | What you see | What to do |
 |---|---|
 | **"Port … is already in use"** | Another app is using the port. Stop it (or choose **Open What Is Running** to see what it is), then run again. |
-| **"… didn't answer on port … yet"** | The app may still be starting: the first run installs or compiles things. Wait, then choose **Open Preview Anyway**. If it keeps failing, look at the terminal for errors, or choose **Check Environment**. |
+| **"… didn't answer on port … yet"** | The app may still be starting: the first run installs or compiles things. The preview opens by itself when the app answers; **Open Preview Anyway** opens it at once. If it keeps failing, look at the terminal for errors, or choose **Check Environment**. |
 | **"… stopped before it was ready"** | The app crashed while starting. The terminal shows why. Select the error and ask **Fix with Cognify**, or `@cognify /fix` with the error pasted. |
 | **The preview shows an old page** | Refresh it (Ctrl+R, Cmd+R on macOS). For Flutter, stop and run the app again after a change. |
 | **The preview tab doesn't refresh by itself** | Expected for now: refresh it after a change (see the table above). See [`KNOWN_LIMITATIONS.md`](../../KNOWN_LIMITATIONS.md). |

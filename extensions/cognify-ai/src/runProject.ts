@@ -10,7 +10,7 @@
 import * as vscode from 'vscode';
 import { EnvironmentRunners, pickProject, projectTasks } from './environmentTasks';
 import { readProjectFile } from './environments/managedLocal';
-import { isPortInUse, waitForHttp } from './environments/portProbe';
+import { isPortInUse, type ReadyCheck, waitForHttp } from './environments/portProbe';
 import { openPreview, PreviewSurface } from './preview';
 import type { RoleLog } from './roles';
 
@@ -31,6 +31,8 @@ export type RunState = { readonly state: 'stopped' } | { readonly state: 'starti
 export interface RunOptions {
 	/** How long to wait for the app to answer; defaults to 60 s on the host, 120 s in a Dev Container. */
 	readonly timeoutMs?: number;
+	/** How long to keep watching an app that didn't answer in time; defaults to 15 minutes. */
+	readonly lateTimeoutMs?: number;
 	readonly runners?: EnvironmentRunners;
 }
 
@@ -39,6 +41,8 @@ interface ActiveRun {
 	readonly abort: AbortController;
 	readonly port?: number;
 	url?: string;
+	/** The app didn't answer within Run's wait and is still watched. */
+	watchingLate?: boolean;
 }
 
 /** The running app of each project folder. */
@@ -98,16 +102,39 @@ export class ProjectRunner implements vscode.Disposable {
 			return { outcome: 'noPreview' };
 		}
 		const timeoutMs = options.timeoutMs ?? (project.environment === 'container' ? 120_000 : 60_000);
-		const state = await waitForHttp(port, { timeoutMs, signal: run.abort.signal });
+		const state = await waitForHttp(port, { timeoutMs, ready: project.ready, signal: run.abort.signal });
 		if (state === 'aborted') {
 			return { outcome: 'ended' };
 		}
 		if (state === 'timeout') {
+			if (!run.watchingLate) {
+				run.watchingLate = true;
+				void this.watchLate(run, port, project.ready, options.lateTimeoutMs ?? 15 * 60_000);
+			}
 			return { outcome: 'timeout', port };
 		}
-		run.url = `http://localhost:${port}/`;
-		this.onDidChangeEmitter.fire();
-		return { outcome: 'running', port, url: run.url, surface: await openPreview(vscode.Uri.parse(run.url)) };
+		const url = this.markRunning(run, port);
+		return { outcome: 'running', port, url, surface: await openPreview(vscode.Uri.parse(url)) };
+	}
+
+	private markRunning(run: ActiveRun, port: number): string {
+		if (!run.url) {
+			run.url = `http://localhost:${port}/`;
+			this.onDidChangeEmitter.fire();
+		}
+		return run.url;
+	}
+
+	/**
+	 * A slow first start (a cold Dev Container, for one) can outlast Run's wait. The app is watched
+	 * on, so that the status bar and the preview follow once it answers.
+	 */
+	private async watchLate(run: ActiveRun, port: number, ready: ReadyCheck | undefined, timeoutMs: number): Promise<void> {
+		const state = await waitForHttp(port, { timeoutMs, intervalMs: 1_000, ready, signal: run.abort.signal });
+		run.watchingLate = false;
+		if (state === 'ready' && !run.url) {
+			await openPreview(vscode.Uri.parse(this.markRunning(run, port)));
+		}
 	}
 
 	/** Ends the app's task. Resolves once the task has ended. */
@@ -160,7 +187,7 @@ async function runCommand(runner: ProjectRunner, log: RoleLog): Promise<void> {
 		case 'timeout': {
 			const preview = vscode.l10n.t('Open Preview Anyway');
 			const check = vscode.l10n.t('Check Environment');
-			const answer = await vscode.window.showWarningMessage(vscode.l10n.t('{0} didn\'t answer on port {1} yet. It may still be starting; check its terminal for errors.', picked.folder.name, result.port), preview, check);
+			const answer = await vscode.window.showWarningMessage(vscode.l10n.t('{0} didn\'t answer on port {1} yet. It may still be starting: the preview opens when it answers. Check its terminal for errors.', picked.folder.name, result.port), preview, check);
 			if (answer === preview) {
 				await openPreview(vscode.Uri.parse(`http://localhost:${result.port}/`));
 			} else if (answer === check) {

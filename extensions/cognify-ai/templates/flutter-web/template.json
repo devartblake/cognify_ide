@@ -39,5 +39,9 @@
 	},
 	"ports": [
 		8080
-	]
+	],
+	"ready": {
+		"path": "/main_module.bootstrap.js",
+		"contains": ".dart.lib.js"
+	}
 }

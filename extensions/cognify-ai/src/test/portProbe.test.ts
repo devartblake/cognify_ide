@@ -33,6 +33,24 @@ describe('port probe (S5-04)', () => {
 		}
 	});
 
+	test('a ready check waits for the built app, and a server that never passes it is ready at the deadline (#117)', async () => {
+		// Like Flutter's dev server: answers at once, and lists the app's scripts only once it has compiled.
+		let built = false;
+		const server = createHttpServer((request, response) => response.end(request.url === '/bootstrap.js' && built ? 'scripts: main.dart.lib.js' : 'scripts: none'));
+		await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+		const { port } = server.address() as AddressInfo;
+		setTimeout(() => built = true, 400);
+		try {
+			const started = Date.now();
+			const state = await waitForHttp(port, { timeoutMs: 5_000, intervalMs: 100, ready: { path: '/bootstrap.js', contains: '.dart.lib.js' } });
+			const waited = Date.now() - started;
+			const neverPasses = await waitForHttp(port, { timeoutMs: 500, intervalMs: 100, ready: { path: '/bootstrap.js', contains: 'no such text' } });
+			assert.deepStrictEqual({ state, waited: waited >= 350 && waited < 4_000, neverPasses }, { state: 'ready', waited: true, neverPasses: 'ready' });
+		} finally {
+			server.close();
+		}
+	});
+
 	test('an open port that never answers HTTP is not ready; nothing listening times out; abort stops the wait', async () => {
 		// Accepts TCP connections but never writes a response, like a dev server still compiling.
 		const silent = createTcpServer(() => { });

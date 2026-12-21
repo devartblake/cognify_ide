@@ -23,8 +23,8 @@ What Cognify IDE doesn't do yet, or does differently from what you might expect,
 - **In Restricted Mode** (a folder you haven't trusted), Cognify doesn't offer Run or the project's tasks, and Project Cognition reads only manifests and workflows. Trust the folder to use them.
 - **In `cognify-v0.1.0`, a new project can open in Restricted Mode.** That release doesn't ask whether you trust the folder New Project created; it shows a banner at the top. If the project has no **▶ Run** in the status bar, choose **Manage** in the banner and trust the folder. Fixed after 0.1.0: the new project's window asks once (#119).
 - **In `cognify-v0.1.0`, ASP.NET Core projects need the .NET 10 SDK on this machine.** With only a newer SDK installed (for example 11.0), New Project and Check Environment say "Ready", but Run stops with "stopped before it was ready". Install the .NET 10 SDK, or create the project in a Dev Container. Fixed after 0.1.0: new projects build with a newer SDK too (#116).
-- **The Flutter preview is blank the first time.** The preview opens before Flutter's first web build is done. Wait until the terminal lists Flutter's key commands, then refresh the preview (**Ctrl+R**).
-- **In a Dev Container, Stop doesn't end the app.** The status bar goes back to **▶ Run**, but the app keeps answering on its port. **Cognify: Stop Environment** stops the container and the app with it.
+- **In cognify-v0.1.0, the Flutter preview is blank the first time.** The preview opens before Flutter's first web build is done. Wait until the terminal lists Flutter's key commands, then refresh the preview (**Ctrl+R**). Fixed after 0.1.0 for new projects; see the [changelog](CHANGELOG.md) for the line to add to an older project.
+- **In cognify-v0.1.0, Stop doesn't end the app in a Dev Container.** The status bar goes back to **▶ Run**, but the app keeps answering on its port. **Cognify: Stop Environment** stops the container and the app with it. Fixed after 0.1.0.
 - **No cloud workspaces or deployment.** Projects run on your machine or in a local Dev Container (Docker Desktop). Cloud workspaces and publishing are v1.5 candidates.
 
 ## Product
