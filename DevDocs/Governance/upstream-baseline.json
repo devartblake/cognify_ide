@@ -1,21 +1,21 @@
 {
 	"schemaVersion": 1,
-	"recordedAt": "2026-11-05",
+	"recordedAt": "2026-12-21",
 	"downstream": {
 		"branch": "dev",
-		"baselineCommit": "bbc07ccf43a00ded99fab76e69bcda683c1a7dd3",
-		"importBranch": "vendor/sync-2026-11-05-2"
+		"baselineCommit": "f526112f858e51d421b2a097b4f8e5c47c405f7c",
+		"importBranch": "vendor/sync-2026-12-21"
 	},
 	"upstream": {
 		"repository": "microsoft/vscode",
-		"importedCommit": "37a810122e886264b40e69a0c505b5a92e6f3a18",
-		"observedMainCommit": "37a810122e886264b40e69a0c505b5a92e6f3a18"
+		"importedCommit": "7c72ad73f2ddda8ff3036e6e7ec7d6e1e5e7295e",
+		"observedMainCommit": "7c72ad73f2ddda8ff3036e6e7ec7d6e1e5e7295e"
 	},
 	"runtime": {
-		"codeOssVersion": "1.146.0",
-		"nodeVersion": "24.22.1",
-		"electronVersion": "43.8.6",
-		"packageManager": "pnpm@12.16.0"
+		"codeOssVersion": "1.152.0",
+		"nodeVersion": "24.23.0",
+		"electronVersion": "45.8.2",
+		"packageManager": "pnpm@12.26.0"
 	},
 	"customizationZones": [
 		"DevDocs/**",
@@ -45,7 +45,7 @@
 		"pnpm run typecheck-client",
 		"pnpm run transpile-client",
 		"pnpm run test-node",
-		"pnpm exec eslint extensions/cognify-ai scripts/cognify",
+		"pnpm run oxlint extensions/cognify-ai scripts/cognify build/cognify",
 		"pnpm -C extensions/cognify-ai run typecheck-test && pnpm -C extensions/cognify-ai test",
 		"xvfb-run -a pnpm -C extensions/cognify-ai run test-integration"
 	],

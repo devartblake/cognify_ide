@@ -11,7 +11,7 @@
 import * as assert from 'assert';
 import { readdirSync, readFileSync } from 'fs';
 import 'mocha';
-import { join, relative, sep } from 'path';
+import { join, relative, sep, resolve } from 'path';
 import * as vscode from 'vscode';
 
 /** Lists the files under a folder, relative to it, with forward slashes; none if it's missing. */
@@ -52,7 +52,8 @@ suite('Shipped build (S6-16)', () => {
 		const templates = (folder: string) => listFiles(join(folder, 'templates')).filter(file => file.split('/')[1] === 'files');
 		const changedTemplateFiles = templates(sources).filter(file => readFileSync(join(sources, 'templates', file), 'utf8') !== readFileSync(join(extension.extensionPath, 'templates', file), 'utf8'));
 		assert.deepStrictEqual({
-			extensionPath: extension.extensionPath,
+			// Compared as resolved paths: Git Bash on Windows passes the expected one with forward slashes.
+			extensionPath: resolve(extension.extensionPath),
 			main: extension.packageJSON.main,
 			active: extension.isActive,
 			api: typeof api?.indexOnOpen,
@@ -68,7 +69,7 @@ suite('Shipped build (S6-16)', () => {
 			// The built-in Copilot extension loads with only the node_modules its VSIX ships (S6-01).
 			copilot: process.env.COGNIFY_SMOKE_COPILOT ? await copilotActivates() : undefined,
 		}, {
-			extensionPath: process.env.COGNIFY_SMOKE_EXTENSION_PATH,
+			extensionPath: resolve(process.env.COGNIFY_SMOKE_EXTENSION_PATH!),
 			main: `./${built}/extension`,
 			active: true,
 			api: 'function',

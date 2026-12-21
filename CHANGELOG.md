@@ -8,6 +8,10 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
 
+### Changed
+
+- **Upstream import.** Cognify IDE is now based on Code - OSS 1.152.0 (microsoft/vscode `7c72ad7`), up from 1.146.0, with Electron 45.8.2. See [`UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md) for what the import changed. `cognify-v0.1.0` stays certified against the earlier baseline.
+
 ### Fixed
 
 - **A new project is ready to run (#119).** The window that opens a project New Project has just created asks once whether to trust the folder; before, it opened in Restricted Mode with only a banner and no **▶ Run**. **Cognify: Run Project** and the other project commands now ask for trust too, instead of showing a message that passes.

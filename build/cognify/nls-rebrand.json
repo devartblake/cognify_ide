@@ -1,26 +1,6 @@
 {
 	"$comment": "Cognify NLS override layer (R-02). Maintained with node scripts/cognify/nls-rebrand.mts; see DevDocs/Governance/REBRANDING_PLAN.md.",
 	"messages": {
-		"extensions/copilot/package.nls.json#github.copilot.config.chat.agent.modelDetails.enabled": {
-			"from": "Show model details (model name and request multiplier) on Copilot CLI agent chat responses. Requires VS Code reload to update already loaded sessions.",
-			"to": "Show model details (model name and request multiplier) on Copilot CLI agent chat responses. Requires Cognify IDE reload to update already loaded sessions."
-		},
-		"extensions/copilot/package.nls.json#github.copilot.config.cli.autoModel.enabled": {
-			"from": "Enable the Auto model option in Copilot CLI, which automatically selects the best model for each request. Requires VS Code reload.",
-			"to": "Enable the Auto model option in Copilot CLI, which automatically selects the best model for each request. Requires Cognify IDE reload."
-		},
-		"extensions/copilot/package.nls.json#github.copilot.config.cli.lazyLoadSessionItem.enabled": {
-			"from": "Enable lazy loading of session items in Copilot CLI. Requires VS Code reload.",
-			"to": "Enable lazy loading of session items in Copilot CLI. Requires Cognify IDE reload."
-		},
-		"extensions/copilot/package.nls.json#github.copilot.config.cli.sessionController.enabled": {
-			"from": "Enable the new session controller API for Copilot CLI. Requires VS Code reload.",
-			"to": "Enable the new session controller API for Copilot CLI. Requires Cognify IDE reload."
-		},
-		"extensions/copilot/package.nls.json#github.copilot.config.cli.sessionControllerForSessionsApp.enabled": {
-			"from": "Enable the new session controller API for Sessions App. Requires VS Code reload.",
-			"to": "Enable the new session controller API for Sessions App. Requires Cognify IDE reload."
-		},
 		"extensions/copilot/package.nls.json#github.copilot.config.cli.terminalLinks.enabled": {
 			"from": "Enable advanced clickable file links in Copilot CLI terminals. Resolves relative paths against session state directories. Requires VS Code reload.",
 			"to": "Enable advanced clickable file links in Copilot CLI terminals. Resolves relative paths against session state directories. Requires Cognify IDE reload."
@@ -173,9 +153,13 @@
 			"from": "Kimbie dark theme for Visual Studio Code",
 			"to": "Kimbie dark theme for Cognify IDE"
 		},
+		"extensions/theme-modern-icons/package.nls.json#colorThemeLabel": {
+			"from": "VS Code Modern Color Icons",
+			"to": "Cognify IDE Modern Color Icons"
+		},
 		"extensions/theme-modern-icons/package.nls.json#description": {
-			"from": "A modern file icon theme for Visual Studio Code",
-			"to": "A modern file icon theme for Cognify IDE"
+			"from": "Modern monochrome and color file icon themes for Visual Studio Code",
+			"to": "Modern monochrome and color file icon themes for Cognify IDE"
 		},
 		"extensions/theme-modern-icons/package.nls.json#displayName": {
 			"from": "VS Code Modern File Icons",
@@ -289,6 +273,10 @@
 			"from": "Configure whether VS Code uses the Agent Host Copilot SDK instead of the local harness for new editor chat sessions.",
 			"to": "Configure whether Cognify IDE uses the Agent Host Copilot SDK instead of the local harness for new editor chat sessions."
 		},
+		"vs/platform/agentHost/common/agentHostPolicyReadiness#policyGap.customizations": {
+			"from": "Copilot managed settings restrict runtime discovery, including executable Copilot extensions, but values delivered only through VS Code policy do not reach those paths and standalone instructions still lack equivalent runtime coverage.",
+			"to": "Copilot managed settings restrict runtime discovery, including executable Copilot extensions, but values delivered only through Cognify IDE policy do not reach those paths and standalone instructions still lack equivalent runtime coverage."
+		},
 		"vs/platform/agentHost/common/agentHostPolicyReadiness#policyGap.managedHooks": {
 			"from": "Shared prompt discovery filters hooks, but the VS Code-only requirement is not delivered to runtime file hooks. Runtime-native managed-hook and SDK callback behavior needs separate verification.",
 			"to": "Shared prompt discovery filters hooks, but the Cognify IDE-only requirement is not delivered to runtime file hooks. Runtime-native managed-hook and SDK callback behavior needs separate verification."
@@ -321,6 +309,34 @@
 			"from": "Whether VS Code's global auto-approve setting is enabled. When `true`, every tool call is auto-approved, equivalent to a session using Allow all.",
 			"to": "Whether Cognify IDE's global auto-approve setting is enabled. When `true`, every tool call is auto-approved, equivalent to a session using Allow all."
 		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.hooksEnabled.description": {
+			"from": "Whether VS Code's `chat.useHooks` setting allows hooks. When `false`, Copilot sessions run no repository, user, plugin or custom agent hooks. Managed policy hooks, and hooks of plugins that managed policy requires, still run.",
+			"to": "Whether Cognify IDE's `chat.useHooks` setting allows hooks. When `false`, Copilot sessions run no repository, user, plugin or custom agent hooks. Managed policy hooks, and hooks of plugins that managed policy requires, still run."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.mcpGalleryServiceUrl.description": {
+			"from": "The MCP Gallery service URL configured in VS Code. The agent host downloads MCP server details for installation from this gallery itself, including when it is on a private network. Empty when no gallery is configured.",
+			"to": "The MCP Gallery service URL configured in Cognify IDE. The agent host downloads MCP server details for installation from this gallery itself, including when it is on a private network. Empty when no gallery is configured."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.nextActionPredictionHarnessAnswerQuestions.description": {
+			"from": "VS Code's `chat.nextActionPrediction.harness.answerQuestions` setting: whether, in autopilot, Next Action Prediction answers the agent's questions with the reply it predicts, instead of telling the agent the user is not available.",
+			"to": "Cognify IDE's `chat.nextActionPrediction.harness.answerQuestions` setting: whether, in autopilot, Next Action Prediction answers the agent's questions with the reply it predicts, instead of telling the agent the user is not available."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.nextActionPredictionHarnessApplySteers.description": {
+			"from": "VS Code's `chat.nextActionPrediction.harness.applySteers` setting: whether, in autopilot, Next Action Prediction sends its steers to the running agent itself.",
+			"to": "Cognify IDE's `chat.nextActionPrediction.harness.applySteers` setting: whether, in autopilot, Next Action Prediction sends its steers to the running agent itself."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.nextActionPredictionWorkIq.description": {
+			"from": "VS Code's `chat.nextActionPrediction.workiq.enabled` setting: the `workIq` option.",
+			"to": "Cognify IDE's `chat.nextActionPrediction.workiq.enabled` setting: the `workIq` option."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.resumeSessions.afterRestart": {
+			"from": "Continue working sessions after VS Code restarts itself, for example to install an update, but not after it quits.",
+			"to": "Continue working sessions after Cognify IDE restarts itself, for example to install an update, but not after it quits."
+		},
+		"vs/platform/agentHost/common/agentHostSchema#agentHost.config.resumeSessions.afterShutdown": {
+			"from": "Continue working sessions whenever VS Code starts again after it shut down, including after it quits.",
+			"to": "Continue working sessions whenever Cognify IDE starts again after it shut down, including after it quits."
+		},
 		"vs/platform/agentHost/common/agentHostStarter.config.contribution#chat.agentHost.claudeAgent.enabled.policy": {
 			"from": "Enable Claude Agent sessions in VS Code. Start and resume agentic coding sessions powered by Anthropic Claude Agent SDK directly in the editor. Uses your existing Copilot subscription.",
 			"to": "Enable Claude Agent sessions in Cognify IDE. Start and resume agentic coding sessions powered by Anthropic Claude Agent SDK directly in the editor. Uses your existing Copilot subscription."
@@ -329,17 +345,45 @@
 			"from": "Enable Codex Agent sessions in VS Code. Start and resume agentic coding sessions powered by OpenAI Codex. Usage can be routed through GitHub Copilot or authenticated directly with an OpenAI account.",
 			"to": "Enable Codex Agent sessions in Cognify IDE. Start and resume agentic coding sessions powered by OpenAI Codex. Usage can be routed through GitHub Copilot or authenticated directly with an OpenAI account."
 		},
+		"vs/platform/agentHost/common/agentHostStarter.config.contribution#chat.agentHost.resumeSessionsAfterRestart": {
+			"from": "Controls when local Copilot sessions that are working as VS Code shuts down continue automatically once it has started again. VS Code doesn't ask for confirmation before such a shutdown while only these sessions are working. Sessions waiting for your input, such as a confirmation or an answer, don't continue.",
+			"to": "Controls when local Copilot sessions that are working as Cognify IDE shuts down continue automatically once it has started again. Cognify IDE doesn't ask for confirmation before such a shutdown while only these sessions are working. Sessions waiting for your input, such as a confirmation or an answer, don't continue."
+		},
+		"vs/platform/agentHost/common/agentHostStarter.config.contribution#chat.copilot.modelRouter.enabled": {
+			"from": "When enabled, Copilot in Agent Host sessions offers each model router in `~/.agents/model-routers/` and `~/.copilot/model-routers/` as a model. A router picks a model for each turn from the routes you write. The routers on this machine are also registered with the remote agent hosts that VS Code connects to directly, such as over SSH, a tunnel, WSL or a dev container, so that sessions there offer them too. Every client connected to such a host can read the text of a registered router. Routers are not registered with a machine reached through GitHub Environments, which offers the routers in its own folders. The built-in `model-router` skill can write and check routers.",
+			"to": "When enabled, Copilot in Agent Host sessions offers each model router in `~/.agents/model-routers/` and `~/.copilot/model-routers/` as a model. A router picks a model for each turn from the routes you write. The routers on this machine are also registered with the remote agent hosts that Cognify IDE connects to directly, such as over SSH, a tunnel, WSL or a dev container, so that sessions there offer them too. Every client connected to such a host can read the text of a registered router. Routers are not registered with a machine reached through GitHub Environments, which offers the routers in its own folders. The built-in `model-router` skill can write and check routers."
+		},
 		"vs/platform/agentHost/common/copilotCliConfig#agentHost.config.localModelLlamaServerPath.description": {
 			"from": "Absolute path to the llama-server executable that serves on-device models. VS Code doesn't install llama.cpp.",
 			"to": "Absolute path to the llama-server executable that serves on-device models. Cognify IDE doesn't install llama.cpp."
+		},
+		"vs/platform/agentHost/common/copilotCliConfig#agentHost.config.m365Enabled.description": {
+			"from": "Requested enablement of Microsoft 365 Copilot access and account choice for Copilot Agent Host sessions. Requires restarting VS Code; changing this value must not switch an active account or service.",
+			"to": "Requested enablement of Microsoft 365 Copilot access and account choice for Copilot Agent Host sessions. Requires restarting Cognify IDE; changing this value must not switch an active account or service."
 		},
 		"vs/platform/agentHost/common/copilotCliConfig#agentHost.config.modelCapabilityOverrides.availableTools.description": {
 			"from": "When set, only matching tools are available to sessions on this model. Patterns: bare tool names, `builtin:*` or `builtin:<name>` (Copilot runtime tools), `mcp:*` or `mcp:<name>` (MCP server tools), and `custom:*` or `custom:<name>` (every tool VS Code registers with the SDK, including the agent host's own terminal tools); a bare `*` expands to all three sources. Applied when the session launches or resumes.",
 			"to": "When set, only matching tools are available to sessions on this model. Patterns: bare tool names, `builtin:*` or `builtin:<name>` (Copilot runtime tools), `mcp:*` or `mcp:<name>` (MCP server tools), and `custom:*` or `custom:<name>` (every tool Cognify IDE registers with the SDK, including the agent host's own terminal tools); a bare `*` expands to all three sources. Applied when the session launches or resumes."
 		},
-		"vs/platform/agentHost/common/copilotCliConfig#agentHost.config.toolSearchEnabled.description": {
-			"from": "When enabled, Copilot SDK sessions defer MCP and non-core VS Code tools behind a tool-search tool so the model discovers them on demand instead of loading every tool definition up front.",
-			"to": "When enabled, Copilot SDK sessions defer MCP and non-core Cognify IDE tools behind a tool-search tool so the model discovers them on demand instead of loading every tool definition up front."
+		"vs/platform/agentHost/common/meta/vscode/agentShellAuthenticationMeta#shellAuthentication.unsupportedClient": {
+			"from": "To keep the answer out of the chat, answer this prompt in the latest version of VS Code. Here you can only cancel it.",
+			"to": "To keep the answer out of the chat, answer this prompt in the latest version of Cognify IDE. Here you can only cancel it."
+		},
+		"vs/platform/agentHost/common/wslRemoteAgentHost#wslServerLibrariesOutdated": {
+			"from": "The VS Code server can't run in '{0}' because the distribution's system libraries are too old ({1} not found). Update the distribution's packages, upgrading to a newer release if needed, then connect again.",
+			"to": "The remote server can't run in '{0}' because the distribution's system libraries are too old ({1} not found). Update the distribution's packages, upgrading to a newer release if needed, then connect again."
+		},
+		"vs/platform/agentHost/common/wslRemoteAgentHost#wslServerLibraryMissing": {
+			"from": "The VS Code server can't run in '{0}' because {1} is missing. Install the package that provides it in the distribution as root, then connect again.",
+			"to": "The remote server can't run in '{0}' because {1} is missing. Install the package that provides it in the distribution as root, then connect again."
+		},
+		"vs/platform/agentHost/common/wslRemoteAgentHost#wslServerLibraryOutdated": {
+			"from": "The VS Code server can't run in '{0}' because the distribution's {1} is too old ({2} not found). Update the distribution's packages, upgrading to a newer release if needed, then connect again.",
+			"to": "The remote server can't run in '{0}' because the distribution's {1} is too old ({2} not found). Update the distribution's packages, upgrading to a newer release if needed, then connect again."
+		},
+		"vs/platform/agentHost/node/copilot/copilotRuntimeOpenSsl#copilot.openSslLoadFailed": {
+			"from": "Copilot couldn't load OpenSSL on this Linux machine: {0}. If you use the VS Code snap, update VS Code; otherwise, reinstall OpenSSL 3. Then restart the agent host.",
+			"to": "Copilot couldn't load OpenSSL on this Linux machine: {0}. If you use the Cognify IDE snap, update Cognify IDE; otherwise, reinstall OpenSSL 3. Then restart the agent host."
 		},
 		"vs/platform/agentHost/node/copilot/copilotSessionSandbox#copilot.permission.grant.unsupportedClient": {
 			"from": "This client did not save the sandbox path grant. Update VS Code and retry.",
@@ -361,9 +405,29 @@
 			"from": "{0} was stopped because VS Code couldn't record its server process on disk. Select Retry to try again.",
 			"to": "{0} was stopped because Cognify IDE couldn't record its server process on disk. Select Retry to try again."
 		},
+		"vs/platform/agentHost/node/devContainerAgentHostService#devContainerAgentHost.cliUploadFailed": {
+			"from": "Failed to copy the VS Code CLI into the Dev Container (exit {0}): {1}",
+			"to": "Failed to copy the remote CLI into the Dev Container (exit {0}): {1}"
+		},
 		"vs/platform/agentHost/node/devContainerAgentHostService#devContainerAgentHost.containerSessionCheckFailed": {
 			"from": "Unable to check active VS Code sessions in Dev Container '{0}' (exit {1}): {2}",
 			"to": "Unable to check active Cognify IDE sessions in Dev Container '{0}' (exit {1}): {2}"
+		},
+		"vs/platform/agentHost/node/devContainerAgentHostService#devContainerAgentHost.downloadingCliOutside": {
+			"from": "The Dev Container could not download the VS Code CLI. Downloading it outside the container...\n",
+			"to": "The Dev Container could not download the remote CLI. Downloading it outside the container...\n"
+		},
+		"vs/platform/agentHost/node/wslRemoteAgentHostService#wslCliDownloadFailed": {
+			"from": "Failed to download the VS Code CLI on this computer from {0}: {1}",
+			"to": "Failed to download the remote CLI on this computer from {0}: {1}"
+		},
+		"vs/platform/agentHost/node/wslRemoteAgentHostService#wslMissingLibraries": {
+			"from": "The VS Code server can't run in '{0}' without {1}. Install the libstdc++ and libgcc packages in the distribution as root, then connect again.",
+			"to": "The remote server can't run in '{0}' without {1}. Install the libstdc++ and libgcc packages in the distribution as root, then connect again."
+		},
+		"vs/platform/agentHost/node/wslRemoteAgentHostService#wslMissingLibrariesApk": {
+			"from": "The VS Code server can't run in '{0}' without {1}. Install the libstdc++ package in the distribution as root with '{2}', then connect again.",
+			"to": "The remote server can't run in '{0}' without {1}. Install the libstdc++ package in the distribution as root with '{2}', then connect again."
 		},
 		"vs/platform/extensionManagement/node/extensionManagementService#restartCode": {
 			"from": "Please restart VS Code before reinstalling {0}.",
@@ -389,10 +453,6 @@
 			"from": "Show a reminder to update once this version of VS Code is two months old. The reminder is shown at most once a month.",
 			"to": "Show a reminder to update once this version of Cognify IDE is two months old. The reminder is shown at most once a month."
 		},
-		"vs/sessions/browser/parts/sessionRemoteConnection#sessionRemoteHost.incompatibleDescription": {
-			"from": "{0} is incompatible with this version of Visual Studio Code.",
-			"to": "{0} is incompatible with this version of Cognify IDE."
-		},
 		"vs/sessions/browser/sessionsSignInDialog#sessions.returnToVSCodeEditor": {
 			"from": "Return to VS Code Editor",
 			"to": "Return to Cognify IDE Editor"
@@ -401,33 +461,41 @@
 			"from": "Open in VS Code Editor Window",
 			"to": "Open in Cognify IDE Editor Window"
 		},
-		"vs/sessions/common/sessionApplication#application.vscode": {
-			"from": "VS Code",
-			"to": "Cognify IDE"
+		"vs/sessions/browser/widget/openInVSCodeWidget#openInVSCodeIcon": {
+			"from": "Icon for the Open in VS Code button in the title bar.",
+			"to": "Icon for the Open in Cognify IDE button in the title bar."
+		},
+		"vs/sessions/browser/widget/openInVSCodeWidget#openInVSCodeInsidersIcon": {
+			"from": "Icon for the Open in VS Code Insiders button in the title bar.",
+			"to": "Icon for the Open in Cognify IDE button of pre-release builds in the title bar."
 		},
 		"vs/sessions/contrib/applyCommitsToParentRepo/browser/applyChangesToParentRepo#openInVSCode": {
 			"from": "Open in VS Code",
 			"to": "Open in Cognify IDE"
 		},
-		"vs/sessions/contrib/automations/browser/providerAutomationService#automationStopUnavailable": {
+		"vs/sessions/contrib/automations/browser/automationRunHistory#automationRunStopUnavailable": {
 			"from": "This automation run cannot be stopped from VS Code.",
 			"to": "This automation run cannot be stopped from Cognify IDE."
 		},
-		"vs/sessions/contrib/chat/browser/chat.contribution#chat.agentSessions.backgroundType.codicons.detail": {
-			"from": "Use a theme-aware pattern of built-in VS Code icons.",
-			"to": "Use a theme-aware pattern of built-in icons."
+		"vs/sessions/contrib/automations/browser/automationsModalPresentation#automations.modal.schedule.cronUnknown": {
+			"from": "Uses a cron expression that VS Code cannot describe.",
+			"to": "Uses a cron expression that Cognify IDE cannot describe."
+		},
+		"vs/sessions/contrib/automations/browser/automationsModalPresentation#automations.modal.schedule.customSentence": {
+			"from": "Uses a schedule that VS Code cannot show.",
+			"to": "Uses a schedule that Cognify IDE cannot show."
+		},
+		"vs/sessions/contrib/automations/browser/automationsModalWidget#automations.modal.cloudDescription": {
+			"from": "Your automations that run on GitHub, even when VS Code is closed.",
+			"to": "Your automations that run on GitHub, even when Cognify IDE is closed."
+		},
+		"vs/sessions/contrib/automations/browser/automationsModalWidget#automations.modal.onlyEnabledDescription": {
+			"from": "Automations that are on and haven't ended, including ones on a host VS Code can't reach right now",
+			"to": "Automations that are on and haven't ended, including ones on a host Cognify IDE can't reach right now"
 		},
 		"vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp#sessionsChat.sessionApplicationHover": {
 			"from": "A session created outside VS Code names its application in the session hover. Focus the hover, then use Tab to reach Created in and Enter or Space to open Filter Sessions with Created In focused. Use Right Arrow to open that submenu. The application remains visible after the session becomes a regular session.",
 			"to": "A session created outside Cognify IDE names its application in the session hover. Focus the hover, then use Tab to reach Created in and Enter or Space to open Filter Sessions with Created In focused. Use Right Arrow to open that submenu. The application remains visible after the session becomes a regular session."
-		},
-		"vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp#sessionsChat.sessionCreationFilters": {
-			"from": "Created In lists the applications that created sessions, grouped by This Computer, Cloud, and each remote host, with the environment in each application's name. VS Code is always offered for each available environment, even before you create a session there. Other applications are listed after a session created in them is discovered. Only applications from included environments are listed. Excluding an environment hides its applications without changing their selections; including it again restores them. Other list filters do not remove application choices. Included remote hosts retain their applications while cached sessions remain, even when disconnected. If no environments are included, select an environment first.",
-			"to": "Created In lists the applications that created sessions, grouped by This Computer, Cloud, and each remote host, with the environment in each application's name. Cognify IDE is always offered for each available environment, even before you create a session there. Other applications are listed after a session created in them is discovered. Only applications from included environments are listed. Excluding an environment hides its applications without changing their selections; including it again restores them. Other list filters do not remove application choices. Included remote hosts retain their applications while cached sessions remain, even when disconnected. If no environments are included, select an environment first."
-		},
-		"vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp#sessionsChat.sessionFilters": {
-			"from": "The Environment, Created In, and Harness submenus filter the Sessions list. Checked options are included. On This Computer and remote hosts, applications other than VS Code are hidden by default. Slack and Teams applications in Cloud are also hidden by default. Show Done, or Show Archived depending on your settings, includes archived sessions. Reset Filters restores these defaults and shows an Undo notice at the bottom of the Sessions list that restores your previous filters. On desktop, Compact View and Collapse All Groups are available from the Sessions More Actions menu. On phone, use Sort and Find to navigate the list.",
-			"to": "The Environment, Created In, and Harness submenus filter the Sessions list. Checked options are included. On This Computer and remote hosts, applications other than Cognify IDE are hidden by default. Slack and Teams applications in Cloud are also hidden by default. Show Done, or Show Archived depending on your settings, includes archived sessions. Reset Filters restores these defaults and shows an Undo notice at the bottom of the Sessions list that restores your previous filters. On desktop, Compact View and Collapse All Groups are available from the Sessions More Actions menu. On phone, use Sort and Find to navigate the list."
 		},
 		"vs/sessions/contrib/chat/browser/sessionsChatAccessibilityHelp#sessionsChat.systemWideKeybindingTip": {
 			"from": "A chat tip can offer Ctrl+Cmd+A as a system-wide shortcut for opening the Agents window while VS Code is running, even when another application is active. Use Tab or Shift+Tab to reach Enable, then press Enter or Space to add the shortcut to your user keybindings.",
@@ -438,8 +506,8 @@
 			"to": "Press Shift+F10 on an installed extension to open its actions, which enable or disable it, restart extensions when required, and uninstall it. Uninstalling an extension here also uninstalls it from Cognify IDE, so you are asked to confirm it first, unless you chose not to be asked again. The {0} setting turns the confirmation back on."
 		},
 		"vs/sessions/contrib/extensions/browser/agentsWindowExtensionsAccessibilityHelp#agentsWindowExtensions.help.marketplace": {
-			"from": "Typing in the search box also searches the Marketplace. Installed extensions are read with the install count and rating that the Marketplace reports for them. Extensions it finds that aren't installed are listed under Marketplace, which expands with each new search, with their publisher, install count, and rating. Press Space or Enter on one to install it. To install another version, such as a pre-release, press Tab to move to its Install button, then the Right Arrow key to move to the menu of other versions. Installing an extension here also installs it in VS Code, and enables it in the Agents window. If an extension can't be installed, for example because your organization doesn't allow it, it has a warning that says why, which is read as part of the extension. If the Marketplace can't be searched, a warning on the search box says that only installed extensions are shown.",
-			"to": "Typing in the search box also searches the Marketplace. Installed extensions are read with the install count and rating that the Marketplace reports for them. Extensions it finds that aren't installed are listed under Marketplace, which expands with each new search, with their publisher, install count, and rating. Press Space or Enter on one to install it. To install another version, such as a pre-release, press Tab to move to its Install button, then the Right Arrow key to move to the menu of other versions. Installing an extension here also installs it in Cognify IDE, and enables it in the Agents window. If an extension can't be installed, for example because your organization doesn't allow it, it has a warning that says why, which is read as part of the extension. If the Marketplace can't be searched, a warning on the search box says that only installed extensions are shown."
+			"from": "Typing in the search box also searches the Marketplace. Installed extensions are read with the install count and rating that the Marketplace reports for them. Extensions it finds that aren't installed are listed under Marketplace, which expands with each new search, with their publisher, install count, and rating. Press Space on one to install it. To install another version, such as a pre-release, press Tab to move to its Install button, then the Right Arrow key to move to the menu of other versions. Installing an extension here also installs it in VS Code, and enables it in the Agents window. Like installed extensions, extensions that haven't declared support for the Agents window and contribute features that it doesn't support have a warning, and so do extensions that can't be installed, for example because your organization doesn't allow it. The warning says why, and is read as part of the extension. If the Marketplace can't be searched, a warning on the search box says that only installed extensions are shown.",
+			"to": "Typing in the search box also searches the Marketplace. Installed extensions are read with the install count and rating that the Marketplace reports for them. Extensions it finds that aren't installed are listed under Marketplace, which expands with each new search, with their publisher, install count, and rating. Press Space on one to install it. To install another version, such as a pre-release, press Tab to move to its Install button, then the Right Arrow key to move to the menu of other versions. Installing an extension here also installs it in Cognify IDE, and enables it in the Agents window. Like installed extensions, extensions that haven't declared support for the Agents window and contribute features that it doesn't support have a warning, and so do extensions that can't be installed, for example because your organization doesn't allow it. The warning says why, and is read as part of the extension. If the Marketplace can't be searched, a warning on the search box says that only installed extensions are shown."
 		},
 		"vs/sessions/contrib/extensions/browser/agentsWindowExtensionsAccessibilityHelp#agentsWindowExtensions.help.marketplaceRequiresSignIn": {
 			"from": "The search box also searches the Marketplace once you sign in to it from the Extensions view in VS Code. Until then, only installed extensions are shown.",
@@ -448,6 +516,10 @@
 		"vs/sessions/contrib/extensions/browser/agentsWindowExtensionsAccessibilityHelp#agentsWindowExtensions.help.overview": {
 			"from": "You are in the Extensions section of Agent Customizations. It lists the extensions installed in VS Code and whether each one runs in the Agents window. Enabling or disabling an extension here only affects the Agents window.",
 			"to": "You are in the Extensions section of Agent Customizations. It lists the extensions installed in Cognify IDE and whether each one runs in the Agents window. Enabling or disabling an extension here only affects the Agents window."
+		},
+		"vs/sessions/contrib/extensions/browser/agentsWindowExtensionsAccessibilityHelp#agentsWindowExtensions.help.page": {
+			"from": "Press Enter on an extension to open its page in place of the list, like the extension editor in VS Code. The page shows the extension's details, features, changelog, and dependencies, and its actions, such as to install, enable or disable, or uninstall it. Installing an extension from its page also enables it in the Agents window, and uninstalling it also asks you to confirm it first. Opening an extension's page moves the focus to the Back to Extensions button before the section title. Press Tab to move through the page, and press Enter on the Back to Extensions button, or use Go Back{0}, to return to the list.",
+			"to": "Press Enter on an extension to open its page in place of the list, like the extension editor in Cognify IDE. The page shows the extension's details, features, changelog, and dependencies, and its actions, such as to install, enable or disable, or uninstall it. Installing an extension from its page also enables it in the Agents window, and uninstalling it also asks you to confirm it first. Opening an extension's page moves the focus to the Back to Extensions button before the section title. Press Tab to move through the page, and press Enter on the Back to Extensions button, or use Go Back{0}, to return to the list."
 		},
 		"vs/sessions/contrib/extensions/browser/agentsWindowExtensionsWidget#agentsWindowExtensions.confirmUninstallDetail": {
 			"from": "Uninstalling it here also uninstalls it from VS Code.",
@@ -489,25 +561,9 @@
 			"from": "Open VS Code",
 			"to": "Open Cognify IDE"
 		},
-		"vs/sessions/contrib/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.customSchedule": {
-			"from": "This automation uses a schedule that cannot be edited in VS Code.",
-			"to": "This automation uses a schedule that cannot be edited in Cognify IDE."
-		},
-		"vs/sessions/contrib/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.syncedCustomizationDescription": {
-			"from": "Customizations synced from VS Code.",
-			"to": "Customizations synced from Cognify IDE."
-		},
-		"vs/sessions/contrib/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.syncedCustomizations": {
-			"from": "VS Code Customizations",
-			"to": "Cognify IDE Customizations"
-		},
-		"vs/sessions/contrib/providers/copilotChatSessions/browser/cloudAutomationStore#cloudAutomations.unsupportedEdit": {
-			"from": "This automation uses triggers that cannot be edited in VS Code. Open it on GitHub.",
-			"to": "This automation uses triggers that cannot be edited in Cognify IDE. Open it on GitHub."
-		},
-		"vs/sessions/contrib/providers/remoteAgentHost/browser/cloudSandboxAgentHostContribution#cloudSandbox.incompatible": {
-			"from": "This environment is incompatible with this version of Visual Studio Code.",
-			"to": "This environment is incompatible with this version of Cognify IDE."
+		"vs/sessions/contrib/providers/remoteAgentHost/browser/mobileHostPickerSheet#hostPicker.add.step.open": {
+			"from": "On your computer, open the Agents window in VS Code.",
+			"to": "On your computer, open the Agents window in Cognify IDE."
 		},
 		"vs/sessions/contrib/providers/remoteAgentHost/browser/remoteAgentHost.contribution#chat.remoteAgentHosts": {
 			"from": "A list of WebSocket remote agent host addresses to connect to (e.g. \"localhost:3000\"). SSH remote agent host details are managed by VS Code.",
@@ -517,17 +573,21 @@
 			"from": "This remote Agent Host does not support Dev Container sessions. Update VS Code on the remote machine.",
 			"to": "This remote Agent Host does not support Dev Container sessions. Update Cognify IDE on the remote machine."
 		},
-		"vs/sessions/contrib/sessions/browser/sessions.contribution#sessions.list.externalApplicationBadge": {
-			"from": "Controls where sessions created in an application other than VS Code show the creating application.",
-			"to": "Controls where sessions created in an application other than Cognify IDE show the creating application."
+		"vs/sessions/contrib/providers/remoteAgentHost/electron-browser/devContainerAgentHostConnector.contribution#devContainerEnvironment.unsupportedHost": {
+			"from": "This remote Agent Host does not support Dev Container environments. Update VS Code on the remote machine.",
+			"to": "This remote Agent Host does not support Dev Container environments. Update Cognify IDE on the remote machine."
+		},
+		"vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remoteAgentHostLocationPreferenceCommand#remoteAgentHostLocation.onlyEditorBound": {
+			"from": "Agents on your remote hosts run in the VS Code window that shares them. To let agents run in the background, turn on Remote Tunnel Access with Install as a service on the remote computer.",
+			"to": "Agents on your remote hosts run in the Cognify IDE window that shares them. To let agents run in the background, turn on Remote Tunnel Access with Install as a service on the remote computer."
+		},
+		"vs/sessions/contrib/providers/remoteAgentHost/electron-browser/remotes.contribution#remotes.help.runBehavior": {
+			"from": "SSH and Dev Tunnel rows offer Configure Agent Run Behavior, except Dev Tunnels shared by a VS Code window without the tunnel service, whose agents always run in that window. Under Preferred run behavior, your saved choice is selected, or Run in the Background if no choice is saved. Run in the Background is for tasks you want to leave running. Choose Use Remote VS Code to use an open window on the remote computer when available. Agents in that window stop when it closes. Keep the remote computer awake and online while agents work. If a Dev Tunnel is shared by VS Code, keep that remote window open to stay connected. Saved preference marks the saved choice; the selected card shows your changes. Select Save to keep the choice for the next connection without connecting. For a connected environment, select Save and Reconnect to apply the choice immediately. Existing sessions are not moved. Save progress and completion are announced and shown by the action icon. Failures appear below the buttons. Select Cancel, Back, or Escape to discard changes and return to the overview.",
+			"to": "SSH and Dev Tunnel rows offer Configure Agent Run Behavior, except Dev Tunnels shared by a Cognify IDE window without the tunnel service, whose agents always run in that window. Under Preferred run behavior, your saved choice is selected, or Run in the Background if no choice is saved. Run in the Background is for tasks you want to leave running. Choose Use Remote Cognify IDE to use an open window on the remote computer when available. Agents in that window stop when it closes. Keep the remote computer awake and online while agents work. If a Dev Tunnel is shared by Cognify IDE, keep that remote window open to stay connected. Saved preference marks the saved choice; the selected card shows your changes. Select Save to keep the choice for the next connection without connecting. For a connected environment, select Save and Reconnect to apply the choice immediately. Existing sessions are not moved. Save progress and completion are announced and shown by the action icon. Failures appear below the buttons. Select Cancel, Back, or Escape to discard changes and return to the overview."
 		},
 		"vs/sessions/contrib/sessions/browser/views/automationsAccessibility#automationsCustomView.help.cloudHistory": {
 			"from": "Cloud history shows the repository, status, and last updated time even when no local session is available. When a cloud run has a session on GitHub that is not yet loaded in VS Code, click its row, or Tab to its title and press Enter or Space, to open that exact session. Tab to a row's toolbar and use Left Arrow and Right Arrow to reach Open on GitHub and Stop when supported. Archive or Mark as Done is unavailable until the cloud run and its conversation have finished. It changes local session state, not the task on GitHub. Stop requests remote cancellation; the status changes when GitHub reports it. Follow-up requests show conversation progress and restart bounded history discovery. Use Refresh in the view header to reload definitions and history. Active cloud runs refresh every 15 seconds without moving the history rows; idle definitions do not poll.",
 			"to": "Cloud history shows the repository, status, and last updated time even when no local session is available. When a cloud run has a session on GitHub that is not yet loaded in Cognify IDE, click its row, or Tab to its title and press Enter or Space, to open that exact session. Tab to a row's toolbar and use Left Arrow and Right Arrow to reach Open on GitHub and Stop when supported. Archive or Mark as Done is unavailable until the cloud run and its conversation have finished. It changes local session state, not the task on GitHub. Stop requests remote cancellation; the status changes when GitHub reports it. Follow-up requests show conversation progress and restart bounded history discovery. Use Refresh in the view header to reload definitions and history. Active cloud runs refresh every 15 seconds without moving the history rows; idle definitions do not poll."
-		},
-		"vs/sessions/contrib/sessions/browser/views/automationsView#automationRunStopUnavailable": {
-			"from": "This automation run cannot be stopped from VS Code.",
-			"to": "This automation run cannot be stopped from Cognify IDE."
 		},
 		"vs/sessions/electron-browser/actions/vscodeActions#openVSCodeWindow": {
 			"from": "Open VS Code Window",
@@ -553,41 +613,25 @@
 			"from": "`${appName}`: e.g. VS Code.",
 			"to": "`${appName}`: e.g. Cognify IDE."
 		},
+		"vs/workbench/browser/workbench.contribution#editorNewWindowDimensions": {
+			"from": "Controls the dimensions of editor windows opened with commands such as **Move Editor into New Window**. Editors dragged out of the window open where they are dropped. Use {0} to control the dimensions of new VS Code windows.",
+			"to": "Controls the dimensions of editor windows opened with commands such as **Move Editor into New Window**. Editors dragged out of the window open where they are dropped. Use {0} to control the dimensions of new Cognify IDE windows."
+		},
 		"vs/workbench/browser/workbench.contribution#modernUIFrostedGlassOpacity": {
 			"from": "Controls how see-through frosted glass backgrounds are, from 50% to 100%. Lower values reveal more of the blurred content behind them; higher values make the background more solid. Text and controls stay unchanged. Requires {0} and does not override reduced transparency settings in your operating system or VS Code.",
 			"to": "Controls how see-through frosted glass backgrounds are, from 50% to 100%. Lower values reveal more of the blurred content behind them; higher values make the background more solid. Text and controls stay unchanged. Requires {0} and does not override reduced transparency settings in your operating system or Cognify IDE."
-		},
-		"vs/workbench/contrib/agentsVoice/browser/components/confirmationComponent#agentsVoice.openInVSCode": {
-			"from": "Open in VS Code",
-			"to": "Open in Cognify IDE"
-		},
-		"vs/workbench/contrib/agentsVoice/browser/components/onboardingComponent#agentsVoice.miniViewSuffix": {
-			"from": "to multitask while VS Code is not in the foreground.",
-			"to": "to multitask while Cognify IDE is not in the foreground."
-		},
-		"vs/workbench/contrib/agentsVoice/browser/components/sessionListComponent#agentsVoice.openInVSCode": {
-			"from": "Open in VS Code",
-			"to": "Open in Cognify IDE"
 		},
 		"vs/workbench/contrib/browserView/electron-browser/features/browserEditorEmulationFeatures#browser.userAgent.prompt": {
 			"from": "User agent string (leave empty for VS Code default)",
 			"to": "User agent string (leave empty for Cognify IDE default)"
 		},
-		"vs/workbench/contrib/chat/browser/actions/chatAccessibilityHelp#chat.cloudSandboxEarlyPreparation": {
-			"from": "When {0} is enabled, typing in a new Cloud chat, with or without a repository, can prepare cloud resources in the background. Your message is not sent and no conversation is added to the session list until you press Send. Send waits for pending preparation and reuses it when possible, otherwise it can continue without early preparation. While the window is running, VS Code attempts to release unused preparation after five minutes, when you change repositories, or when you turn the setting off.",
-			"to": "When {0} is enabled, typing in a new Cloud chat, with or without a repository, can prepare cloud resources in the background. Your message is not sent and no conversation is added to the session list until you press Send. Send waits for pending preparation and reuses it when possible, otherwise it can continue without early preparation. While the window is running, Cognify IDE attempts to release unused preparation after five minutes, when you change repositories, or when you turn the setting off."
+		"vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures#browser.colorScheme.system": {
+			"from": "Follow the system color scheme used by VS Code.",
+			"to": "Follow the system color scheme used by Cognify IDE."
 		},
-		"vs/workbench/contrib/chat/browser/actions/chatAccessibilityHelp#chat.localModel.details": {
-			"from": "A model's detail page has a heading for each section; the first, the model's name, also gives the model's state, such as Ready or Downloading 41%. Its header has icon buttons named after the model; Tab reaches them and Left and Right Arrow move between them. The first shows the state and what it does: Load for a model that isn't loaded, which loads it right away; Resume while it is paused; Stop while it is loaded; and while the model is busy, an in-progress indicator named with the state and the action that stops it, such as Loading, Cancel, or Downloading 41%, Pause, or Cancel while a model change waits for running responses, which keeps the loaded model. Once chosen, it reads Pausing, Cancelling or Stopping and can't be chosen again until the state changes. Then come Update, when an update is available, with its size, and Remove, which asks first. Use Tab and Shift+Tab to move between its links, buttons, choices and switches, Back to Models to return to the list, and Escape to close the picker. A warning at the top says when this device doesn't have the GPU memory for the model at its context size. To download a model, its page states the download size, the free space needed, the source and the license; choosing Download, or Set Up for model files already on this device, agrees to exactly what the page shows and downloads it in the background. Downloading doesn't need llama.cpp, but loading a model does, and VS Code doesn't install it. When no llama-server is set, or the one set doesn't support the model or is too old, loading the model shows an error on its page and in the notice above the chat input, with Get llama.cpp, which opens directions for getting a build that supports the model, Open Settings, which opens the Llama Server Path setting (chat.copilot.localModel.llamaServerPath) to point to its llama-server, and Retry. While a model downloads, its page shows a progress bar and the time remaining. While it loads, the page shows Loading model or Warming up, or Reloading when a new context size loads it again, or Retrying without speculative decoding, and why, when this llama.cpp build crashed with it, and, when an earlier load of the same model and context size took a known time, a progress bar and the time remaining estimated from it, which counts down and reads Almost done once that time has passed; a screen reader hears when the step changes. An installed model's page has an Effort Level choice when the model supports it, which sets its effort level for this chat, like a cloud model's effort level, without reloading it; the row and the readout show the new level. It also has a Context choice of the model's context sizes, each read with the GPU memory it needs. Changing the context size of a loaded model reloads it right away without asking, once its running responses finish; for a model that isn't loaded, it applies the next time it loads. In these choices, use the arrow keys to move between options, then Enter or Space to choose one. The page also has the Use in Auto switch, which lets Auto run some requests on this device with cloud fallback. The page updates in place as the model's state changes, and a change of state is announced.",
-			"to": "A model's detail page has a heading for each section; the first, the model's name, also gives the model's state, such as Ready or Downloading 41%. Its header has icon buttons named after the model; Tab reaches them and Left and Right Arrow move between them. The first shows the state and what it does: Load for a model that isn't loaded, which loads it right away; Resume while it is paused; Stop while it is loaded; and while the model is busy, an in-progress indicator named with the state and the action that stops it, such as Loading, Cancel, or Downloading 41%, Pause, or Cancel while a model change waits for running responses, which keeps the loaded model. Once chosen, it reads Pausing, Cancelling or Stopping and can't be chosen again until the state changes. Then come Update, when an update is available, with its size, and Remove, which asks first. Use Tab and Shift+Tab to move between its links, buttons, choices and switches, Back to Models to return to the list, and Escape to close the picker. A warning at the top says when this device doesn't have the GPU memory for the model at its context size. To download a model, its page states the download size, the free space needed, the source and the license; choosing Download, or Set Up for model files already on this device, agrees to exactly what the page shows and downloads it in the background. Downloading doesn't need llama.cpp, but loading a model does, and Cognify IDE doesn't install it. When no llama-server is set, or the one set doesn't support the model or is too old, loading the model shows an error on its page and in the notice above the chat input, with Get llama.cpp, which opens directions for getting a build that supports the model, Open Settings, which opens the Llama Server Path setting (chat.copilot.localModel.llamaServerPath) to point to its llama-server, and Retry. While a model downloads, its page shows a progress bar and the time remaining. While it loads, the page shows Loading model or Warming up, or Reloading when a new context size loads it again, or Retrying without speculative decoding, and why, when this llama.cpp build crashed with it, and, when an earlier load of the same model and context size took a known time, a progress bar and the time remaining estimated from it, which counts down and reads Almost done once that time has passed; a screen reader hears when the step changes. An installed model's page has an Effort Level choice when the model supports it, which sets its effort level for this chat, like a cloud model's effort level, without reloading it; the row and the readout show the new level. It also has a Context choice of the model's context sizes, each read with the GPU memory it needs. Changing the context size of a loaded model reloads it right away without asking, once its running responses finish; for a model that isn't loaded, it applies the next time it loads. In these choices, use the arrow keys to move between options, then Enter or Space to choose one. The page also has the Use in Auto switch, which lets Auto run some requests on this device with cloud fallback. The page updates in place as the model's state changes, and a change of state is announced."
-		},
-		"vs/workbench/contrib/chat/browser/actions/chatAccessibilityHelp#chat.persistentProgress": {
-			"from": "The {0} setting defaults to Draw in all versions of VS Code. Experiments can override the default; an explicit setting takes precedence. Choose Draw, Draw (Monochrome), or Draw (Monochrome, No Icon) to keep a working progress indicator at the bottom until the response finishes. When the response finishes, its toolbar takes the indicator's place. Draw ties and unravels the VS Code mark with fast parabolic ribbon motion and a brief rest between loops. The No Icon variant hides only the decorative VS Code icon; progress text and spoken updates are unchanged. The {1} setting defaults to Compact: tool calls preview while running, then collapse in place to a single summary row when thinking or response text resumes, or the response finishes. Choose Verbose to keep tool chains expanded without a group header or an internal scrolling limit. Choose Conversation to collapse reasoning and tool calls together into one section between response text; the section starts collapsed, its header names the current tool call, or the heading of the current reasoning summary (Thinking when the reasoning has no heading), while it runs, and shows a generated summary or Finished thinking once it finishes. Use Tab to focus a summary and press Enter or Space to expand or collapse its tool calls. Automatic collapse waits until keyboard focus leaves the group. Completed responses still follow {2}. Except in Conversation, reasoning appears separately as collapsible previews; focus a reasoning header and press Enter or Space to expand or collapse it. Standalone tools keep their decorative icons. Terminal activity animations and subagent pills are unchanged. The indicator reports counts of running subagents and background commands, including work started in earlier requests, whether the main response is progressing or idle. Requests for your input, approval, plan review, or authentication take priority over these counts. After 90 seconds without response activity and with no active tools, progress tasks, or known background work, it reports that the response is taking longer than usual. Long-running foreground terminal commands do not trigger this message. Reduced motion disables the collapse animation and the Conversation header's transitions between steps, and keeps the indicator visible without animation. Spoken progress updates are controlled by accessibility.verboseChatProgressUpdates.",
-			"to": "The {0} setting defaults to Draw (Monochrome, No Icon) in Cognify IDE, which shows no VS Code mark. Experiments can override the default; an explicit setting takes precedence. Choose Draw, Draw (Monochrome), or Draw (Monochrome, No Icon) to keep a working progress indicator at the bottom until the response finishes. When the response finishes, its toolbar takes the indicator's place. Draw ties and unravels the VS Code mark with fast parabolic ribbon motion and a brief rest between loops. The No Icon variant hides only the decorative icon; progress text and spoken updates are unchanged. The {1} setting defaults to Compact: tool calls preview while running, then collapse in place to a single summary row when thinking or response text resumes, or the response finishes. Choose Verbose to keep tool chains expanded without a group header or an internal scrolling limit. Choose Conversation to collapse reasoning and tool calls together into one section between response text; the section starts collapsed, its header names the current tool call, or the heading of the current reasoning summary (Thinking when the reasoning has no heading), while it runs, and shows a generated summary or Finished thinking once it finishes. Use Tab to focus a summary and press Enter or Space to expand or collapse its tool calls. Automatic collapse waits until keyboard focus leaves the group. Completed responses still follow {2}. Except in Conversation, reasoning appears separately as collapsible previews; focus a reasoning header and press Enter or Space to expand or collapse it. Standalone tools keep their decorative icons. Terminal activity animations and subagent pills are unchanged. The indicator reports counts of running subagents and background commands, including work started in earlier requests, whether the main response is progressing or idle. Requests for your input, approval, plan review, or authentication take priority over these counts. After 90 seconds without response activity and with no active tools, progress tasks, or known background work, it reports that the response is taking longer than usual. Long-running foreground terminal commands do not trigger this message. Reduced motion disables the collapse animation and the Conversation header's transitions between steps, and keeps the indicator visible without animation. Spoken progress updates are controlled by accessibility.verboseChatProgressUpdates."
-		},
-		"vs/workbench/contrib/chat/browser/actions/chatAccessibilityHelp#chat.sandboxCertificateInstall": {
-			"from": "Use Tab to reach Learn more for certificate guidance. When the local host supports certificate installation, use Tab to reach the Install button and Enter or Space to activate it. A confirmation names the host. Install creates and trusts the certificate, replacing it if needed. Running tools may need to restart. The chat button shows progress in the notice. For a remote agent host, the notice has no Install button. Open a local desktop window of VS Code on the remote computer and run Sandbox: Manage Trusted CA from the Command Palette, then choose Install. Local installation through Manage Trusted CA shows a progress notification and a completion dialog. Failures are shown in a dialog.",
-			"to": "Use Tab to reach Learn more for certificate guidance. When the local host supports certificate installation, use Tab to reach the Install button and Enter or Space to activate it. A confirmation names the host. Install creates and trusts the certificate, replacing it if needed. Running tools may need to restart. The chat button shows progress in the notice. For a remote agent host, the notice has no Install button. Open a local desktop window of Cognify IDE on the remote computer and run Sandbox: Manage Trusted CA from the Command Palette, then choose Install. Local installation through Manage Trusted CA shows a progress notification and a completion dialog. Failures are shown in a dialog."
+		"vs/workbench/contrib/browserView/electron-browser/features/browserTabManagementFeatures#browser.colorScheme.theme": {
+			"from": "Follow the active VS Code color theme.",
+			"to": "Follow the active Cognify IDE color theme."
 		},
 		"vs/workbench/contrib/chat/browser/actions/chatDeveloperActions#agentHost.sandboxCertificate.localManagementUnavailable": {
 			"from": "Local sandbox certificate management is unavailable in this window. Open a local desktop window of VS Code on the computer whose certificate you want to manage.",
@@ -605,6 +649,10 @@
 			"from": "Only VS Code logs were exported. Agent Host logs could not be collected: {0}",
 			"to": "Only Cognify IDE logs were exported. Agent Host logs could not be collected: {0}"
 		},
+		"vs/workbench/contrib/chat/browser/agentPluginCommands#agentPlugins.copilotUpdateInBackground": {
+			"from": "Copilot is still updating plugins in the background. VS Code will report the result when it finishes.",
+			"to": "Copilot is still updating plugins in the background. Cognify IDE will report the result when it finishes."
+		},
 		"vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentCustomizationItemProvider#agentSource.vscode": {
 			"from": "VS Code",
 			"to": "Cognify IDE"
@@ -620,6 +668,10 @@
 		"vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostMcpServerSupportScope#mcpCompatibilityOAuthClientConfigurationIgnored": {
 			"from": "The Copilot harness does not receive this server's custom OAuth client configuration from VS Code.\nMigrate this server to keep its OAuth client ID. Servers that use a client secret or enterprise-managed sign-in cannot be migrated.",
 			"to": "The Copilot harness does not receive this server's custom OAuth client configuration from Cognify IDE.\nMigrate this server to keep its OAuth client ID. Servers that use a client secret or enterprise-managed sign-in cannot be migrated."
+		},
+		"vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModelGateway.contribution#gateway.details": {
+			"from": "VS Code will send a renewable access token to this agent host. Its connected clients can use the models. Continue only if you trust the host and endpoint.\n\nEndpoint: {0}\nAuthentication provider: {1}\nAuthorization server: {2}\nClient: {3}\nScopes: {4}",
+			"to": "Cognify IDE will send a renewable access token to this agent host. Its connected clients can use the models. Continue only if you trust the host and endpoint.\n\nEndpoint: {0}\nAuthentication provider: {1}\nAuthorization server: {2}\nClient: {3}\nScopes: {4}"
 		},
 		"vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSandboxNotification#agentHost.sandboxCertificate.remoteInstallationUnavailable": {
 			"from": "Install the sandbox certificate on the remote agent host. Open a local desktop window of VS Code on that computer and run Sandbox: Manage Trusted CA from the Command Palette.",
@@ -645,9 +697,25 @@
 			"from": "Run tasks within VS Code's long-standing proprietary agent harness. The agent works in VS Code's extension host, iterates via chat, and works interactively to implement changes on your main workspace.",
 			"to": "Run tasks within Cognify IDE's long-standing proprietary agent harness. The agent works in Cognify IDE's extension host, iterates via chat, and works interactively to implement changes on your main workspace."
 		},
+		"vs/workbench/contrib/chat/browser/agentSessions/welcomeSignInCard#welcomeSignIn.github.title": {
+			"from": "Connect VS Code to GitHub",
+			"to": "Connect Cognify IDE to GitHub"
+		},
+		"vs/workbench/contrib/chat/browser/agentSessionsConfiguration#chat.agentHost.copilot.m365.enabled": {
+			"from": "Enable Microsoft 365 Copilot access and account choice for Copilot Agent Host sessions. When disabled, Microsoft sign-in continues to use GitHub Copilot only.\n\nChanging this setting requires restarting VS Code. It does not switch your active account or service; sign out and sign back in to change accounts.",
+			"to": "Enable Microsoft 365 Copilot access and account choice for Copilot Agent Host sessions. When disabled, Microsoft sign-in continues to use GitHub Copilot only.\n\nChanging this setting requires restarting Cognify IDE. It does not switch your active account or service; sign out and sign back in to change accounts."
+		},
+		"vs/workbench/contrib/chat/browser/agentSessionsConfiguration#chat.agentsWindowTitleBarIcons.enabled": {
+			"from": "Controls whether the Open in Agents and Open in Editor title-bar buttons use the VS Code codicon designs instead of the branded icons.",
+			"to": "Controls whether the Open in Agents and Open in Editor title-bar buttons use the Cognify IDE codicon designs instead of the branded icons."
+		},
 		"vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationDiscoveryPage#customizationDiscovery.vsCodeSource": {
 			"from": "VS Code",
 			"to": "Cognify IDE"
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationListWidget#builtinScopeGroupDescription": {
+			"from": "Read-only customizations built into VS Code or the agent.",
+			"to": "Read-only customizations built into Cognify IDE or the agent."
 		},
 		"vs/workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditor#pluginMarketplaceMigrationSource": {
 			"from": "Configured in VS Code settings",
@@ -741,21 +809,45 @@
 			"from": "User data customizations are only used by VS Code. Found {0} customizations that {1} ignores. Move them to keep them available.",
 			"to": "User data customizations are only used by Cognify IDE. Found {0} customizations that {1} ignores. Move them to keep them available."
 		},
-		"vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget#builtInToolsSectionDescription": {
-			"from": "Tools provided by the active agent and VS Code.",
-			"to": "Tools provided by the active agent and Cognify IDE."
+		"vs/workbench/contrib/chat/browser/aiCustomization/mcpListWidget#builtinMcpServersGroupDescription": {
+			"from": "MCP servers built into VS Code or the agent.",
+			"to": "MCP servers built into Cognify IDE or the agent."
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget#clientPluginMetadata": {
+			"from": "VS Code",
+			"to": "Cognify IDE"
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget#clientPluginsGroup": {
+			"from": "From VS Code",
+			"to": "From Cognify IDE"
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget#clientPluginsGroupDescription": {
+			"from": "Plugins that VS Code provides to this session.",
+			"to": "Plugins that Cognify IDE provides to this session."
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget#pluginClientItemAriaLabel": {
+			"from": "{0}. VS Code",
+			"to": "{0}. Cognify IDE"
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/pluginListWidget#pluginClientItemAriaLabelWithStatus": {
+			"from": "{0}. VS Code. Status: {1}",
+			"to": "{0}. Cognify IDE. Status: {1}"
+		},
+		"vs/workbench/contrib/chat/browser/aiCustomization/toolsListWidget#builtinToolsGroupDescription": {
+			"from": "Tools built into VS Code or the agent.",
+			"to": "Tools built into Cognify IDE or the agent."
 		},
 		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.agent.networkFilter": {
 			"from": "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until VS Code is restarted.",
 			"to": "When enabled, network access by agent tools (fetch tool, integrated browser) is restricted according to {0} and {1}. Domain filtering is also applied to those tools when {2} is enabled.\n\nChanges may not take full effect until Cognify IDE is restarted."
 		},
+		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.agentHost.byokModels.directEndpoints.enabled": {
+			"from": "When enabled, BYOK models that the Copilot agent can call directly are registered with local and remote agent hosts, which then call their endpoints with the provider group's API key, or for an Azure provider without a key, your Microsoft account's sign-in token, instead of sending each request through VS Code. Remote agent hosts call these endpoints from their own machine, so `localhost` and private network addresses refer to that machine and its network. Over a relayed connection, they only get the models when VS Code can encrypt the keys so that only the agent host can read them. Models whose settings cannot be applied this way, such as model options or request headers that may carry credentials, keep the current behavior. Requires `#{0}#`.",
+			"to": "When enabled, BYOK models that the Copilot agent can call directly are registered with local and remote agent hosts, which then call their endpoints with the provider group's API key, or for an Azure provider without a key, your Microsoft account's sign-in token, instead of sending each request through Cognify IDE. Remote agent hosts call these endpoints from their own machine, so `localhost` and private network addresses refer to that machine and its network. Over a relayed connection, they only get the models when Cognify IDE can encrypt the keys so that only the agent host can read them. Models whose settings cannot be applied this way, such as model options or request headers that may carry credentials, keep the current behavior. Requires `#{0}#`."
+		},
 		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.agentHost.copilot.modelCapabilityOverrides.availableTools": {
 			"from": "When set, only matching tools are available to sessions on this model. Patterns: bare tool names, `builtin:*` or `builtin:<name>` (Copilot runtime tools), `mcp:*` or `mcp:<name>` (MCP server tools), and `custom:*` or `custom:<name>` (every tool VS Code registers with the SDK, including the agent host's own terminal tools); a bare `*` expands to all three sources.",
 			"to": "When set, only matching tools are available to sessions on this model. Patterns: bare tool names, `builtin:*` or `builtin:<name>` (Copilot runtime tools), `mcp:*` or `mcp:<name>` (MCP server tools), and `custom:*` or `custom:<name>` (every tool Cognify IDE registers with the SDK, including the agent host's own terminal tools); a bare `*` expands to all three sources."
-		},
-		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.agentHost.copilot.toolSearch.enabled": {
-			"from": "When enabled, Copilot SDK sessions defer MCP and non-core VS Code tools behind a tool-search tool so the model discovers them on demand instead of loading every tool definition up front.",
-			"to": "When enabled, Copilot SDK sessions defer MCP and non-core Cognify IDE tools behind a tool-search tool so the model discovers them on demand instead of loading every tool definition up front."
 		},
 		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.agentHost.copilotSdk.logLevel.info": {
 			"from": "Log informational messages. Running VS Code with trace logging still enables all Copilot SDK runtime diagnostics.",
@@ -793,6 +885,14 @@
 			"from": "Allows access to MCP servers listed in the registry that VS Code is connected to.",
 			"to": "Allows access to MCP servers listed in the registry that Cognify IDE is connected to."
 		},
+		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.modelGateways": {
+			"from": "Model gateways that VS Code can sign in to for Copilot agent hosts. Run **Chat: Manage Model Gateways** to approve a host for this window. The host calls the gateway directly. Requires `#{0}#`. Never include credentials here.",
+			"to": "Model gateways that Cognify IDE can sign in to for Copilot agent hosts. Run **Chat: Manage Model Gateways** to approve a host for this window. The host calls the gateway directly. Requires `#{0}#`. Never include credentials here."
+		},
+		"vs/workbench/contrib/chat/browser/chat.shared.contribution#chat.modelGateways.policy": {
+			"from": "Sets the model gateways available for sign-in in VS Code. Supply a JSON array of gateway names, HTTPS base URLs, API formats, authentication options and model lists. The array replaces the user list. An empty array disables gateway sign-in. This policy does not grant access, enable BYOK or restrict other providers. Do not include credentials.",
+			"to": "Sets the model gateways available for sign-in in Cognify IDE. Supply a JSON array of gateway names, HTTPS base URLs, API formats, authentication options and model lists. The array replaces the user list. An empty array disables gateway sign-in. This policy does not grant access, enable BYOK or restrict other providers. Do not include credentials."
+		},
 		"vs/workbench/contrib/chat/browser/chatDebug/chatDebugWireLogView#chatDebug.wireLog.hostCaptureHint": {
 			"from": "Mission Control AHP logs are captured on the host. Configure {0} in the host's owning VS Code window.",
 			"to": "Mission Control AHP logs are captured on the host. Configure {0} in the host's owning Cognify IDE window."
@@ -817,17 +917,53 @@
 			"from": "Denied domains for network access by agent tools (fetch tool, integrated browser) when {0} is enabled. Also applies to the integrated browser in sandboxed Copilot Agent Host sessions ({1}); allowing outbound network access ({2}) does not bypass this list. Takes precedence over {3}. Supports wildcards like {4}.\n\nChanges may not take full effect until VS Code is restarted.",
 			"to": "Denied domains for network access by agent tools (fetch tool, integrated browser) when {0} is enabled. Also applies to the integrated browser in sandboxed Copilot Agent Host sessions ({1}); allowing outbound network access ({2}) does not bypass this list. Takes precedence over {3}. Supports wildcards like {4}.\n\nChanges may not take full effect until Cognify IDE is restarted."
 		},
-		"vs/workbench/contrib/chat/browser/chatProgressConfiguration#chat.experimental.persistentProgress": {
-			"from": "Keep a working progress indicator at the bottom until the response finishes, with a colored or monochrome Draw animation, or without an icon. The indicator reports running subagents and background commands from the current or earlier requests, even while the main response progresses. The default is Draw in all versions of VS Code. Experiments can override the default; an explicit setting takes precedence. Tool calls follow {0}. Except in Conversation mode, reasoning is separated into collapsible previews that break the tool chain. Standalone tools retain their icons. Completed responses still follow {1}. This replaces inner working progress; terminal activity animations and rich subagent pills are unchanged. Changes apply immediately; reduced motion keeps the indicator visible without animation.",
-			"to": "Keep a working progress indicator at the bottom until the response finishes, with a colored or monochrome Draw animation, or without an icon. The indicator reports running subagents and background commands from the current or earlier requests, even while the main response progresses. In Cognify IDE, the default is Draw (Monochrome, No Icon), which shows no VS Code mark. Experiments can override the default; an explicit setting takes precedence. Tool calls follow {0}. Except in Conversation mode, reasoning is separated into collapsible previews that break the tool chain. Standalone tools retain their icons. Completed responses still follow {1}. This replaces inner working progress; terminal activity animations and rich subagent pills are unchanged. Changes apply immediately; reduced motion keeps the indicator visible without animation."
+		"vs/workbench/contrib/chat/browser/chatProgressConfiguration#chat.progressAnimation.draw": {
+			"from": "Show the indicator with an animated VS Code icon in color.",
+			"to": "Show the indicator with an animated product icon in color."
+		},
+		"vs/workbench/contrib/chat/browser/chatProgressConfiguration#chat.progressAnimation.drawMonochrome": {
+			"from": "Show the indicator with an animated VS Code icon in grayscale.",
+			"to": "Show the indicator with an animated product icon in grayscale."
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#pluginLinkCopilotUnavailable": {
+			"from": "Copilot plugin installation is unavailable in this window. Select VS Code explicitly to use its shared plugin installer.",
+			"to": "Copilot plugin installation is unavailable in this window. Select Cognify IDE explicitly to use its shared plugin installer."
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#pluginLinkLocalWindowRequired": {
+			"from": "Open this plugin link in a local VS Code desktop window. Plugin links do not install into a remote workspace or web environment.",
+			"to": "Open this plugin link in a local Cognify IDE desktop window. Plugin links do not install into a remote workspace or web environment."
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#pluginLinkVSCode": {
+			"from": "VS Code",
+			"to": "Cognify IDE"
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#pluginLinkVSCodeDescription": {
+			"from": "VS Code-managed shared plugins on this machine",
+			"to": "Cognify IDE-managed shared plugins on this machine"
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#pluginLinkVSCodeDetail": {
+			"from": "Available to compatible harnesses through VS Code. Does not install into native Claude or Codex inventories.",
+			"to": "Available to compatible harnesses through Cognify IDE. Does not install into native Claude or Codex inventories."
+		},
+		"vs/workbench/contrib/chat/browser/pluginUrlHandler#vscodePluginLinkOwner": {
+			"from": "VS Code's shared plugin installation on this machine",
+			"to": "Cognify IDE's shared plugin installation on this machine"
 		},
 		"vs/workbench/contrib/chat/browser/remoteAgentHost/cloudSandboxStartupError#cloudSandbox.startup.connectionFailed": {
 			"from": "Cloud setup started, but VS Code couldn't connect. {0}",
 			"to": "Cloud setup started, but Cognify IDE couldn't connect. {0}"
 		},
+		"vs/workbench/contrib/chat/browser/remoteAgentHost/missionControlSharingService#missionControlSharing.ownerMismatch": {
+			"from": "This Agent Host belongs to a different GitHub account. Restart VS Code to share it with another account.",
+			"to": "This Agent Host belongs to a different GitHub account. Restart Cognify IDE to share it with another account."
+		},
 		"vs/workbench/contrib/chat/browser/remoteAgentHost/remoteAgentHost.contribution#remoteConnections.devTunnel": {
 			"from": "Allow remote connections through a secure Dev Tunnel from VS Code or a browser.",
 			"to": "Allow remote connections through a secure Dev Tunnel from Cognify IDE or a browser."
+		},
+		"vs/workbench/contrib/chat/browser/sessionObserver/sessionObserver.contribution#chat.nextActionPrediction.notifications.enabled": {
+			"from": "Call you from outside VS Code (window attention and an OS notification) when Next Action Prediction suggests a course correction while a session works. Follows `#chat.notifyWindowOnConfirmation#`.",
+			"to": "Call you from outside Cognify IDE (window attention and an OS notification) when Next Action Prediction suggests a course correction while a session works. Follows `#chat.notifyWindowOnConfirmation#`."
 		},
 		"vs/workbench/contrib/chat/browser/tools/clientToolSetsContribution#clientToolSet.vscode.description": {
 			"from": "VS Code",
@@ -857,9 +993,17 @@
 			"from": "Update VS Code",
 			"to": "Update Cognify IDE"
 		},
+		"vs/workbench/contrib/chat/common/levelUp/levelUpTopics#levelUp.computerUse.summary": {
+			"from": "Some work happens outside VS Code, in apps without a connector, such as a phone simulator or the desktop app you're building. With Computer Use, the agent sees and controls the apps on your computer like you do: it takes screenshots, clicks, and types.",
+			"to": "Some work happens outside Cognify IDE, in apps without a connector, such as a phone simulator or the desktop app you're building. With Computer Use, the agent sees and controls the apps on your computer like you do: it takes screenshots, clicks, and types."
+		},
 		"vs/workbench/contrib/chat/common/model/chatSessionStore#chatSessionStore.writeError": {
 			"from": "Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}",
 			"to": "Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the Cognify IDE team:\n\n{0}"
+		},
+		"vs/workbench/contrib/chat/common/nativeComponents/nativeComponentsParser#nativeComponents.unsupportedVersion": {
+			"from": "The block uses schema version {0}, but this version of VS Code supports version {1}.",
+			"to": "The block uses schema version {0}, but this version of Cognify IDE supports version {1}."
 		},
 		"vs/workbench/contrib/chat/common/promptSyntax/languageProviders/promptValidator#promptValidator.ignoredAttribute.vscode-agent": {
 			"from": "Attribute '{0}' is ignored when running locally in VS Code.",
@@ -869,13 +1013,41 @@
 			"from": "Global (roams with Settings Sync, only used by VS Code)",
 			"to": "Global (roams with Settings Sync, only used by Cognify IDE)"
 		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.signedIn": {
+			"from": "VS Code on this computer is now signed in to Dev Tunnels with the GitHub account '{0}'. You can try again on the other computer.",
+			"to": "Cognify IDE on this computer is now signed in to Dev Tunnels with the GitHub account '{0}'. You can try again on the other computer."
+		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.signInRejected": {
+			"from": "Dev Tunnels rejected the sign-in that VS Code on the shared computer has for the GitHub account that the computer is shared with. On the shared computer, run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account again, then retry.",
+			"to": "Dev Tunnels rejected the sign-in that Cognify IDE on the shared computer has for the GitHub account that the computer is shared with. On the shared computer, run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account again, then retry."
+		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.signInRequest": {
+			"from": "VS Code on another computer asked to share this computer through a Dev Tunnel, so that its editor windows can open folders on this computer. Sign in to Dev Tunnels with the GitHub account '{0}', which this computer is shared with?",
+			"to": "Cognify IDE on another computer asked to share this computer through a Dev Tunnel, so that its editor windows can open folders on this computer. Sign in to Dev Tunnels with the GitHub account '{0}', which this computer is shared with?"
+		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.signInRequestNoAccount": {
+			"from": "VS Code on another computer asked to share this computer through a Dev Tunnel, so that its editor windows can open folders on this computer. Sign in to Dev Tunnels with the GitHub account that this computer is shared with?",
+			"to": "Cognify IDE on another computer asked to share this computer through a Dev Tunnel, so that its editor windows can open folders on this computer. Sign in to Dev Tunnels with the GitHub account that this computer is shared with?"
+		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.signInRequired": {
+			"from": "VS Code on the shared computer has no Dev Tunnels sign-in for the GitHub account that the computer is shared with. On the shared computer, run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account, then try again.",
+			"to": "Cognify IDE on the shared computer has no Dev Tunnels sign-in for the GitHub account that the computer is shared with. On the shared computer, run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account, then try again."
+		},
+		"vs/workbench/contrib/chat/electron-browser/gitHubEnvironmentDevTunnel#gitHubEnvironmentDevTunnel.unsupported": {
+			"from": "VS Code on the shared computer doesn't support Dev Tunnels.",
+			"to": "Cognify IDE on the shared computer doesn't support Dev Tunnels."
+		},
 		"vs/workbench/contrib/chat/electron-browser/remoteConnectionsSharing#remoteConnections.devTunnel.detail": {
-			"from": "Access workspaces and agents on this machine from VS Code or vscode.dev/agents.",
-			"to": "Access workspaces and agents on this machine from Cognify IDE or vscode.dev/agents."
+			"from": "Connect from VS Code or the browser-based Agents window.",
+			"to": "Connect from Cognify IDE or the browser-based Agents window."
 		},
 		"vs/workbench/contrib/chat/electron-browser/remoteConnectionsSharing#remoteConnections.githubEnvironment.detail": {
-			"from": "Access agents on this machine from VS Code, vscode.dev/agents, GitHub apps, or github.com/copilot.",
-			"to": "Access agents on this machine from Cognify IDE, vscode.dev/agents, GitHub apps, or github.com/copilot."
+			"from": "Connect from VS Code, the browser-based Agents window, or supported Copilot clients. Make this computer discoverable through your GitHub account.",
+			"to": "Connect from Cognify IDE, the browser-based Agents window, or supported Copilot clients. Make this computer discoverable through your GitHub account."
+		},
+		"vs/workbench/contrib/chat/electron-browser/remoteConnectionsSharing#remoteConnections.switch.githubEnvironmentDetail": {
+			"from": "Share as a GitHub environment. Connect from VS Code, the browser-based Agents window, or supported Copilot clients.",
+			"to": "Share as a GitHub environment. Connect from Cognify IDE, the browser-based Agents window, or supported Copilot clients."
 		},
 		"vs/workbench/contrib/debug/browser/debugAdapterManager#debugServer": {
 			"from": "For debug extension development only: if a port is specified VS Code tries to connect to a debug adapter running in server mode",
@@ -985,6 +1157,154 @@
 			"from": "Open VS Code and run \"Developer: Inspect Key Mappings (JSON)\" from Command Palette.",
 			"to": "Open Cognify IDE and run \"Developer: Inspect Key Mappings (JSON)\" from Command Palette."
 		},
+		"vs/workbench/contrib/sessions/browser/automations/automations.contribution#chat.automations.cloud.useCoreHistory": {
+			"from": "In Insiders, use VS Code to open confirmed GitHub automation runs from Automations History. Other Cloud chats keep their existing provider.",
+			"to": "In pre-release builds, use Cognify IDE to open confirmed GitHub automation runs from Automations History. Other Cloud chats keep their existing provider."
+		},
+		"vs/workbench/contrib/sessions/browser/automations/providerAutomationService#automationStopUnavailable": {
+			"from": "This automation run cannot be stopped from VS Code.",
+			"to": "This automation run cannot be stopped from Cognify IDE."
+		},
+		"vs/workbench/contrib/sessions/browser/chatBackgroundActions#chat.agentSessions.backgroundType.codicons.detail": {
+			"from": "Use a theme-aware pattern of built-in VS Code icons.",
+			"to": "Use a theme-aware pattern of built-in icons."
+		},
+		"vs/workbench/contrib/sessions/browser/chatView/chatViewOpenInChatPart.contribution#chat.viewSessions.openChatIn.editorArea": {
+			"from": "Open the chat of a session as an editor in the editor area, also from a session link. A chat that is already open is revealed instead of opened again. In VS Code Insiders, new chats also open as editors, and the Chat view shows only its sessions.",
+			"to": "Open the chat of a session as an editor in the editor area, also from a session link. A chat that is already open is revealed instead of opened again. In pre-release builds, new chats also open as editors, and the Chat view shows only its sessions."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.devTunnelNoWindow": {
+			"from": "No VS Code window is open on '{0}'. Open VS Code on '{0}', then try again.",
+			"to": "No Cognify IDE window is open on '{0}'. Open Cognify IDE on '{0}', then try again."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.devTunnelSignInRejected": {
+			"from": "Dev Tunnels rejected the sign-in that VS Code on '{0}' has for the GitHub account that '{0}' is shared with. On '{0}', run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account again, then retry.",
+			"to": "Dev Tunnels rejected the sign-in that Cognify IDE on '{0}' has for the GitHub account that '{0}' is shared with. On '{0}', run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account again, then retry."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.devTunnelSignInRequired": {
+			"from": "VS Code on '{0}' has no Dev Tunnels sign-in for the GitHub account that '{0}' is shared with. On '{0}', run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account, then try again.",
+			"to": "Cognify IDE on '{0}' has no Dev Tunnels sign-in for the GitHub account that '{0}' is shared with. On '{0}', run 'Remote Tunnels: Turn on Remote Tunnel Access...' from the Command Palette and sign in with that account, then try again."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.devTunnelUnsupportedByVSCode": {
+			"from": "VS Code on '{0}' doesn't support Dev Tunnels.",
+			"to": "Cognify IDE on '{0}' doesn't support Dev Tunnels."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestDevTunnelSignIn": {
+			"from": "Ask VS Code on '{0}' to sign in to Dev Tunnels?",
+			"to": "Ask Cognify IDE on '{0}' to sign in to Dev Tunnels?"
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestDevTunnelSignInAgainDetail": {
+			"from": "Dev Tunnels rejected the sign-in that VS Code on '{0}' has for the GitHub account that '{0}' is shared with, so it can't share '{0}' through a Dev Tunnel. VS Code on '{0}' can ask there to sign in with that account again. After signing in on '{0}', try again here.",
+			"to": "Dev Tunnels rejected the sign-in that Cognify IDE on '{0}' has for the GitHub account that '{0}' is shared with, so it can't share '{0}' through a Dev Tunnel. Cognify IDE on '{0}' can ask there to sign in with that account again. After signing in on '{0}', try again here."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestDevTunnelSignInDetail": {
+			"from": "VS Code on '{0}' has no Dev Tunnels sign-in for the GitHub account that '{0}' is shared with, so it can't share '{0}' through a Dev Tunnel. VS Code on '{0}' can ask there to sign in with that account. After signing in on '{0}', try again here.",
+			"to": "Cognify IDE on '{0}' has no Dev Tunnels sign-in for the GitHub account that '{0}' is shared with, so it can't share '{0}' through a Dev Tunnel. Cognify IDE on '{0}' can ask there to sign in with that account. After signing in on '{0}', try again here."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestDevTunnelSignInFailed": {
+			"from": "Couldn't ask VS Code on '{0}' to sign in to Dev Tunnels: {1}",
+			"to": "Couldn't ask Cognify IDE on '{0}' to sign in to Dev Tunnels: {1}"
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestedDevTunnelSignIn": {
+			"from": "VS Code on '{0}' now asks to sign in to Dev Tunnels. After signing in on '{0}', try again here.",
+			"to": "Cognify IDE on '{0}' now asks to sign in to Dev Tunnels. After signing in on '{0}', try again here."
+		},
+		"vs/workbench/contrib/sessions/browser/openInVSCodeUtils#openInVSCode.requestingDevTunnelSignIn": {
+			"from": "Asking VS Code on '{0}' to sign in to Dev Tunnels...",
+			"to": "Asking Cognify IDE on '{0}' to sign in to Dev Tunnels..."
+		},
+		"vs/workbench/contrib/sessions/browser/openOn/sessionOpenOn.contribution#continueOn.shareRemote.detail": {
+			"from": "Connect from VS Code, the browser-based Agents window, or supported Copilot clients. Make this remote discoverable through your GitHub account.",
+			"to": "Connect from Cognify IDE, the browser-based Agents window, or supported Copilot clients. Make this remote discoverable through your GitHub account."
+		},
+		"vs/workbench/contrib/sessions/browser/parts/sessionRemoteConnection#sessionRemoteHost.incompatibleDescription": {
+			"from": "{0} is incompatible with this version of Visual Studio Code.",
+			"to": "{0} is incompatible with this version of Cognify IDE."
+		},
+		"vs/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService#worktreeCleanup.pinned": {
+			"from": "A selected session is pinned in a VS Code profile. Unpin it before cleaning up its worktree.",
+			"to": "A selected session is pinned in a Cognify IDE profile. Unpin it before cleaning up its worktree."
+		},
+		"vs/workbench/contrib/sessions/browser/sessionsConfiguration#sessions.list.externalApplicationBadge": {
+			"from": "Controls where sessions created in an application other than VS Code show the creating application.",
+			"to": "Controls where sessions created in an application other than Cognify IDE show the creating application."
+		},
+		"vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.customSchedule": {
+			"from": "This automation uses a schedule that cannot be edited in VS Code.",
+			"to": "This automation uses a schedule that cannot be edited in Cognify IDE."
+		},
+		"vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.syncedCustomizationDescription": {
+			"from": "Customizations synced from VS Code.",
+			"to": "Customizations synced from Cognify IDE."
+		},
+		"vs/workbench/contrib/sessions/providers/agentHost/browser/agentHostAutomationStore#agentHostAutomation.syncedCustomizations": {
+			"from": "VS Code Customizations",
+			"to": "Cognify IDE Customizations"
+		},
+		"vs/workbench/contrib/sessions/providers/copilotChatSessions/browser/cloudAutomationStore#cloudAutomations.unsupportedEdit": {
+			"from": "This automation uses triggers that cannot be edited in VS Code. Open it on GitHub.",
+			"to": "This automation uses triggers that cannot be edited in Cognify IDE. Open it on GitHub."
+		},
+		"vs/workbench/contrib/sessions/providers/copilotChatSessions/browser/cloudAutomationTaskConversations#cloudAutomationTask.tooLarge": {
+			"from": "This run is too large to open in VS Code. Open it on GitHub.",
+			"to": "This run is too large to open in Cognify IDE. Open it on GitHub."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/cloudSandboxAgentHostContribution#cloudSandbox.incompatible": {
+			"from": "This environment is incompatible with this version of Visual Studio Code.",
+			"to": "This environment is incompatible with this version of Cognify IDE."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteEnvironmentDetails#remotes.runTunnelLimits": {
+			"from": "If this Dev Tunnel is shared by VS Code, keep that remote window open to stay connected.",
+			"to": "If this Dev Tunnel is shared by Cognify IDE, keep that remote window open to stay connected."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remotesWidget#remotes.empty.tunnels.description": {
+			"from": "No tunnels found. Enable Remote Tunnel Access in VS Code on the other computer, then sign in here with the same account.",
+			"to": "No tunnels found. Enable Remote Tunnel Access in Cognify IDE on the other computer, then sign in here with the same account."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.containerDeleted": {
+			"from": "The container was deleted outside VS Code. Delete this Dev Container and create a new one.",
+			"to": "The container was deleted outside Cognify IDE. Delete this Dev Container and create a new one."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.sshIncompatible": {
+			"from": "The agent host on the remote computer doesn't support this version of VS Code. Stop it on the remote computer, then connect again to start a compatible one.",
+			"to": "The agent host on the remote computer doesn't support this version of Cognify IDE. Stop it on the remote computer, then connect again to start a compatible one."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.sshRemoteSetup": {
+			"from": "Signing in worked, but starting the agent host on the remote computer failed. The remote computer needs internet access to download VS Code. If it reaches the internet through a proxy, set http_proxy and https_proxy in its shell startup file.",
+			"to": "Signing in worked, but starting the agent host on the remote computer failed. The remote computer needs internet access to download Cognify IDE. If it reaches the internet through a proxy, set http_proxy and https_proxy in its shell startup file."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.tunnelIncompatible": {
+			"from": "Update VS Code or the VS Code CLI on the computer that shares this tunnel, then retry.",
+			"to": "Update Cognify IDE or the remote CLI on the computer that shares this tunnel, then retry."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.tunnelNoHost": {
+			"from": "No computer is sharing this tunnel right now. On that computer, turn on Remote Tunnel Access in VS Code, or run the command below.",
+			"to": "No computer is sharing this tunnel right now. On that computer, turn on Remote Tunnel Access in Cognify IDE, or run the command below."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.wslDownload": {
+			"from": "The VS Code CLI or server couldn't be downloaded. This computer downloads the CLI and the distribution downloads the server, so check the internet connection and proxy settings of both, then retry.",
+			"to": "The remote CLI or server couldn't be downloaded. This computer downloads the CLI and the distribution downloads the server, so check the internet connection and proxy settings of both, then retry."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.wslMissingLibraries": {
+			"from": "The VS Code server needs the libstdc++ and libgcc libraries, which Alpine and other musl-based distributions don't install by default. Install them in the distribution as root, then retry.",
+			"to": "The remote server needs the libstdc++ and libgcc libraries, which Alpine and other musl-based distributions don't install by default. Install them in the distribution as root, then retry."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.wslMissingLibrary": {
+			"from": "The VS Code server needs a system library that isn't installed in the distribution. Install the package that provides it as root, then retry.",
+			"to": "The remote server needs a system library that isn't installed in the distribution. Install the package that provides it as root, then retry."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/browser/remoteTroubleshooting#remotes.wslOutdatedLibraries": {
+			"from": "The distribution's system libraries don't meet the VS Code server's requirements, and restarting the distribution doesn't change that. Update its packages, or upgrade it to a release that meets the Linux prerequisites, then retry.",
+			"to": "The distribution's system libraries don't meet the remote server's requirements, and restarting the distribution doesn't change that. Update its packages, or upgrade it to a release that meets the Linux prerequisites, then retry."
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/electron-browser/thisComputerSection#thisComputer.devTunnelDescription": {
+			"from": "VS Code and browser",
+			"to": "Cognify IDE and browser"
+		},
+		"vs/workbench/contrib/sessions/providers/remoteAgentHost/electron-browser/thisComputerSection#thisComputer.githubEnvironmentDescription": {
+			"from": "VS Code, browser, and Copilot apps",
+			"to": "Cognify IDE, browser, and Copilot apps"
+		},
 		"vs/workbench/contrib/tasks/browser/abstractTaskService#TerminateAction.noProcess": {
 			"from": "The launched process doesn't exist anymore. If the task spawned background tasks exiting VS Code might result in orphaned processes.",
 			"to": "The launched process doesn't exist anymore. If the task spawned background tasks exiting Cognify IDE might result in orphaned processes."
@@ -1049,9 +1369,17 @@
 			"from": "Whether to use the conpty.dll (v1.25.260303002) shipped with VS Code, instead of the one bundled with Windows.",
 			"to": "Whether to use the conpty.dll (v1.25.260303002) shipped with Cognify IDE, instead of the one bundled with Windows."
 		},
+		"vs/workbench/contrib/terminalContrib/accessibility/browser/terminalAccessibilityHelp#customizeCombined": {
+			"from": "A terminal tab's VS Code context menu has an Appearance item. Right Arrow or Enter on it opens a Color row and an Icon row beside the menu; Up and Down Arrow move between the rows and Left and Right Arrow within a row. Choices apply immediately. Each row ends with Reset to Default, which clears only that property, and the Icon row with More Icons, which shows a searchable icon grid. Escape returns to the menu. Use Rename... on a focused tab<keybinding:{0}> to change the name. Native menu items and the Terminal: Change Color and Terminal: Change Icon commands open the same choices on their own, and Escape closes them.",
+			"to": "A terminal tab's Cognify IDE context menu has an Appearance item. Right Arrow or Enter on it opens a Color row and an Icon row beside the menu; Up and Down Arrow move between the rows and Left and Right Arrow within a row. Choices apply immediately. Each row ends with Reset to Default, which clears only that property, and the Icon row with More Icons, which shows a searchable icon grid. Escape returns to the menu. Use Rename... on a focused tab<keybinding:{0}> to change the name. Native menu items and the Terminal: Change Color and Terminal: Change Icon commands open the same choices on their own, and Escape closes them."
+		},
 		"vs/workbench/contrib/terminalContrib/autoReplies/common/terminalAutoRepliesConfiguration#terminal.integrated.autoReplies": {
 			"from": "A set of messages that, when encountered in the terminal, will be automatically responded to. Provided the message is specific enough, this can help automate away common responses.\n\nRemarks:\n\n- Use {0} to automatically respond to the terminate batch job prompt on Windows.\n- The message includes escape sequences so the reply might not happen with styled text.\n- Each reply can only happen once every second.\n- Use {1} in the reply to mean the enter key.\n- To unset a default key, set the value to null.\n- Restart VS Code if new don't apply.",
 			"to": "A set of messages that, when encountered in the terminal, will be automatically responded to. Provided the message is specific enough, this can help automate away common responses.\n\nRemarks:\n\n- Use {0} to automatically respond to the terminate batch job prompt on Windows.\n- The message includes escape sequences so the reply might not happen with styled text.\n- Each reply can only happen once every second.\n- Use {1} in the reply to mean the enter key.\n- To unset a default key, set the value to null.\n- Restart Cognify IDE if new don't apply."
+		},
+		"vs/workbench/contrib/terminalContrib/chatAgentTools/browser/terminal.chatAgentTools.contribution#sandboxProfilesHelp": {
+			"from": "Sandbox Profiles lists the profiles saved on this machine on the left and the selected profile's settings on the right. Use New Profile to create and save a profile from your current VS Code sandbox settings, then rename it in the Name field. Use the arrow keys to move between profiles; each profile has a Delete Profile action. Use Tab to move between settings. Changes to a profile are saved automatically on this machine and update the connected remote hosts the profile is assigned to; changes that aren't valid, such as a duplicate name or invalid JSON, are not saved. To assign a profile to a remote host, open the Agents window, run Manage Remote Environments, connect to the host, and choose the profile in its Sandbox Profile column. A profile cannot be deleted while a remote environment is assigned to it, including a disconnected environment's last-known assignment; assign those environments another profile or Default first.",
+			"to": "Sandbox Profiles lists the profiles saved on this machine on the left and the selected profile's settings on the right. Use New Profile to create and save a profile from your current Cognify IDE sandbox settings, then rename it in the Name field. Use the arrow keys to move between profiles; each profile has a Delete Profile action. Use Tab to move between settings. Changes to a profile are saved automatically on this machine and update the connected remote hosts the profile is assigned to; changes that aren't valid, such as a duplicate name or invalid JSON, are not saved. To assign a profile to a remote host, open the Agents window, run Manage Remote Environments, connect to the host, and choose the profile in its Sandbox Profile column. A profile cannot be deleted while a remote environment is assigned to it, including a disconnected environment's last-known assignment; assign those environments another profile or Default first."
 		},
 		"vs/workbench/contrib/terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration#detachBackgroundProcesses.description": {
 			"from": "Whether to detach persistent terminal processes so they survive when VS Code exits. When enabled, commands started with `mode: \"async\"` (legacy: `isBackground: true`) are wrapped with `nohup` (POSIX) or `Start-Process` (Windows) so the process continues running after the terminal is disposed.",
@@ -1060,6 +1388,10 @@
 		"vs/workbench/contrib/testing/common/testingChatAgentTool#runTestTool.noWorkspaceTests": {
 			"from": "No tests are available to run through VS Code's test extensions in this workspace. No tests were run; this is not a passing test result.",
 			"to": "No tests are available to run through Cognify IDE's test extensions in this workspace. No tests were run; this is not a passing test result."
+		},
+		"vs/workbench/contrib/testing/common/testingChatAgentTool#runTestTool.outsideWorkspace": {
+			"from": "The requested files are outside the open VS Code workspace (for example, in a worktree): {0}. Run the project's test command in your shell instead.",
+			"to": "The requested files are outside the open Cognify IDE workspace (for example, in a worktree): {0}. Run the project's test command in your shell instead."
 		},
 		"vs/workbench/contrib/update/browser/releaseNotesTryouts#releaseNotes.tryout.unknown": {
 			"from": "This example is not available in this version of VS Code.",
@@ -1148,6 +1480,10 @@
 		"vs/workbench/services/extensions/electron-browser/nativeExtensionService#relaunch": {
 			"from": "Relaunch VS Code",
 			"to": "Relaunch Cognify IDE"
+		},
+		"vs/workbench/services/sessions/common/sessionApplication#application.vscode": {
+			"from": "VS Code",
+			"to": "Cognify IDE"
 		},
 		"vs/workbench/services/themes/browser/workbenchThemeService#themeUpdatedNotification": {
 			"from": "VS Code has a new default theme: '{0}'.",
