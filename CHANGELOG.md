@@ -8,6 +8,10 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
 
+### Added
+
+- **Sprint 7 design directions.** [`COGNIFY_VISUAL_IDENTITY.md`](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md) records the brand inputs and decisions D2 to D6, and proposes three colour directions (Deep Navy, Graphite Violet, Soft Slate) with screenshots of the workbench, start page and chat. No product change yet.
+
 ### Changed
 
 - **Upstream import.** Cognify IDE is now based on Code - OSS 1.152.0 (microsoft/vscode `7c72ad7`), up from 1.146.0, with Electron 45.8.2. See [`UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md) for what the import changed. `cognify-v0.1.0` stays certified against the earlier baseline.

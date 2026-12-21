@@ -7,6 +7,7 @@ This directory is the authoritative development documentation for Cognify IDE. I
 - `Baseline/` — technical product baseline, architectural boundaries, current repository state.
 - `Roadmap/` — MVP scope, phased roadmap, release sequencing.
 - `Sprints/` — Sprint stabilization and execution plans.
+- `Design/` — Cognify's visual identity: brand inputs, design directions and mock-ups.
 - `Governance/` — upstream synchronization, customization, reconciliation, AI-agent, and project-governance policies.
 - `Environment/` — reproducible developer workstation/build requirements and native dependency guidance.
 - `Quality/` — CI, test, security, and release-quality baselines.
@@ -32,7 +33,7 @@ Start with the current sprint, [`Sprints/SPRINT_6_MVP_CERTIFICATION.md`](Sprints
 - `Sprints/SPRINT_4_PROJECT_LAUNCHER_AND_ENVIRONMENTS.md` — Sprint 4 plan, progress and outcome (closed 2026-11-05; decisions D1–D5 approved; S4-01 and S4-02 carried over): the Cognify project launcher with four templates, host runtime detection, managed local execution through upstream's bundled Dev Container CLI, guided remediation, and the Sprint 3 carry-overs.
 - `Sprints/SPRINT_5_RUN_PREVIEW_AND_ONBOARDING.md` — Sprint 5 plan, progress and outcome (closed 2026-11-05; decisions D1–D7 approved; S5-01 and S5-02 carried over to Sprint 6): Run/Preview through the `cognify: run` task and upstream's integrated browser, the beginner modes Explain, Guide Me and Fix It, first-run onboarding, project-context initialization on open, and the Sprint 4 carry-overs.
 - `Sprints/SPRINT_6_MVP_CERTIFICATION.md` — Sprint 6 plan, progress and outcome (closed 2026-12-21 with a go; decisions D1–D8 approved): MVP certification with a CI-built Windows package, packaged-build and security gates, failure-scenario catalogs, the owner's completed Windows and signed-in checks, documentation reconciliation, the certification report and go/no-go, and the `cognify-v0.1.0` release.
-- `Sprints/SPRINT_7_VISUAL_IDENTITY.md` — Sprint 7 plan (started 2026-12-21, after the MVP release; waiting on the owner's brand inputs): Cognify's own visual identity, built in layers (design system, themes, icons, defaults, start page, then a budgeted few workbench changes).
+- `Sprints/SPRINT_7_VISUAL_IDENTITY.md` — Sprint 7 plan (started 2026-12-21, after the MVP release; brand inputs and decisions D2–D6 recorded; waiting on the owner's choice of design direction in `Design/COGNIFY_VISUAL_IDENTITY.md`): Cognify's own visual identity, built in layers (design system, themes, icons, defaults, start page, then a budgeted few workbench changes).
 - `../KNOWN_LIMITATIONS.md` — what the MVP doesn't do yet, and why (reconciled in S6-10).
 - `Guides/README.md` — the index of user guides.
 - `Quality/MVP_CERTIFICATION.md` — the MVP certification report (S6-11): each capability's evidence, the gates, the manual checks, the go conditions and the owner's go/no-go decision.
@@ -72,4 +73,4 @@ Sprint 6 (MVP certification) closed on 2026-12-21 with a go, and [`cognify-v0.1.
 - CI builds the extension the way it ships (S6-16), runs the MVP scenario end to end (S6-06), and runs CodeQL and dependency audits (S6-05). The failure catalogs are complete (S6-07, S6-08).
 - [Certification](Quality/MVP_CERTIFICATION.md#6-gono-go): C1 to C3 met. The release is `main` at `24f9f91` (#114), packaged with checksums. The S6-09 checks were run on the installed candidate, with seven findings, none in the MVP scenario; they are known limitations and carried as fixes (#116 to #119).
 
-Sprints 0.5 to 6 are closed; each sprint document has its outcome. Sprint 7 has started (`Sprints/SPRINT_7_VISUAL_IDENTITY.md`): its first step is the owner's brand inputs and decisions, and the fixes carried from certification are worked on `dev` meanwhile. Keep `src/vs/**` changes narrow and recorded in `Governance/UPSTREAM_BASELINE.md`.
+Sprints 0.5 to 6 are closed; each sprint document has its outcome. Sprint 7 has started (`Sprints/SPRINT_7_VISUAL_IDENTITY.md`): three design directions are in `Design/COGNIFY_VISUAL_IDENTITY.md`, and the next step is the owner's choice of one. Keep `src/vs/**` changes narrow and recorded in `Governance/UPSTREAM_BASELINE.md`.
