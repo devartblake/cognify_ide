@@ -280,7 +280,7 @@ A page of the Cognify AI extension (`extensions/cognify-ai/src/startPage.ts`), o
 - **Run Project** is disabled with a reason until a trusted Cognify project is open.
 - **When it opens:** when a window starts with no editor open, and on the first launch behind the Get Started tour, so it is what's left when the tour is closed. `cognify.startPage.showOnStartup` turns it off.
 - **Look:** the workbench's theme colours, so it follows Cognify Dark, Cognify Light and any other theme, including high contrast.
-- **Not done:** **Help > Welcome** still opens upstream's page. Pointing it at the start page needs an edit to upstream code, which is one of the changes the owner approves under D4 (S7-09).
+- **Help > Welcome** opens the start page (S7-09, approved by the owner on 2026-12-21). Upstream's Welcome page opens if the Cognify AI extension is disabled.
 
 | Cognify Dark | Cognify Light |
 |---|---|
@@ -302,4 +302,6 @@ Only what Cognify writes into the chat changes. Copilot's panel, input and brand
 |---|---|
 | ![Footer before](screens/dark-chat.png) | ![Footer after](screens/chat-footer-dark.png) |
 
-Both pictures are signed out, so they show the failure case.
+Both pictures are signed out, so they show the failure case. A served answer, signed in to Copilot:
+
+![Footer on a served answer](screens/chat-footer-served.png)

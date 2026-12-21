@@ -14,7 +14,7 @@ Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevD
 - **Cognify Dark and Cognify Light themes (S7-03, S7-04).** A new built-in extension, `theme-cognify`, with navy surfaces, the logo's cyan as the accent, violet on AI surfaces, and Cognify's syntax colours. Cognify Dark is the default theme for anyone who hasn't chosen one, and both themes lead the first-run theme step. The themes are generated from upstream's 2026 themes by `scripts/cognify/cognify-themes.mts`, which CI also uses to check them and their text contrast.
 
 - **Cognify icons (S7-05).** A product icon theme, the default, with Cognify's own icons for the activity bar (Explorer, Search, Source Control, Run, Extensions, Accounts, Manage) and the status bar's remote indicator. Other icons are unchanged.
-- **Start page (S7-07).** **Cognify: Start Page** shows New Project, Open Folder, Run Project, Ask Cognify, recent folders and the guides. It opens when a window starts with no editor, in place of upstream's Welcome page; `cognify.startPage.showOnStartup` turns it off.
+- **Start page (S7-07).** **Cognify: Start Page** shows New Project, Open Folder, Run Project, Ask Cognify, recent folders and the guides. It opens when a window starts with no editor, in place of upstream's Welcome page, and from **Help > Welcome**; `cognify.startPage.showOnStartup` turns it off.
 - **Chat footer (S7-08).** A `@cognify` answer now ends with the role as a violet badge, the model that served it and the input size. The task and a successful outcome moved into **Why this provider?**. When no model is available, the message links to **Check AI Setup**.
 
 ### Changed
