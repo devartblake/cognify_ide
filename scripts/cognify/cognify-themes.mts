@@ -57,6 +57,7 @@ const VIOLET = { hue: 292, chroma: 0.25 };
 const NAVY = { hue: 262, darkChroma: 0.034, lightChroma: 0.012 };
 /** Colour keys of Cognify's AI surfaces, where the accent is violet. */
 const AI_KEYS = /^(chat\.|agents|inlineChat\.)/;
+const SELECTION = 'editor.selectionBackground';
 /** The least contrast for text (WCAG 2 AA). */
 const TEXT_CONTRAST = 4.5;
 
@@ -172,6 +173,14 @@ function contrast(first: string, second: string): number {
 	return (lighter + 0.05) / (darker + 0.05);
 }
 
+/** A colour with transparency as it looks on an opaque background. */
+function blend(hex: string, background: string): string {
+	const top = parseHex(hex);
+	const alpha = top.alpha ? parseInt(top.alpha, 16) / 255 : 1;
+	const bottom = parseHex(background).rgb;
+	return '#' + top.rgb.map((channel, index) => Math.round((channel * alpha + bottom[index] * (1 - alpha)) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 function isOpaque(hex: string | undefined): hex is string {
 	return hex?.length === 7;
 }
@@ -254,6 +263,15 @@ function build(kind: ThemeKind): { readonly text: string; readonly colors: Recor
 		}
 	}
 	const editorBackground = colors['editor.background'];
+	// Selected text stays readable: the selection moves towards the background until editor text on it does.
+	const selection = colors[SELECTION];
+	if (selection?.length === 9) {
+		let color = toOklch(parseHex(selection).rgb);
+		for (let attempt = 0; attempt < 80 && contrast(colors['editor.foreground'], blend(colors[SELECTION], editorBackground)) < TEXT_CONTRAST; attempt++) {
+			color = { ...color, lightness: color.lightness + (kind === 'dark' ? -0.006 : 0.006) };
+			colors[SELECTION] = toHex(color) + selection.slice(7);
+		}
+	}
 	const syntax = (value: string) => {
 		const mapped = SYNTAX[kind][value.toUpperCase()] ?? remap(value, 'token', kind);
 		return isOpaque(mapped) ? withContrast(mapped, editorBackground, readable) : mapped;
@@ -272,6 +290,9 @@ function build(kind: ThemeKind): { readonly text: string; readonly colors: Recor
 	}
 	for (const [foreground, background] of TEXT_ON_SURFACE) {
 		check(foreground, background, colors[foreground], colors[background]);
+	}
+	if (colors[SELECTION]) {
+		checks.push({ foreground: 'editor.foreground', background: SELECTION, ratio: contrast(colors['editor.foreground'], blend(colors[SELECTION], editorBackground)) });
 	}
 	for (const color of new Set(tokenColors.map(rule => rule.settings.foreground))) {
 		check(`syntax ${color}`, 'editor.background', color, editorBackground);

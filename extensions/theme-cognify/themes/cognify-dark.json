@@ -203,7 +203,7 @@
 		"editorStickyScrollHover.background": "#182131",
 		"editorStickyScroll.border": "#222B3C",
 		"editorCursor.foreground": "#B8BEC7",
-		"editor.selectionBackground": "#0B6982DD",
+		"editor.selectionBackground": "#025E76DD",
 		"editor.wordHighlightBackground": "#0B698250",
 		"editor.wordHighlightStrongBackground": "#0B698280",
 		"editor.findMatchHighlightBackground": "#0B698280",
