@@ -9,6 +9,9 @@ Changes to the built-in Cognify AI extension, newest first. The extension is ver
 - **Trust for a new project (#119):** New Project notes the folder it created in global state (`cognify.newProject.created.v1`, valid for ten minutes); `onboarding.ts` asks to trust it when that folder opens untrusted, through `vscode.workspace.requestWorkspaceTrust` (the `workspaceTrust` proposal). `pickProject` asks for trust in the same way.
 - **ASP.NET Core template (#116):** `global.json` rolls forward to a newer SDK (`latestMajor`), and both projects set `RollForward` to `Major`. Snapshot updated.
 - **Footer:** `formatTraceFooter` adds the input size when it isn't 0.
+- **Stop in a Dev Container (#118):** `ManagedEnvironment.exec` runs the command in a session of its own (`setsid`) and records its process id in a file in the container's `/tmp`; on abort a second `devcontainer exec` ends that session (TERM, then KILL after five seconds) before `exec` returns. Without `setsid` in the image, only the command's own process is ended.
+- **Ready check (#117):** a template can declare `ready` (`path` and the text its body `contains`), copied to `.cognify/project.json`; `waitForHttp` waits for it after the port answers. It is a hint: a server that never passes it counts as ready at the deadline. The Flutter template uses it.
+- **Late start (#117):** after a `timeout` outcome `ProjectRunner` watches the port for 15 more minutes and, when the app answers, marks it running and opens the preview.
 
 ### Added
 

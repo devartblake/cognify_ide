@@ -7,10 +7,12 @@
 // built, tested and run in its Dev Container through the bundled CLI. No `vscode` import:
 // unit-tested with `node --test` and fake runners.
 
+import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { parseDevContainerUpOutput, type DevContainerUpResult } from './devContainerCli.ts';
 import { type CognifyProjectFile, PROJECT_FILE } from './newProject.ts';
+import { isReadyCheck } from './portProbe.ts';
 import type { ProcessRunner } from './runtimes.ts';
 
 /** The template commands a project can run, in the order they are usually needed. */
@@ -52,7 +54,9 @@ export function parseProjectFile(text: string): CognifyProjectFile | undefined {
 	if (ports !== undefined && !(Array.isArray(ports) && ports.every(port => Number.isInteger(port) && port > 0 && port < 65536))) {
 		return undefined;
 	}
-	return { version: 1, template: value.template, environment: value.environment, commands: { ...commands, test: commands.test, run: commands.run }, ...(ports?.length ? { ports: ports as number[] } : {}) };
+	// A ready check that isn't usable is dropped: Run then waits for the port alone.
+	const ready: unknown = value.ready;
+	return { version: 1, template: value.template, environment: value.environment, commands: { ...commands, test: commands.test, run: commands.run }, ...(ports?.length ? { ports: ports as number[] } : {}), ...(isReadyCheck(ready) ? { ready: { path: ready.path, contains: ready.contains } } : {}) };
 }
 
 export async function readProjectFile(folder: string): Promise<CognifyProjectFile | undefined> {
@@ -77,6 +81,21 @@ export interface EnvironmentOutput {
 	/** The image download failed and is being tried once more (the caller words the message). */
 	retrying(): void;
 }
+
+/**
+ * Runs a command in a session of its own and writes that session's process id to the file named
+ * first, so that Stop can end the command and everything it started. Stopping the CLI on the host
+ * doesn't: the process in the container keeps running. Without `setsid` only the command's own
+ * process is recorded. The file is removed when the command ends.
+ */
+const EXEC_IN_SESSION = 'f="$1"; shift; if setsid true 2>/dev/null; then setsid sh -c \'echo $$ > "$0"; exec "$@"\' "$f" "$@"; else "$@" & echo $! > "$f"; wait $!; fi; c=$?; rm -f "$f"; exit $c';
+
+/** Ends what `EXEC_IN_SESSION` recorded: asks first, then kills what is left after five seconds. */
+const END_SESSION = 'p=$(cat "$1" 2>/dev/null) || exit 0; rm -f "$1"; [ -n "$p" ] || exit 0; '
+	+ 'alive() { kill -s 0 -- "-$p" 2>/dev/null || kill -s 0 "$p" 2>/dev/null; }; '
+	+ 'kill -s TERM -- "-$p" 2>/dev/null || kill -s TERM "$p" 2>/dev/null; '
+	+ 'i=0; while [ "$i" -lt 50 ] && alive; do sleep 0.1; i=$((i+1)); done; '
+	+ 'kill -s KILL -- "-$p" 2>/dev/null || kill -s KILL "$p" 2>/dev/null; exit 0';
 
 /** The Dev Container of one project folder. */
 export class ManagedEnvironment {
@@ -109,8 +128,16 @@ export class ManagedEnvironment {
 		if (up.outcome !== 'success') {
 			return 1;
 		}
-		const result = await this.cli(['exec', '--workspace-folder', this.folder, ...command], { onOutput: chunk => output.write(chunk), signal });
-		return result.code;
+		const pidFile = `/tmp/cognify-exec-${randomUUID()}.pid`;
+		try {
+			const result = await this.cli(['exec', '--workspace-folder', this.folder, 'sh', '-c', EXEC_IN_SESSION, 'cognify-exec', pidFile, ...command], { onOutput: chunk => output.write(chunk), signal });
+			return result.code;
+		} finally {
+			if (signal?.aborted) {
+				// Best effort: the container may already be gone.
+				await this.cli(['exec', '--workspace-folder', this.folder, 'sh', '-c', END_SESSION, 'cognify-end', pidFile], {}).catch(() => undefined);
+			}
+		}
 	}
 
 	/** Stops the project's containers (found by the CLI's folder label). */

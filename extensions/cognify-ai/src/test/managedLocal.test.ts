@@ -38,6 +38,11 @@ function recorder(): EnvironmentOutput & { text: string; retries: number } {
 	};
 }
 
+/** An `exec` call without the wrapper script and the random file name, which the Docker-backed test covers. */
+function withoutScript(call: string): string {
+	return call.replace(/sh -c .* (?<label>cognify-(?:exec|end)) \/tmp\/cognify-exec-[0-9a-f-]+\.pid/, 'sh -c <script> $<label> <pid file>');
+}
+
 const noDocker: ProcessRunner = async () => ({ code: null, stdout: '', stderr: '', error: 'ENOENT' });
 
 describe('managed local (S4-07)', () => {
@@ -45,11 +50,35 @@ describe('managed local (S4-07)', () => {
 		const { cli, calls } = fakeCli([{ code: 0, stdout: UP_OK }, { code: 0, stdout: '3 passed\n' }]);
 		const output = recorder();
 		const code = await new ManagedEnvironment('/home/me/demo-app', cli, noDocker).exec(['pip', 'install', '-e', '.[dev]'], output);
-		assert.deepStrictEqual({ code, calls, streamed: output.text.endsWith('3 passed\n') }, {
+		assert.deepStrictEqual({ code, calls: calls.map(withoutScript), streamed: output.text.endsWith('3 passed\n') }, {
 			code: 0,
-			calls: ['up --workspace-folder /home/me/demo-app', 'exec --workspace-folder /home/me/demo-app pip install -e .[dev]'],
+			calls: ['up --workspace-folder /home/me/demo-app', 'exec --workspace-folder /home/me/demo-app sh -c <script> cognify-exec <pid file> pip install -e .[dev]'],
 			streamed: true,
 		});
+	});
+
+	test('stopping a command ends it in the container too, and waits for that (#118)', async () => {
+		const abort = new AbortController();
+		const calls: string[] = [];
+		// Like the real runner: `up` answers, the command runs until it is aborted, the rest answer.
+		const cli: DevContainerRunner = (args, options) => {
+			calls.push(withoutScript(args.join(' ')));
+			if (args[0] === 'up') {
+				return Promise.resolve({ code: 0, stdout: UP_OK, stderr: '' });
+			}
+			if (!options.signal) {
+				return Promise.resolve({ code: 0, stdout: '', stderr: '' });
+			}
+			return new Promise((_resolve, reject) => options.signal?.addEventListener('abort', () => reject(new Error('The operation was aborted'))));
+		};
+		const running = new ManagedEnvironment('/p', cli, noDocker).exec(['npm', 'run', 'dev'], recorder(), abort.signal);
+		setTimeout(() => abort.abort(), 50);
+		await assert.rejects(running, /aborted/);
+		assert.deepStrictEqual(calls, [
+			'up --workspace-folder /p',
+			'exec --workspace-folder /p sh -c <script> cognify-exec <pid file> npm run dev',
+			'exec --workspace-folder /p sh -c <script> cognify-end <pid file>',
+		]);
 	});
 
 	test('a transient image download failure is retried once; a permanent one and a second failure aren\'t', async () => {
@@ -105,5 +134,7 @@ describe('managed local (S4-07)', () => {
 			JSON.stringify({ ...valid, ports: ['8000'] }),
 		].map(text => parseProjectFile(text)?.environment), ['container', undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
 		assert.deepStrictEqual(parseProjectFile(JSON.stringify({ ...valid, ports: [8000, 8001] }))?.ports, [8000, 8001]);
+		const ready = { path: '/main.js', contains: 'built' };
+		assert.deepStrictEqual([ready, { path: 'main.js', contains: 'built' }].map(r => parseProjectFile(JSON.stringify({ ...valid, ready: r }))?.ready), [ready, undefined]);
 	});
 });

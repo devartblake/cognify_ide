@@ -9,6 +9,7 @@
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import type { ReadyCheck } from './portProbe.ts';
 import { checkRequirements, type RequirementCheck, type RuntimeId, type RuntimeStatus } from './runtimes.ts';
 import { deriveNames, renderCommands, renderTemplate, type ProjectNameProblem, type Template, type TemplateCommands, validateProjectName, writeProject } from './templates.ts';
 
@@ -25,6 +26,8 @@ export interface CognifyProjectFile {
 	readonly commands: TemplateCommands;
 	/** The ports the app listens on, from the template (S5-04); the first one is the preview. */
 	readonly ports?: readonly number[];
+	/** How Run tells that the app is built, from the template. */
+	readonly ready?: ReadyCheck;
 }
 
 export interface TemplateChoice {
@@ -112,7 +115,7 @@ export async function runNewProject(options: {
 		return { outcome: 'cancelled', step: 'environment' };
 	}
 
-	const project: CognifyProjectFile = { version: 1, template: template.manifest.id, environment, commands: renderCommands(template.manifest, names), ...(template.manifest.ports?.length ? { ports: template.manifest.ports } : {}) };
+	const project: CognifyProjectFile = { version: 1, template: template.manifest.id, environment, commands: renderCommands(template.manifest, names), ...(template.manifest.ports?.length ? { ports: template.manifest.ports } : {}), ...(template.manifest.ready ? { ready: template.manifest.ready } : {}) };
 	// The Dev Container preset is written either way, so the project can switch later.
 	await writeProject(folder, [...renderTemplate(template, names), { path: PROJECT_FILE, content: JSON.stringify(project, null, '\t') + '\n' }]);
 	return { outcome: 'created', folder, template: template.manifest.id, environment, host };

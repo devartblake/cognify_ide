@@ -10,6 +10,7 @@
 
 import { promises as fs } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { isReadyCheck, type ReadyCheck } from './portProbe.ts';
 import type { RuntimeId } from './runtimes.ts';
 
 export interface TemplateRequirement {
@@ -36,6 +37,8 @@ export interface TemplateManifest {
 	readonly devcontainer: { readonly image: string } | { readonly dockerfile: string };
 	readonly commands: TemplateCommands;
 	readonly ports?: readonly number[];
+	/** How Run tells that the app, and not only its dev server, answers on the first port. */
+	readonly ready?: ReadyCheck;
 }
 
 export interface TemplateFile {
@@ -133,6 +136,9 @@ export function validateManifest(value: unknown, folderName: string): string[] {
 	}
 	if (!Array.isArray(m.commands?.test) || !Array.isArray(m.commands?.run)) {
 		problems.push('commands need test and run');
+	}
+	if (m.ready !== undefined && !isReadyCheck(m.ready)) {
+		problems.push('ready needs a path that starts with / and the text it contains');
 	}
 	return problems;
 }
