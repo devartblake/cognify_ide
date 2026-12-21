@@ -90,7 +90,12 @@ What these checks did not cover:
 - **F3 in the app.** No Run outlasted its wait, so the "didn't answer on port ... yet" path wasn't seen. It is covered by an integration test (`an app that answers after Run stopped waiting still becomes running`).
 - **F1, F6 and F7**, FastAPI, the host runs of Next.js and ASP.NET Core, the signed-in chat flows and **Fix with Cognify**: not run again on this build.
 
-One new observation, **F8:** the chat view shows a notice, "1 customization needs an update to keep working", with a **Review Migrations** link, in a new profile and in new projects. It comes with the upstream import and hasn't been looked into; it didn't block any check.
+One new observation, **F8: the chat view says "1 customization needs an update to keep working"**, with a **Review Migrations** link, in a new profile and in new projects.
+
+- **What it is.** The customization is Cognify's own chat participant. The Migrations page lists `@cognify` (Cognify AI) under "Chat Participants (Extensions)" and says it "cannot be migrated automatically". Upstream counts every chat participant that an extension other than Copilot Chat contributes, and its guidance reads "Chat participants are deprecated and are not supported by the Copilot harness", which new chats use by default.
+- **What still works.** In a new profile, signed out, `@cognify /explain` in a default chat still reached Cognify: the answer was Cognify's own "No language model is available for this task" with its footer (role Tutor, task explain). The same happened with `chat.defaultToCopilotHarness` off. A signed-in answer wasn't tried on this build.
+- **What it means.** Nothing is broken today, but a new user is told on first launch that something needs an update, and it is the product's own feature. Upstream is moving away from chat participants, so `@cognify` is on a path that may stop working in a later import.
+- **Options.** Short term: hide the notice for Cognify's participant, with a narrow marked edit where upstream exempts the Copilot Chat extension (`isChatExtensionItem`), or turn the migration hints off by default (`chat.customizations.migration.enabled`), which also hides them for a user's own customizations. Long term: offer the Cognify roles through what upstream supports (custom agents, which Cognify already ships, and extension tools) and retire the participant. This needs an owner decision.
 
 ## 5. Known limits
 
