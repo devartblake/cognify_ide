@@ -307,6 +307,13 @@
           "scope": "window",
           "markdownDescription": "%config.privacy.confidentialWorkspace%"
         },
+        "cognify.startPage.background": {
+          "type": "string",
+          "scope": "application",
+          "enum": ["aurora", "neural", "glass", "solid"],
+          "default": "aurora",
+          "description": "%config.startPage.background%"
+        },
         "cognify.startPage.showOnStartup": {
           "type": "boolean",
           "default": true,
