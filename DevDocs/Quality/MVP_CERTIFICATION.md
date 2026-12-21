@@ -69,6 +69,34 @@ None of these is new in the candidate: the code involved hasn't changed since th
 | F6 | **Run Project from the Command Palette is silent in Restricted Mode.** Nothing starts, and no message says why. | Minor. | Show the "Trust this workspace" message. |
 | F7 | **Signed out, `@cognify /explain` answered "The selected model 'copilot/claude-haiku-4.5' is not available"** instead of saying that a sign-in is needed. The message comes from upstream's extension host, which rejects the model remembered in the chat's model picker before Cognify's handler runs. After the owner signed in, the same question was answered. | The message doesn't say that signing in is the fix. | Fix after the MVP. |
 
+### 4.2 Checks after the release, on the 1.152 build (2026-12-21)
+
+These checks are not part of the `cognify-v0.1.0` certification, which stands on the build above. They were run after two changes reached `main`: the fixes for F2, F3 and F4 (#123), and the upstream import to Code - OSS 1.152.0 (#124; see [`UPSTREAM_BASELINE.md`](../Governance/UPSTREAM_BASELINE.md)).
+
+- **Build:** `main` at `84b5591`, packaged by `Cognify (package)` [run 50860420293](https://github.com/devartblake/cognify_ide/actions/runs/50860420293) as a test build (no release tag). Both jobs passed, including the Linux launch check. Nothing was published.
+- **Install:** `CognifyUserSetup-x64-1.152.0-84b5591.exe`, checksum verified against `SHA256SUMS-win32-x64-user.txt`, installed silently over `cognify-v0.1.0` (exit code 0). The installed app reports 1.152.0 and commit `84b5591`.
+- **Method:** by script, on Windows 11, each check in a new profile with the first-run dialog completed first, as in section 4.
+
+| Check | Result |
+|---|---|
+| New project, trust (F5) | **Pass**, four times. Each new project's window asked "Trust Folder & Continue" once and then showed ▶ Run; none opened in Restricted Mode. |
+| Flutter on this machine (F2) | **Pass.** ▶ Run showed **:8080** after 28 s, once the first web build was done, and the preview showed "Flutter Demo" and "Clicked 0 times" without a refresh. Stop ended the app. |
+| Flutter in a Dev Container (F2, F4) | **Pass.** **:8080** after 46 s; the preview showed the app without a refresh. After Stop the port stopped answering and the status bar showed ▶ Run. |
+| Next.js in a Dev Container (F4) | **Pass.** **:3000** after 82 s on the first Run; the preview showed the page. After Stop the port stopped answering. |
+| ASP.NET Core in a Dev Container (F4) | **Pass.** **:5000** after 28 s; `{"message":"Hello from Dotnet Box"}`. After Stop the port stopped answering. |
+
+What these checks did not cover:
+
+- **F3 in the app.** No Run outlasted its wait, so the "didn't answer on port ... yet" path wasn't seen. It is covered by an integration test (`an app that answers after Run stopped waiting still becomes running`).
+- **F1, F6 and F7**, FastAPI, the host runs of Next.js and ASP.NET Core, the signed-in chat flows and **Fix with Cognify**: not run again on this build.
+
+One new observation, **F8: the chat view says "1 customization needs an update to keep working"**, with a **Review Migrations** link, in a new profile and in new projects.
+
+- **What it is.** The customization is Cognify's own chat participant. The Migrations page lists `@cognify` (Cognify AI) under "Chat Participants (Extensions)" and says it "cannot be migrated automatically". Upstream counts every chat participant that an extension other than Copilot Chat contributes, and its guidance reads "Chat participants are deprecated and are not supported by the Copilot harness", which new chats use by default.
+- **What still works.** In a new profile, signed out, `@cognify /explain` in a default chat still reached Cognify: the answer was Cognify's own "No language model is available for this task" with its footer (role Tutor, task explain). The same happened with `chat.defaultToCopilotHarness` off. A signed-in answer wasn't tried on this build.
+- **What it means.** Nothing is broken today, but a new user is told on first launch that something needs an update, and it is the product's own feature. Upstream is moving away from chat participants, so `@cognify` is on a path that may stop working in a later import.
+- **Options.** Short term: hide the notice for Cognify's participant, with a narrow marked edit where upstream exempts the Copilot Chat extension (`isChatExtensionItem`), or turn the migration hints off by default (`chat.customizations.migration.enabled`), which also hides them for a user's own customizations. Long term: offer the Cognify roles through what upstream supports (custom agents, which Cognify already ships, and extension tools) and retire the participant. This needs an owner decision.
+
 ## 5. Known limits
 
 Every limit found is in [`KNOWN_LIMITATIONS.md`](../../KNOWN_LIMITATIONS.md) (reconciled in S6-10): an unsigned installer, no automatic updates, upstream's version number, Windows x64 only certified, the GitHub sign-in page's app name, AI only through a Copilot sign-in, typing `@cognify` before `/fix`, the "Review Migrations" notice, Flutter for the web only, no preview auto-reload, Restricted Mode, no cloud, English only, upstream's look, and the inherited advisories.
