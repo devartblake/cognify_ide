@@ -45,6 +45,32 @@ suite('Onboarding and project context (S5-11, S5-12)', () => {
 		});
 	});
 
+	test('the start page opens in a window with no editor, unless the setting turns it off (S7-07)', async () => {
+		const extension = vscode.extensions.getExtension<CognifyAiApi>('vscode.cognify-ai')!;
+		const api = await extension.activate();
+		const config = vscode.workspace.getConfiguration('cognify.startPage');
+		const tabLabels = () => vscode.window.tabGroups.all.flatMap(group => group.tabs.map(tab => tab.label));
+		await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+		const empty = await api.showStartPageAtStartup();
+		const tabs = tabLabels();
+		const withEditors = await api.showStartPageAtStartup();
+		await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+		await config.update('showOnStartup', false, vscode.ConfigurationTarget.Global);
+		try {
+			const defaults = extension.packageJSON.contributes.configurationDefaults;
+			assert.deepStrictEqual({ empty, tabs, withEditors, disabled: await api.showStartPageAtStartup(), tabsWhenDisabled: tabLabels(), startupEditor: defaults['workbench.startupEditor'] }, {
+				empty: 'opened',
+				tabs: ['Start'],
+				withEditors: 'editorsOpen',
+				disabled: 'disabled',
+				tabsWhenDisabled: [],
+				startupEditor: 'none',
+			});
+		} finally {
+			await config.update('showOnStartup', undefined, vscode.ConfigurationTarget.Global);
+		}
+	});
+
 	test('a trusted folder is indexed on open, unless the setting turns it off', async () => {
 		const api = await vscode.extensions.getExtension<CognifyAiApi>('vscode.cognify-ai')!.activate();
 		const config = vscode.workspace.getConfiguration('cognify.projectModel');

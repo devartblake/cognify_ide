@@ -1,8 +1,8 @@
 # Cognify Visual Identity
 
 - **Status:** the owner chose direction **A, Deep Navy** on 2026-12-21 (D1). Cognify Dark and Cognify Light are built from it and are the default themes (section 8).
-- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-04.
-- **Next step:** the product icon theme (S7-05), default layout and settings (S7-06) and the start page (S7-07).
+- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-07.
+- **Next step:** chat styling (S7-08), the workbench changes the owner approves (S7-09), and the checks on the packaged build (S7-10).
 
 ## 1. Brand inputs (S7-01)
 
@@ -232,3 +232,58 @@ From the development build (1.152), fresh profile.
 First-run theme step:
 
 ![First-run theme step](screens/first-run-themes.png)
+
+## 9. Cognify Icons (S7-05)
+
+A product icon theme, "Cognify Icons", in `extensions/theme-cognify/icons`. It is the default. Icons it doesn't define fall back to codicons.
+
+| Icon | Where | Drawing |
+|---|---|---|
+| `explorer-view-icon` | Activity bar, Explorer | A folder |
+| `search-view-icon` | Activity bar, Search | A magnifier |
+| `source-control-view-icon` | Activity bar, Source Control | A branch with three commits |
+| `run-view-icon` | Activity bar, Run and Debug | A play triangle |
+| `extensions-view-icon` | Activity bar, Extensions | Three blocks and one arriving |
+| `accounts-view-bar-icon` | Activity bar, Accounts | A person |
+| `settings-view-bar-icon` | Activity bar, Manage | A gear |
+| `remote` | Status bar, remote indicator | The logo's code mark |
+
+- **Style:** a 16 by 16 grid, one stroke weight (1.3), round ends and joins. Heavier and rounder than codicons, to read as friendly at the activity bar's size.
+- **How they are made:** `python3 extensions/theme-cognify/icons/generate_icons.py` (needs fontTools) draws the icons and writes the font, the theme file and `preview.svg`. To change an icon, change its drawing in the script.
+- **Not replaced:** view toolbars, the editor's icons, and status icons such as errors and warnings, which users already know.
+
+| Before (codicons) | Cognify Dark | Cognify Light |
+|---|---|---|
+| ![Codicons](screens/icons-before.png) | ![Cognify Icons, dark](screens/icons-dark.png) | ![Cognify Icons, light](screens/icons-light.png) |
+
+## 10. Defaults (S7-06)
+
+Set by the built-in extensions through `configurationDefaults`. A user's own setting always wins. The layout is upstream's (D3).
+
+| Setting | Cognify's default | Upstream's | Why |
+|---|---|---|---|
+| `workbench.colorTheme` | Cognify Dark | Dark 2026 | Section 8. |
+| `workbench.productIconTheme` | Cognify Icons | Default | Section 9. |
+| `workbench.startupEditor` | `none` | `welcomePage` | The Cognify start page opens in its place. |
+| `editor.minimap.enabled` | `false` | `true` | A calmer editor; beginners rarely use the minimap. |
+| `files.autoSave` | `afterDelay` | `off` | Run and the preview use the file on disk. An unsaved edit that "doesn't work" is a common beginner trap. |
+
+Fonts and font sizes are unchanged (D5).
+
+**Known limit:** on the very first launch of a new profile the defaults of an extension are not known yet when the window opens, so upstream's Welcome tab can appear once beside the start page. From the second launch on it doesn't.
+
+## 11. Start page (S7-07)
+
+A page of the Cognify AI extension (`extensions/cognify-ai/src/startPage.ts`), opened by **Cognify: Start Page**.
+
+- **Content:** a header with the mark on the banner's navy; four actions (New Project as the primary action, Open Folder, Run Project, Ask Cognify); recent folders; guides (the tour, Check AI Setup, Check Environment); and "Show this page on startup".
+- **Run Project** is disabled with a reason until a trusted Cognify project is open.
+- **When it opens:** when a window starts with no editor open, and on the first launch behind the Get Started tour, so it is what's left when the tour is closed. `cognify.startPage.showOnStartup` turns it off.
+- **Look:** the workbench's theme colours, so it follows Cognify Dark, Cognify Light and any other theme, including high contrast.
+- **Not done:** **Help > Welcome** still opens upstream's page. Pointing it at the start page needs an edit to upstream code, which is one of the changes the owner approves under D4 (S7-09).
+
+| Cognify Dark | Cognify Light |
+|---|---|
+| ![Start page, dark](screens/start-page-dark.png) | ![Start page, light](screens/start-page-light.png) |
+
+The recent entries in the pictures are examples.

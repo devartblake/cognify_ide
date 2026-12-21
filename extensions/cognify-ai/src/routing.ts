@@ -550,4 +550,6 @@ export interface CognifyAiApi {
 	showFirstRunWalkthrough(state?: vscode.Memento): Promise<'opened' | 'alreadyShown'>;
 	/** Project-context initialization on open (S5-12). */
 	indexOnOpen(): Promise<IndexOnOpenResult>;
+	/** Opens the start page as a window that starts with no editor does (S7-07). */
+	showStartPageAtStartup(): Promise<'opened' | 'disabled' | 'editorsOpen'>;
 }
