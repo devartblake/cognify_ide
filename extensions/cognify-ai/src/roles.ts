@@ -168,6 +168,9 @@ export function formatTraceFooter(trace: CognifyTraceMetadata['cognify'], handof
 	const parts = [
 		vscode.l10n.t('Cognify · role **{0}** · task `{1}` · {2} · outcome `{3}`', getRole(trace.role).name, trace.task, served, trace.outcome),
 	];
+	if (trace.inputTokens > 0) {
+		parts.push(vscode.l10n.t('input {0} tokens', trace.inputTokens));
+	}
 	if (trace.privacy.class !== 'cloud') {
 		parts.push(vscode.l10n.t('Privacy: `{0}` ({1})', trace.privacy.class, trace.privacy.reasons.join('; ')));
 	}

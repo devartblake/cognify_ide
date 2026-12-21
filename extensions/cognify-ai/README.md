@@ -20,6 +20,7 @@ Attach files with `#`, or select code first; without either, the active editor's
 The response footer shows:
 - the role and task;
 - the provider that answered;
+- the input size, in tokens;
 - any fallbacks, and models that were skipped (with the reason);
 - a **Why this provider?** link. It opens the full route explanation for that response, built from its audit record: the reason, each attempt with its error kind, matching rule and duration, the skipped models with reasons, the privacy class, and the input size.
 

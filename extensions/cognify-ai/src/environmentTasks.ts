@@ -122,10 +122,14 @@ class CognifyTaskProvider implements vscode.TaskProvider {
 	}
 }
 
+/** Asks to trust the workspace, with upstream's dialog. Resolves with whether it is trusted now. */
+export async function requestProjectTrust(message: string): Promise<boolean> {
+	return vscode.workspace.isTrusted || !!(await vscode.workspace.requestWorkspaceTrust({ message }));
+}
+
 /** The workspace folder of a Cognify project, asking when there are several. */
 export async function pickProject(containerOnly: boolean): Promise<{ folder: vscode.WorkspaceFolder; project: CognifyProjectFile } | undefined> {
-	if (!vscode.workspace.isTrusted) {
-		vscode.window.showInformationMessage(vscode.l10n.t('Trust this workspace to build, test and run it.'));
+	if (!vscode.workspace.isTrusted && !(await requestProjectTrust(vscode.l10n.t('Cognify builds, tests and runs this project with the commands in its .cognify folder. Trust this folder to continue.')))) {
 		return undefined;
 	}
 	const projects: { folder: vscode.WorkspaceFolder; project: CognifyProjectFile }[] = [];

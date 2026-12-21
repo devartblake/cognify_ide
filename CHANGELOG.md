@@ -6,6 +6,15 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
+Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
+
+### Fixed
+
+- **A new project is ready to run (#119).** The window that opens a project New Project has just created asks once whether to trust the folder; before, it opened in Restricted Mode with only a banner and no **▶ Run**. **Cognify: Run Project** and the other project commands now ask for trust too, instead of showing a message that passes.
+- **ASP.NET Core projects work with a newer .NET SDK (#116).** New projects still target .NET 10, and now build with a newer SDK and run on a newer .NET when 10 isn't installed, which is what New Project's "Ready on this machine" already said. Projects created before this keep their `global.json`; change `rollForward` to `latestMajor` there.
+- **The answer's footer shows the input size.** `@cognify` answers end with, for example, "input 412 tokens"; before, the size was only behind **Why this provider?**.
+- **Signed out, chat says what is missing.** A chat request made with no language model at all now answers "No language model is available. Sign in to GitHub Copilot, or add a model from another provider, and try again." instead of naming a model remembered from an earlier session.
+
 ## [cognify-v0.1.0] - 2026-12-21
 
 The first Cognify IDE release, a [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) for Windows x64, published after the owner's go at the end of Sprint 6 (S6-11, S6-12). It is built from `main` at `24f9f91`; the changes below, from Sprint 6 back to Sprint 0.5, are in it.

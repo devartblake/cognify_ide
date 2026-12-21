@@ -51,6 +51,27 @@ export type NewProjectResult =
 	| { readonly outcome: 'notEmpty'; readonly folder: string };
 
 /** A Dev Container can run when the bundled CLI is there and Docker answers. */
+/** A project New Project has just created and is about to open. */
+export interface CreatedProjectNote {
+	readonly folder: string;
+	readonly createdAt: number;
+}
+
+/** How long after New Project the window that opens the folder may ask to trust it. */
+export const CREATED_PROJECT_NOTE_TTL_MS = 10 * 60_000;
+
+/**
+ * Whether one of the open folders is the project the note names, and the note is recent. Paths
+ * compare without case and trailing separators, as Windows reports them differently.
+ */
+export function isJustCreatedProject(note: CreatedProjectNote | undefined, openFolders: readonly string[], now: number): boolean {
+	if (!note || now - note.createdAt > CREATED_PROJECT_NOTE_TTL_MS || now < note.createdAt) {
+		return false;
+	}
+	const normalize = (path: string) => path.replace(/[\\/]+$/, '').replace(/\\/g, '/').toLowerCase();
+	return openFolders.some(folder => normalize(folder) === normalize(note.folder));
+}
+
 export function containerAvailable(runtimes: ReadonlyMap<RuntimeId, RuntimeStatus>, devContainerCli: boolean): boolean {
 	return devContainerCli && runtimes.get('docker')?.state === 'found';
 }

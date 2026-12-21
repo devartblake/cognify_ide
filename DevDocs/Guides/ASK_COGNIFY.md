@@ -2,7 +2,7 @@
 
 Cognify's chat roles help while you work. They are for beginners and everyone else: use as much or as little as you like. They need a GitHub Copilot sign-in (see **Cognify: Check AI Setup**).
 
-Each answer ends with a footer: the role that answered (Tutor, Coder, Reviewer), the model and its provider, and **Why this provider?**, which shows why that model was chosen and what was tried first. A footer may also suggest the next role, for example the Reviewer after a fix.
+Each answer ends with a footer: the role that answered (Tutor, Coder, Reviewer), the model and its provider, the size of what was sent, and **Why this provider?**, which shows why that model was chosen and what was tried first. A footer may also suggest the next role, for example the Reviewer after a fix.
 
 ## Explain
 
