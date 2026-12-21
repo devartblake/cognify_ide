@@ -1,6 +1,6 @@
 # Sprint 6: MVP Certification
 
-- **Status:** In progress (started 2026-11-05). The owner approved decisions D1–D8 as proposed on 2026-11-05. Sprint 5 is closed (D1). See [Progress](#progress).
+- **Status:** **Closed 2026-12-21: go.** The owner approved decisions D1–D8 as proposed on 2026-11-05, decided go on 2026-12-21, and [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) was published as a pre-release that day. S6-14 (stretch) wasn't started and goes to the backlog. See [Progress](#progress).
 - **Revised (2026-11-05):** after the owner's [dev-build verification](../Quality/DEV_BUILD_VERIFICATION_2026-11-05.md): S6-01 is narrowed to what the dev build didn't cover, and a P0 gate (S6-16) builds the extension the way it ships and checks that it activates. #6 is closed.
 - **Duration:** 1 week (about 5 working days), per `REVISED_MVP_ROADMAP.md`.
 - **Inputs:**
@@ -28,12 +28,12 @@ No new features. Anything found is fixed only if it blocks an MVP capability; ev
 | S6-10 | Done | #106 | **Reconciled with the shipped behavior:** the README (what Cognify does, status, install, first steps, limitations, CI gates); `KNOWN_LIMITATIONS.md` (no automatic updates; type `@cognify` before `/fix`); a guides index (`DevDocs/Guides/README.md`); the guides (Review in Ask Cognify, the bare `/fix` warning, Run and preview's next steps); the extension README (`/guide` and `/fix`); the roadmap, the DevDocs index and the issue map; and the CHANGELOG's draft release notes for `cognify-v0.1.0`. **Issue #8** closed (its last criterion passed in S6-02); no issues are open. |
 | S6-06 | Done | #93 | **MVP scenario test** in CI with real pip, pytest and uvicorn: New Project (FastAPI, host) → install and test → Run and preview → `/guide` and `/fix` with the project context → Stop. |
 | S6-07, S6-08 | Done | #92 | **Failure catalogs:** [`FAILURE_SCENARIOS.md`](../Quality/FAILURE_SCENARIOS.md); a test added for "no model available"; the untrusted-workspace check moved to S6-09. |
-| S6-11 | Draft, waiting on the owner | #108, #110, #111, #113, #114 | [`MVP_CERTIFICATION.md`](../Quality/MVP_CERTIFICATION.md): every MVP capability with its automated evidence and the owner's checks (all pass), the gates (green), the failure catalogs, and the S6-09 results. As of 2026-12-21: C1 is met; C2 is done except one signed-in check (the release candidate, `main` at `24f9f91`, is packaged with checksums and installed over the previous build); C3 is done. **Left for the owner:** sign in to Copilot in the candidate and check the footer's input size (#104), then record the decision. |
+| S6-11 | **Done: go** (owner, 2026-12-21) | #108, #110, #111, #113, #114, #115 | [`MVP_CERTIFICATION.md`](../Quality/MVP_CERTIFICATION.md): every MVP capability with its automated evidence and the owner's checks (all pass), the gates (green), the failure catalogs, and the S6-09 results. C1, C2 and C3 are met: the owner made the signed-in check on the installed release candidate on 2026-12-21 (`@cognify /explain` answered through Copilot, with a non-zero input size) and decided **go**, accepting findings F1 to F7 as known limitations to fix after the MVP (#116 to #119). |
 | S6-13 | Done | #108 | The baseline manifest names the certified commit, `37a8101` (`upstream-baseline.json`). Mirror run #6 moved `vendor/vscode-main` to `9b428f8` without security fixes, so nothing was imported (D6). |
 | S6-09 | Done (2026-12-21) | | **Run on the installed release candidate** (`24f9f91`) on the owner's Windows 11 machine, by a script driving the app's UI; results in the certification report, section 4. Pass: fresh first launch, Restricted Mode, Next.js on the host and in a Dev Container, ASP.NET Core in a Dev Container, Flutter end to end on the host and in a Dev Container. Not run: ASP.NET Core on the host (no .NET 10 SDK on the machine) and **Fix with Cognify** by hand (the profile was signed out). **Seven findings** (section 4.1), none in the MVP scenario: a newer .NET SDK is reported as ready for a template pinned to .NET 10; the Flutter preview is blank until refreshed after the first build; the status bar stays on "Starting..." after a slow first Run; in a Dev Container, Stop leaves the app answering; a new project opens in Restricted Mode with only a banner; Run Project from the palette is silent there; and a signed-out profile got "the selected model is not available". The first, second, fourth and fifth are in `KNOWN_LIMITATIONS.md`. |
-| S6-12 | Packaged; release after go | #112, #114 | **Release candidate:** #114 promoted #112 to `main` (`24f9f91`), and run [50809946962](https://github.com/devartblake/cognify_ide/actions/runs/50809946962) built the packages with `release_tag` `cognify-v0.1.0`; the downloads match their checksums. On go: tag `cognify-v0.1.0` and `release-baseline-2026-11` on `24f9f91` and publish the pre-release with these files. **Checksums and update records:** each `Cognify (package)` job writes a `.sha256` per package, `SHA256SUMS-<platform>.txt` and `update-<platform>.json` (`scripts/cognify/release-manifest.mts`); a `release_tag` input puts the release download URL in the update record. They are published with the packages, so later releases can be served to the updater ([`COGNIFY_UPDATES_AND_SIGNING_DESIGN.md`](../Architecture/COGNIFY_UPDATES_AND_SIGNING_DESIGN.md)). |
+| S6-12 | **Done** (2026-12-21) | #112, #114 | **Released:** #114 promoted #112 to `main` (`24f9f91`), and run [50809946962](https://github.com/devartblake/cognify_ide/actions/runs/50809946962) built the packages with `release_tag` `cognify-v0.1.0`; the downloads match their checksums. After the go, `cognify-v0.1.0` and `release-baseline-2026-11` were tagged on `24f9f91` and the [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) published with the three packages, their checksums and update records. **Checksums and update records:** each `Cognify (package)` job writes a `.sha256` per package, `SHA256SUMS-<platform>.txt` and `update-<platform>.json` (`scripts/cognify/release-manifest.mts`); a `release_tag` input puts the release download URL in the update record. They are published with the packages, so later releases can be served to the updater ([`COGNIFY_UPDATES_AND_SIGNING_DESIGN.md`](../Architecture/COGNIFY_UPDATES_AND_SIGNING_DESIGN.md)). |
 | S6-15 | Done | #109 | **Watcher test hardened.** No logical path loses the event: the earlier misses fit a busy extension host passing the 15 s limit. Found a real race while looking: overlapping refreshes could finish out of order and replace a newer index. Refreshes now run one at a time, a refresh a rebuild overtook keeps the rebuilt index, and failures are logged. The test records every refresh it sees, so a timeout says whether the event was lost or found no change, and waits up to 30 s. **Ten local runs in a row pass** (2.2–2.5 s each), and the full integration suite passes (63). |
-| S6-14 | Not started | | Stretch. |
+| S6-14 | Not started | | Stretch; goes to the backlog. |
 
 ## Starting Point (Sprint 5 exit)
 
@@ -133,14 +133,14 @@ The owner approved all eight as proposed on 2026-11-05.
 
 - [x] A Windows x64 package built in CI installs and passes the MVP scenario on the owner's machine (S6-01).
 - [x] A signed-in session passes the AI part of the MVP scenario (S6-02).
-- [ ] The packaged build passes its checks in CI (S6-04), and the MVP scenario test passes (S6-06).
-- [ ] CI builds cognify-ai the way it ships and checks that it activates, and runs its unit tests on Windows (S6-16).
-- [ ] CodeQL, the dependency audit and secret scanning run, with no open high or critical finding (S6-05).
-- [ ] Both failure catalogs are complete, each scenario linked to a test or a recorded reason (S6-07, S6-08).
-- [ ] The certification report records the evidence and the owner's go/no-go decision (S6-11).
-- [ ] On go: `cognify-v0.1.0` is tagged on `main` and published as a pre-release with the packages (S6-12).
+- [x] The packaged build passes its checks in CI (S6-04), and the MVP scenario test passes (S6-06).
+- [x] CI builds cognify-ai the way it ships and checks that it activates, and runs its unit tests on Windows (S6-16).
+- [x] CodeQL, the dependency audit and secret scanning run, with no open high or critical finding (S6-05).
+- [x] Both failure catalogs are complete, each scenario linked to a test or a recorded reason (S6-07, S6-08).
+- [x] The certification report records the evidence and the owner's go/no-go decision (S6-11).
+- [x] On go: `cognify-v0.1.0` is tagged on `main` and published as a pre-release with the packages (S6-12).
 - [x] #6 closed (2026-11-05).
-- [ ] #8 closed.
+- [x] #8 closed.
 
 ## Out of scope
 

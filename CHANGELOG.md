@@ -1,14 +1,14 @@
 # Changelog
 
-Notable changes to Cognify IDE, newest first. Cognify has no tagged releases yet. Entries are grouped by sprint and reference the pull request that merged them into `dev`. Upstream `Code - OSS` changes come in through upstream syncs and are not listed here (see [`DevDocs/Governance/UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md)).
+Notable changes to Cognify IDE, newest first. The first tagged release is `cognify-v0.1.0` (2026-12-21). Entries are grouped by sprint and reference the pull request that merged them into `dev`. Upstream `Code - OSS` changes come in through upstream syncs and are not listed here (see [`DevDocs/Governance/UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md)).
 
 The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](extensions/cognify-ai/CHANGELOG.md).
 
 ## [Unreleased]
 
-### Release notes (draft): `cognify-v0.1.0`
+## [cognify-v0.1.0] - 2026-12-21
 
-The first Cognify IDE release, a pre-release for Windows x64, published if the owner decides go at the end of Sprint 6 (S6-11, S6-12). At the release, this section becomes `## [cognify-v0.1.0]` with the date, and the text below becomes the GitHub release notes.
+The first Cognify IDE release, a [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) for Windows x64, published after the owner's go at the end of Sprint 6 (S6-11, S6-12). It is built from `main` at `24f9f91`; the changes below, from Sprint 6 back to Sprint 0.5, are in it.
 
 > **Cognify IDE 0.1.0 (MVP pre-release).** An AI-native editor built on Code - OSS, for building small web apps and APIs with help that explains itself.
 >
@@ -18,9 +18,9 @@ The first Cognify IDE release, a pre-release for Windows x64, published if the o
 > - **Ask Cognify** (needs a GitHub Copilot sign-in): `@cognify /explain`, `/guide`, `/fix` and `/review`, plus **Explain with Cognify** and **Fix with Cognify** in the editor. Cognify knows how your project builds, runs and tests, routes each request to a suitable model within your privacy settings, and shows which model answered and why. It proposes changes; you apply them.
 > - **Get started:** the first launch opens a walkthrough. Guides: [`DevDocs/Guides/`](DevDocs/Guides/README.md).
 >
-> **Install:** run `CognifyUserSetup-x64-1.146.0-<commit>.exe` (a per-user install, no administrator rights). The app reports version 1.146.0, the Code - OSS version it's built on; `0.1.0` is Cognify's release number. It isn't code-signed yet, so choose **More info → Run anyway** when SmartScreen warns. **Before you start, read [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).** Based on Code - OSS 1.146.0 (upstream `37a8101`).
+> **Install:** run `CognifyUserSetup-x64-1.146.0-24f9f91.exe` (a per-user install, no administrator rights). The app reports version 1.146.0, the Code - OSS version it's built on; `0.1.0` is Cognify's release number. It isn't code-signed yet, so choose **More info → Run anyway** when SmartScreen warns. **Before you start, read [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).** Based on Code - OSS 1.146.0 (upstream `37a8101`).
 
-### Sprint 6: MVP certification (in progress)
+### Sprint 6: MVP certification (closed 2026-12-21)
 
 Plan: [`DevDocs/Sprints/SPRINT_6_MVP_CERTIFICATION.md`](DevDocs/Sprints/SPRINT_6_MVP_CERTIFICATION.md). The owner approved decisions D1–D8 on 2026-11-05.
 
