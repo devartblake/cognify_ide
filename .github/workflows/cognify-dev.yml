@@ -17,6 +17,7 @@
 #   - extensions/cognify-ai unit tests on Windows (S6-16)
 #   - node scripts/cognify/check-product-identity.mts
 #   - node scripts/cognify/check-upstream-baseline.mts
+#   - node scripts/cognify/cognify-themes.mts (the Cognify themes match their generator; text contrast)
 #
 # Action references are pinned to the same commit SHAs used by the upstream
 # workflows. No repository secrets beyond the default GITHUB_TOKEN are used.
@@ -159,6 +160,9 @@ jobs:
 
       - name: Check Cognify upstream baseline
         run: node scripts/cognify/check-upstream-baseline.mts
+
+      - name: Check the Cognify themes
+        run: node scripts/cognify/cognify-themes.mts
 
       - name: Check for new "VS Code" strings
         run: node scripts/cognify/vscode-strings.mts

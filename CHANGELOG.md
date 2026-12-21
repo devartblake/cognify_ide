@@ -10,7 +10,8 @@ Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevD
 
 ### Added
 
-- **Sprint 7 design directions.** [`COGNIFY_VISUAL_IDENTITY.md`](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md) records the brand inputs and decisions D2 to D6, and proposes three colour directions (Deep Navy, Graphite Violet, Soft Slate) with screenshots of the workbench, start page and chat. No product change yet.
+- **Sprint 7 design directions.** [`COGNIFY_VISUAL_IDENTITY.md`](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md) records the brand inputs and decisions D2 to D6, and three colour directions (Deep Navy, Graphite Violet, Soft Slate) with screenshots of the workbench, start page and chat. The owner chose Deep Navy.
+- **Cognify Dark and Cognify Light themes (S7-03, S7-04).** A new built-in extension, `theme-cognify`, with navy surfaces, the logo's cyan as the accent, violet on AI surfaces, and Cognify's syntax colours. Cognify Dark is the default theme for anyone who hasn't chosen one, and both themes lead the first-run theme step. The themes are generated from upstream's 2026 themes by `scripts/cognify/cognify-themes.mts`, which CI also uses to check them and their text contrast.
 
 ### Changed
 

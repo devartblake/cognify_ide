@@ -1,8 +1,8 @@
 # Cognify Visual Identity
 
-- **Status:** design directions ready for the owner's choice (D1). Nothing here ships yet.
-- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 and S7-02.
-- **Next step:** the owner picks direction A, B or C, or asks for changes. Tokens (S7-03) and the `theme-cognify` extension (S7-04) follow from that choice.
+- **Status:** the owner chose direction **A, Deep Navy** on 2026-12-21 (D1). Cognify Dark and Cognify Light are built from it and are the default themes (section 8).
+- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-04.
+- **Next step:** the product icon theme (S7-05), default layout and settings (S7-06) and the start page (S7-07).
 
 ## 1. Brand inputs (S7-01)
 
@@ -27,7 +27,7 @@ What the feelings mean for the design:
 
 | # | Decision | Outcome |
 |---|---|---|
-| D1 | Design direction | **Open.** The owner picks from section 4. |
+| D1 | Design direction | **A, Deep Navy.** Chosen by the owner on 2026-12-21. |
 | D2 | Where to design | A written spec and images in this folder. No Figma file. |
 | D3 | Default layout | Keep upstream's layout model. Change only defaults that help beginners (S7-06). |
 | D4 | Workbench change budget | At most three targeted upstream UI changes, each approved by the owner (S7-09). |
@@ -54,6 +54,8 @@ What the feelings mean for the design:
 - **High contrast themes** stay upstream's until S7-04, where Cognify variants follow from the tokens.
 
 ## 4. The directions
+
+The owner chose **A**. B and C are kept here as the record of what was considered.
 
 The pictures are real screenshots of Cognify IDE (the development build of 1.152) with a candidate colour theme applied. Each candidate was derived from upstream's 2026 themes by remapping the grey ramp and the accent colour, so every colour key the workbench uses is covered.
 
@@ -150,7 +152,7 @@ Checked: 26 pairs per theme (text, secondary text, links, line numbers, tabs, st
 
 ## 6. Recommendation
 
-**Direction A, Deep Navy.** It is the calmest of the three, it is the one that most looks like the logo and banner, and keeping violet for AI gives the product a rule a beginner can learn: violet is Cognify's AI talking.
+**Direction A, Deep Navy,** which the owner chose. It is the calmest of the three, it is the one that most looks like the logo and banner, and keeping violet for AI gives the product a rule a beginner can learn: violet is Cognify's AI talking.
 
 If the dark surfaces of A feel too dark, a mix is possible at no extra cost: A's colour roles on C's lighter surfaces.
 
@@ -161,3 +163,72 @@ These apply to whichever direction is chosen and are designed in S7-07 and S7-08
 - **Start page:** a header with the wordmark on the banner's navy, then four large actions (New Project, Open Folder, Run Project, Ask Cognify), recent projects, and the guides. The primary action uses the accent colour. Upstream's "Get started with VS Code" walkthrough is not shown first.
 - **Chat:** the `@cognify` answer footer as a compact row with a role badge (for example "Tutor") in violet, and Check AI Setup as a button in place of a link when no model is available. Copilot's own panel and branding are unchanged.
 - **Product icons (S7-05):** the title bar and activity bar keep codicons until the icon set is designed. The Cognify mark in the title bar is the only brand icon in the pictures.
+
+## 8. Cognify Dark and Cognify Light (S7-03, S7-04)
+
+Direction A as shipped, in the built-in extension `extensions/theme-cognify`.
+
+### Tokens
+
+Colours are set through the workbench's colour keys. The table lists the main roles; the theme files hold every key.
+
+| Role | Colour key | Dark | Light |
+|---|---|---|---|
+| Editor background | `editor.background` | `#0A1322` | `#FFFFFF` |
+| Side bar, panel, title bar and status bar | `sideBar.background` | `#111A2A` | `#F9FAFD` |
+| Menus, widgets and notifications | `editorWidget.background` | `#182131` | `#F9FAFD` |
+| Inputs | `input.background` | `#111A2A` | `#FFFFFF` |
+| Borders | `sideBar.border` | `#222B3C` | `#EFF1F4` |
+| Text | `foreground` | `#BABFC9` | `#1D2026` |
+| Editor text | `editor.foreground` | `#B8BEC7` | `#1D2026` |
+| Secondary text | `descriptionForeground` | `#868C99` | `#5D6067` |
+| Accent fill (buttons) | `button.background` | `#117D9A` | `#077793` |
+| Badges | `badge.background` | `#09819F` | `#077793` |
+| Links | `textLink.foreground` | `#20BCE5` | `#077793` |
+| Focus outline | `focusBorder` | `#1DAFD5B3` | `#077793` |
+| Selection | `editor.selectionBackground` | `#0B6982DD` | `#07779340` |
+| Current line | `editor.lineHighlightBackground` | `#1C2536` | `#E8EAEE40` |
+| Active tab marker | `tab.activeBorderTop` | `#1DAFD5` | `#077793` |
+| AI accent (chat working border) | `chat.inputWorkingBorderColor1` | `#7B40EE` | `#7734EB` |
+| AI accent (agents badge) | `agentsBadge.background` | `#7D4BEA` | `#7734EB` |
+| Error text | `errorForeground` | `#f48771` | `#ad0707` |
+| Warning | `list.warningForeground` | `#e5ba7d` | `#667309` |
+| Added | `gitDecoration.addedResourceForeground` | `#73c991` | `#587c0c` |
+
+- **Syntax colours:** the palette in section 3.
+- **Type, spacing, radius and motion:** the workbench's registered ramps, unchanged (D5: system fonts).
+- **Status colours** (error, warning, added, removed): upstream's.
+- **High contrast:** upstream's high contrast themes stay the high contrast defaults. Cognify variants are not built yet.
+
+### How the themes are made
+
+`scripts/cognify/cognify-themes.mts` derives both themes from upstream's 2026 themes: greys take the navy tint, upstream's blue accent becomes cyan, the accent on chat and agents surfaces becomes violet, and syntax colours are replaced with Cognify's. Text colours are then adjusted until they reach 4.5:1.
+
+- `node scripts/cognify/cognify-themes.mts --write` writes the theme files. Run it after an upstream import, so new colour keys are covered.
+- `node scripts/cognify/cognify-themes.mts` checks that the committed files match and that text contrast holds. CI runs it.
+- To change a colour, change the palette in the script, not the theme files.
+
+### Defaults
+
+- `theme-cognify` sets `workbench.colorTheme` to Cognify Dark, and the preferred dark and light themes to Cognify Dark and Cognify Light, through its `configurationDefaults`. No upstream code is changed for this.
+- The first-run "Make It Yours" step offers Cognify Dark (selected), Dark 2026, Dark High Contrast, Cognify Light, Light 2026 and Light High Contrast. The Solarized themes are no longer offered there; they are still installed.
+- Users who already chose a theme keep it. Users who never chose one move from Dark 2026 to Cognify Dark.
+
+### Contrast
+
+Checked by the script on every run: 47 text pairs in the dark theme (lowest 4.51:1, badge text) and 43 in the light theme (lowest 4.53:1, one syntax colour), including every syntax colour on the editor background.
+
+Not checked yet (S7-10): focus indicators against every surface, the terminal's ANSI colours, colours with transparency, and the look in the packaged build.
+
+### Reference screenshots
+
+From the development build (1.152), fresh profile.
+
+| | Workbench | Start page | Chat |
+|---|---|---|---|
+| Cognify Dark | ![Dark workbench](screens/dark-workbench.png) | ![Dark start page](screens/dark-start.png) | ![Dark chat](screens/dark-chat.png) |
+| Cognify Light | ![Light workbench](screens/light-workbench.png) | ![Light start page](screens/light-start.png) | ![Light chat](screens/light-chat.png) |
+
+First-run theme step:
+
+![First-run theme step](screens/first-run-themes.png)

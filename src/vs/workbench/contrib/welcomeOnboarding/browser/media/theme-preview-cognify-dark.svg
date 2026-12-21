@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 82" fill="none">
+	<rect width="280" height="82" rx="4" fill="#0A1322"/>
+	<rect width="22" height="82" fill="#111A2A"/>
+	<rect x="5" y="5" width="12" height="12" rx="2" fill="#818894" opacity="0.35"/>
+	<rect x="5" y="21" width="12" height="12" rx="2" fill="#818894" opacity="0.35"/>
+	<rect x="5" y="37" width="12" height="12" rx="2" fill="#818894" opacity="0.35"/>
+	<rect x="22" y="0" width="258" height="18" fill="#111A2A"/>
+	<line x1="22" y1="18" x2="280" y2="18" stroke="#818894" stroke-opacity="0.25"/>
+	<text x="30" y="12" font-family="monospace" font-size="7" fill="#B8BEC7">index.ts</text>
+	<line x1="30" y1="16" x2="64" y2="16" stroke="#1DAFD5" stroke-width="1.5"/>
+	<text x="70" y="12" font-family="monospace" font-size="7" fill="#818894" opacity="0.4">app.ts</text>
+	<text x="28" y="32" font-family="monospace" font-size="9"><tspan fill="#B39DFF">function </tspan><tspan fill="#5CCFF5">greet</tspan><tspan fill="#B8BEC7">() {</tspan></text>
+	<text x="39" y="45" font-family="monospace" font-size="9"><tspan fill="#7C8AA8">// hello</tspan></text>
+	<text x="39" y="58" font-family="monospace" font-size="9"><tspan fill="#B39DFF">return </tspan><tspan fill="#EDB583">"Hi"</tspan></text>
+	<text x="28" y="71" font-family="monospace" font-size="9" fill="#B8BEC7">}</text>
+</svg>
