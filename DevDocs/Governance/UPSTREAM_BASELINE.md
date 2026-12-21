@@ -6,19 +6,26 @@ This document is the human-readable compatibility manifest for Cognify IDE as a 
 
 ## Current Accepted Baseline
 
-- Baseline recorded: **2026-11-05**, through `vendor/sync-2026-11-05-2`. This is the Sprint 5 import (S5-13). It adds 22 upstream commits (419 files): terminal, tasks (the task type now reaches the provider), editor groups, memory-leak fixes, the agent host and the sessions window, the Copilot SDK 1.0.29-preview.8 dependency (`package.json`, `pnpm-lock.yaml`), and upstream's own CI test selection (`build/`, `pr.yml` and `pr-linux-test.yml`, both disabled here). It merged cleanly, adds no workflow, and changes no string that says "VS Code".
+- Baseline recorded: **2026-12-21**, through `vendor/sync-2026-12-21`. This is the first import after `cognify-v0.1.0`. It adds 3,756 upstream commits (about 10,000 files) and moves Code - OSS from 1.146.0 to 1.152.0, Electron from 43.8.6 to 45.8.2, Node.js from 24.22.1 to 24.23.0 and pnpm from 12.16.0 to 12.26.0. What it changed for Cognify:
+  - **Conflicts (10 files).** `.github/CODEOWNERS` keeps Cognify's ownership. Three files were deleted upstream (`mcpGatewaySession.ts`, its test, and the sessions `newChatWidget.ts`); Cognify's edits there were name literals. In `sessionWorkspaceConversionService.ts`, `chatBackgroundTool.ts` and `automationTools.ts` upstream's text is kept with the Cognify IDE name reapplied (R-03, R-04). In `chatAccessibilityHelp.ts` and `sessionsChatAccessibilityHelp.ts` upstream's shorter pet help is kept behind `CHAT_PET_AVAILABLE` (R-05). `build/lib/extensions.ts` is described under "Shipped-build packaging hooks" below.
+  - **Lint.** Upstream replaced ESLint with oxlint, which runs the rules of `eslint.config.js` (`pnpm run oxlint <paths>`); the Cognify header rule there merged unchanged. `Cognify (dev)` lints with it.
+  - **CI caches.** Upstream removed the `restore-node-modules` and `save-node-modules` actions; `Cognify (dev)` uses `restore-pnpm-store` and `save-pnpm-store` instead and always runs the install.
+  - **Strings.** 219 strings that say "VS Code" were added and 56 removed; the inventory and the NLS table were regenerated, and 43 entries were worded by hand.
+  - **Workflows added upstream**, to disable in the Actions settings: `component-fixtures-publish.yml`, `issue-triage.lock.yml`, `pr-pnpm-store.yml` (replaces `pr-node-modules.yml`), `pr-workspace-images.yml`, `pr-workspace-images-release.yml`, `rulesets.yml`.
+  - **Windows build machines.** Node.js 24.23.0 or newer is required. With more than one Visual Studio installed, node-gyp can pick one without the Spectre-mitigated libraries (`MSB8040`); set `npm_config_msvs_version=2022` for the install.
 - Previous baselines:
+  - 2026-11-05, `vendor/sync-2026-11-05-2`, the Sprint 5 import (S5-13): upstream `37a8101`, 22 commits, Code - OSS 1.146.0.
   - 2026-11-05, `vendor/sync-2026-11-05`, the Sprint 4 import (S4-10): upstream `e934a7a`, 11 commits.
   - 2026-11-04, `vendor/sync-2026-11-04-2`, the Sprint 3 import (S3-11): upstream `e5b6876`, 119 commits.
   - 2026-11-04, `vendor/sync-2026-11-04`, the first import under the branch model: upstream `4c32afe`.
   - 2026-09-19: upstream `7aee1c3`, Code OSS 1.139.0, Node 24.18.0, npm.
-- Downstream integration branch: `dev`. The import branch starts from `dev` at `bbc07ccf43a00ded99fab76e69bcda683c1a7dd3` and is merged by PR with a merge commit.
-- Imported Microsoft VS Code commit: `37a810122e886264b40e69a0c505b5a92e6f3a18`. This is the `vendor/vscode-main` mirror tip after mirror run #5, 2026-11-05 08:47 UTC.
-- Latest Microsoft `main` observed while recording this manifest: `37a810122e886264b40e69a0c505b5a92e6f3a18`
-- Code OSS package version: **1.146.0**
-- Node.js version from `.nvmrc`: **24.22.1**
-- Electron: **43.8.6**
-- Package manager: **pnpm 12.16.0**. Upstream migrated from npm; see `UPSTREAM_SYNC_DRY_RUN_2026-11-04.md`.
+- Downstream integration branch: `dev`. The import branch starts from `dev` at `f526112f858e51d421b2a097b4f8e5c47c405f7c` and is merged by PR with a merge commit.
+- Imported Microsoft VS Code commit: `7c72ad73f2ddda8ff3036e6e7ec7d6e1e5e7295e`. This is the `vendor/vscode-main` mirror tip after the scheduled mirror run of 2026-12-21.
+- Latest Microsoft `main` observed while recording this manifest: `7c72ad73f2ddda8ff3036e6e7ec7d6e1e5e7295e`
+- Code OSS package version: **1.152.0**
+- Node.js version from `.nvmrc`: **24.23.0**
+- Electron: **45.8.2**
+- Package manager: **pnpm 12.26.0**. Upstream migrated from npm; see `UPSTREAM_SYNC_DRY_RUN_2026-11-04.md`.
 
 The observed Microsoft `main` commit is informational. Cognify is certified against the **imported upstream commit**, not against whatever happens to be at Microsoft `main` later.
 
@@ -115,7 +122,7 @@ At this baseline, Cognify intentionally differs from Microsoft VS Code OSS in:
   - `fromLocal` and `minifyExtensionResources` are exported, so `build/cognify/packageExtension.ts` packages cognify-ai through the product build's own steps for the CI shipped-build check (`extensions/cognify-ai/test-shipped-build.sh`);
   - `minifyExtensionResources` skips `extensions/cognify-ai/templates/*/files/**`, so the project files New Project copies keep their formatting in the installed product. Before this, the packaged build minified them: a new Next.js project got a one-line `package.json` and `tsconfig.json`.
 
-  - `packageCopilotExtensionStream` packages the built-in Copilot extension's `node_modules` as its VSIX does (S6-01): only the files `extensions/copilot/.vscodeignore` ships (`@github/copilot`, filtered, and the TypeScript server plugin), selected by `build/cognify/copilotPackage.ts`. Upstream's product builds use a prebuilt Copilot VSIX; the open-source path copied every production dependency (about 190 packages, with nested copies), so the Windows user setup failed to install with paths longer than MAX_PATH ("MoveFile failed; code 3"), and the extension was 578 MB. `prepareBuiltInCopilotRipgrepShim` still finds `@github/copilot/sdk`.
+  Until the 2026-12-21 import a third edit packaged Copilot's `node_modules` as its VSIX does (S6-01). Upstream's `packageCopilotExtensionStream` now ships only what `extensions/copilot/.vscodeignore` selects, so that edit and `build/cognify/copilotPackage.ts` were removed.
 
   On an upstream sync, keep these edits. If upstream renames or restructures these functions, update `packageExtension.ts` to match; the shipped-build check fails if the packaged layout changes or a template file is altered;
 - **Windows publisher** (Sprint 6). `build/cognify/publisher.ts` names the publisher, "Theoretical Minds Technology", its copyright line and the Cognify repository link. Upstream hard-codes Microsoft's values in four build files, which now read these instead, each edit marked `Cognify`:

@@ -69,7 +69,7 @@ The rule's copyright line is a regex that accepts exactly these two holders. Any
 
 Cognify Node scripts are TypeScript ES modules (`.mts`, run directly with `node`), not `.js`/`.mjs`. That keeps them within the repository's "no new JavaScript files" rule.
 
-The `Cognify (dev)` workflow lints Cognify-owned paths (`pnpm exec eslint extensions/cognify-ai scripts/cognify build/cognify`). The full upstream `eslint`/`hygiene` runs are not part of `dev` CI.
+The `Cognify (dev)` workflow lints Cognify-owned paths (`pnpm run oxlint extensions/cognify-ai scripts/cognify build/cognify`; since the 2026-12-21 import upstream lints with oxlint, which runs the rules of `eslint.config.js`). The full upstream `eslint`/`hygiene` runs are not part of `dev` CI.
 
 ## Known Environment Discrepancies
 

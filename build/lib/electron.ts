@@ -266,7 +266,7 @@ function getElectron(arch: string): () => NodeJS.ReadWriteStream {
 		const electronOpts = {
 			...config,
 			platform: process.platform,
-			arch: arch === 'armhf' ? 'arm' : arch,
+			arch,
 			ffmpegChromium: false,
 			keepDefaultApp: true
 		};
