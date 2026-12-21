@@ -2412,7 +2412,7 @@ suite('SessionWorkspaceConversionService', () => {
 		assert.deepStrictEqual({ ...results, autoApproved, pending, trustRequests }, {
 			active: 'ok',
 			otherTurn: 'Session workspace conversion must be requested from the active turn.',
-			noClient: 'Session workspace conversion requires a turn initiated by a connected VS Code client.',
+			noClient: 'Session workspace conversion requires a turn initiated by a connected Cognify IDE client.',
 			toWorktree: `This chat's workspace cannot be changed to a new worktree of ${URI.file('/clone').fsPath}. The chat already uses a worktree of it, or worktrees are not available for it.`,
 			trusted: 'ok',
 			untrusted: `Workspace trust was not granted for '${URI.file('/untrusted').fsPath}'`,
