@@ -26,7 +26,15 @@
 				"path": "./themes/cognify-light.json"
 			}
 		],
+		"productIconThemes": [
+			{
+				"id": "cognify-icons",
+				"label": "%productIconThemeLabel%",
+				"path": "./icons/cognify-product-icon-theme.json"
+			}
+		],
 		"configurationDefaults": {
+			"workbench.productIconTheme": "cognify-icons",
 			"workbench.colorTheme": "Cognify Dark",
 			"workbench.preferredDarkColorTheme": "Cognify Dark",
 			"workbench.preferredLightColorTheme": "Cognify Light"

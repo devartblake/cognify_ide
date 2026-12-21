@@ -1,6 +1,7 @@
 {
 	"displayName": "Cognify Themes",
-	"description": "The Cognify Dark and Cognify Light color themes",
+	"description": "The Cognify Dark and Cognify Light color themes and the Cognify product icons",
+	"productIconThemeLabel": "Cognify Icons",
 	"darkThemeLabel": "Cognify Dark",
 	"lightThemeLabel": "Cognify Light"
 }
