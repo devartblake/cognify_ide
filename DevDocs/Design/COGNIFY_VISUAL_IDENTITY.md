@@ -287,3 +287,19 @@ A page of the Cognify AI extension (`extensions/cognify-ai/src/startPage.ts`), o
 | ![Start page, dark](screens/start-page-dark.png) | ![Start page, light](screens/start-page-light.png) |
 
 The recent entries in the pictures are examples.
+
+## 12. Chat (S7-08)
+
+Only what Cognify writes into the chat changes. Copilot's panel, input and branding are upstream's and GitHub's.
+
+- **Footer under a `@cognify` answer.** Before: `Cognify · role Tutor · task explain · served by Claude Haiku 5.5 (copilot) · outcome success · input 903 tokens · Why this provider?`, all in italics. Now: the role as a violet badge, then `served by Claude Haiku 5.5 (copilot) · input 903 tokens · Why this provider?`.
+- **What moved out of the footer:** the task, and the outcome when it is `success`. Both are in **Why this provider?**. A failure, a privacy limit, fallbacks, skipped models and a suggested handoff still show in the footer.
+- **Role badge:** the role's name on `agentsBadge.background` with `agentsBadge.foreground`, the violet of Cognify's AI surfaces in every theme.
+- **No model available:** the message ends with a **Check AI Setup** link.
+- **Why a link and not a button:** the chat view folds everything before a button into its "Completed steps" summary, which hid the message itself.
+
+| Before | After |
+|---|---|
+| ![Footer before](screens/dark-chat.png) | ![Footer after](screens/chat-footer-dark.png) |
+
+Both pictures are signed out, so they show the failure case.
