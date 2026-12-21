@@ -1,9 +1,9 @@
 # MVP Certification: Cognify IDE `cognify-v0.1.0`
 
 - **Sprint 6, S6-11** ([`SPRINT_6_MVP_CERTIFICATION.md`](../Sprints/SPRINT_6_MVP_CERTIFICATION.md)). The evidence for each MVP capability, the gates' results, the failure catalogs, the manual checks and the known limits, and the owner's go/no-go decision (D7).
-- **Status (2026-11-08):** **Draft, waiting on the owner.** All the automated evidence and both blocking owner checks (S6-01, S6-02) are in. Still open: the owed manual checks (S6-09), conditions C2 and C3 for go (C1 is met; below), and the owner's decision.
+- **Status (2026-12-21 review):** **Draft, waiting on the owner.** All the automated evidence and both blocking owner checks (S6-01, S6-02) are in. Still open: the owed manual checks (S6-09), conditions C2 and C3 for go (C1 is met; below), and the owner's decision.
 - **Certified upstream:** Code - OSS 1.146.0 at `37a8101` (frozen under D6; S6-13).
-- **Installed build checked by the owner:** the user setup from package run [42148802762](https://github.com/devartblake/cognify_ide/actions/runs/42148802762) (`main` at `cbf8aa0`, 2026-11-06). Since then `dev` gained one code change, the 0-token footer fix (#104), and documentation, so **the release candidate is a new package** built after `dev` is promoted to `main` (condition C2).
+- **Installed build checked by the owner:** the user setup from package run [42148802762](https://github.com/devartblake/cognify_ide/actions/runs/42148802762) (`main` at `cbf8aa0`, 2026-11-06). [PR #110](https://github.com/devartblake/cognify_ide/pull/110) promoted the candidate to `main` at `e1ce65f`, including the token estimate fix (#104) and ordered index refreshes (#109). The earlier install covers `cbf8aa0` only.
 
 ## 1. Capabilities
 
@@ -68,7 +68,7 @@ The criteria are D7's: go when every P0 item is done, S6-01 and S6-02 pass, CI a
 **Conditions before the release (S6-12):**
 
 - **C1 (met 2026-11-08):** secret scanning and push protection are on, and no code-scanning alert is open.
-- **C2:** promote `dev` to `main` (merge commit), dispatch `Cognify (package)` on `main`, and confirm it passes. The owner installs that user setup over the current one and checks that it launches and that a `@cognify` answer's footer shows a non-zero input size (#104).
+- **C2 (partial):** Promotion passed (#110). The checksum and update record workflow (#112) landed on `dev` after that promotion. Include it on `main` before packaging with that workflow. Record the final commit, successful `Cognify (package)` run and installer checksum here. The candidate package and installation are unverified. The owner installs that user setup over the current one and checks that it launches and that a `@cognify` answer's footer shows a non-zero input size (#104).
 - **C3:** the S6-09 checks are P1, so they don't block go under D7. Recommended before the release: at least **Restricted Mode** and a **fresh first launch**, which are quick; record the rest, or carry them into Sprint 7 with a reason.
 
 **Recommendation: go**, once C2 is done (C1 is met) and C3 is either done or carried with a reason. Nothing found in Sprint 6 is open, and every capability the MVP promises was checked on the owner's Windows machine or by CI against the shipped build.
