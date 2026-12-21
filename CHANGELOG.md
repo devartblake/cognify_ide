@@ -14,6 +14,7 @@ Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevD
 
 ### Fixed
 
+- **No "needs an update" notice for `@cognify` (#127).** After the upstream import, the chat view told new users that "1 customization needs an update to keep working"; the customization was Cognify's own `@cognify`. It is no longer listed. The notice still appears for a user's own customizations.
 - **A new project is ready to run (#119).** The window that opens a project New Project has just created asks once whether to trust the folder; before, it opened in Restricted Mode with only a banner and no **▶ Run**. **Cognify: Run Project** and the other project commands now ask for trust too, instead of showing a message that passes.
 - **ASP.NET Core projects work with a newer .NET SDK (#116).** New projects still target .NET 10, and now build with a newer SDK and run on a newer .NET when 10 isn't installed, which is what New Project's "Ready on this machine" already said. Projects created before this keep their `global.json`; change `rollForward` to `latestMajor` there.
 - **The answer's footer shows the input size.** `@cognify` answers end with, for example, "input 412 tokens"; before, the size was only behind **Why this provider?**.
