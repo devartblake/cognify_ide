@@ -10,7 +10,7 @@ import { parseStartPageMessage, renderStartPage, START_PAGE_ACTIONS, type StartP
 
 const strings: StartPageStrings = {
 	productName: 'Cognify IDE', tagline: 'Tagline', start: 'Start', recent: 'Recent', noRecent: 'None yet', guides: 'Guides',
-	showOnStartup: 'Show on startup', runUnavailable: 'No project',
+	background: 'Background', solid: 'Solid', showOnStartup: 'Show on startup', runUnavailable: 'No project',
 	actions: Object.fromEntries(START_PAGE_ACTIONS.map(id => [id, { title: `T:${id}`, detail: `D:${id}` }])) as StartPageStrings['actions'],
 };
 const model = (overrides: Partial<StartPageModel>): StartPageModel => ({ strings, hasProject: true, recent: [], showOnStartup: true, iconUri: 'icon:uri', cspSource: 'csp:source', nonce: 'abc', ...overrides });
@@ -44,6 +44,16 @@ describe('Start page (S7-07)', () => {
 			empty: ['card action=runProject: T:runProject | D:runProject'],
 			policy: `default-src 'none'; img-src csp:source; style-src 'nonce-abc'; script-src 'nonce-abc';`,
 		});
+	});
+
+	test('limits background changes to the built-in presets', () => {
+		for (const value of ['solid', 'aurora', 'neural', 'glass']) {
+			const message = { type: 'background', value };
+			assert.deepEqual(parseStartPageMessage(message, 0), message);
+			assert.ok(renderStartPage(model({ background: value })).includes('value="' + value + '" selected'));
+		}
+		assert.equal(parseStartPageMessage({ type: 'background', value: 'url(file:)' }, 0), undefined);
+		assert.ok(renderStartPage(model({ background: '<script>' })).includes('value="aurora" selected'));
 	});
 
 	test('accepts only the messages the page can send', () => {

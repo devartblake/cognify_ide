@@ -24,6 +24,18 @@
 				"label": "%lightThemeLabel%",
 				"uiTheme": "vs",
 				"path": "./themes/cognify-light.json"
+			},
+			{
+				"id": "Cognify Aurora Dark",
+				"label": "%auroradarkLabel%",
+				"uiTheme": "vs-dark",
+				"path": "./themes/aurora-dark.json"
+			},
+			{
+				"id": "Cognify Aurora Light",
+				"label": "%auroralightLabel%",
+				"uiTheme": "vs",
+				"path": "./themes/aurora-light.json"
 			}
 		],
 		"productIconThemes": [

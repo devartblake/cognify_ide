@@ -55,6 +55,7 @@
 	"command.explainSelection.title": "Explain with Cognify",
 	"command.guideMe.title": "Guide Me...",
 	"command.fixDiagnostic.title": "Fix with Cognify",
+	"config.startPage.background": "Choose the Start page background. High contrast always uses solid colors.",
 	"config.startPage.showOnStartup": "Show the Cognify start page when a window opens with no editor. Turn it off on the page itself or here.",
 	"config.projectModel.indexOnOpen": "Build Cognify's project model in the background when a trusted folder opens, so Cognify knows how the project builds, runs and tests before the first question. It reads only manifests and configuration files.",
 	"walkthrough.runProject.title": "Run and preview",

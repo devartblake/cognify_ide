@@ -41,6 +41,8 @@ function strings(): StartPageStrings {
 		recent: vscode.l10n.t('Recent'),
 		noRecent: vscode.l10n.t('Folders you open appear here.'),
 		guides: vscode.l10n.t('Guides'),
+		background: vscode.l10n.t('Background'),
+		solid: vscode.l10n.t('Solid'),
 		showOnStartup: vscode.l10n.t('Show this page on startup'),
 		runUnavailable: vscode.l10n.t('Open or create a Cognify project first.'),
 		actions: {
@@ -96,6 +98,12 @@ class StartPage implements vscode.Disposable {
 		panel.iconPath = vscode.Uri.joinPath(media, 'cognify-icon.svg');
 		this.panel = panel;
 		this.panelListeners.push(
+			vscode.workspace.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration('cognify.startPage.background')) {
+					const value = vscode.workspace.getConfiguration('cognify.startPage').get<string>('background', 'aurora');
+					void panel.webview.postMessage({ type: 'background', value });
+				}
+			}),
 			panel.onDidDispose(() => this.closed()),
 			panel.webview.onDidReceiveMessage(message => this.handle(message)),
 			panel.onDidChangeViewState(() => panel.visible ? this.render() : undefined),
@@ -116,6 +124,7 @@ class StartPage implements vscode.Disposable {
 		this.recent = recent;
 		panel.webview.html = renderStartPage({
 			strings: strings(),
+			background: vscode.workspace.getConfiguration('cognify.startPage').get<string>('background', 'aurora'),
 			hasProject: project,
 			recent: recent.map((uri): StartPageItem => ({ title: basename(uri.fsPath), detail: dirname(uri.fsPath) })),
 			showOnStartup: vscode.workspace.getConfiguration('cognify.startPage').get<boolean>(SHOW_ON_STARTUP, true),
@@ -132,6 +141,8 @@ class StartPage implements vscode.Disposable {
 			await vscode.commands.executeCommand(command, ...args);
 		} else if (message?.type === 'recent') {
 			await vscode.commands.executeCommand('vscode.openFolder', this.recent[message.index]);
+		} else if (message?.type === 'background') {
+			await vscode.workspace.getConfiguration('cognify.startPage').update('background', message.value, vscode.ConfigurationTarget.Global);
 		} else if (message?.type === 'showOnStartup') {
 			await vscode.workspace.getConfiguration('cognify.startPage').update(SHOW_ON_STARTUP, message.value, vscode.ConfigurationTarget.Global);
 		}

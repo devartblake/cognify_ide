@@ -1,0 +1,13 @@
+{
+	"include": "./cognify-dark.json",
+	"colors": {
+		"activityBar.background": "#081F32",
+		"sideBar.background": "#0E1D30",
+		"titleBar.activeBackground": "#171C38",
+		"editorGroupHeader.tabsBackground": "#101B32",
+		"tab.inactiveBackground": "#101B32",
+		"chat.requestBubbleBackground": "#292347",
+		"chat.requestBubbleHoverBackground": "#352D58",
+		"activityBar.activeBorder": "#46DBF9"
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"include": "./cognify-light.json",
+	"colors": {
+		"activityBar.background": "#E3F4FB",
+		"sideBar.background": "#F0F7FC",
+		"titleBar.activeBackground": "#EDEBFC",
+		"editorGroupHeader.tabsBackground": "#EFF2FC",
+		"tab.inactiveBackground": "#EFF2FC",
+		"chat.requestBubbleBackground": "#EAE6FC",
+		"chat.requestBubbleHoverBackground": "#E0DAF9",
+		"activityBar.activeBorder": "#006D88"
+	}
+}
