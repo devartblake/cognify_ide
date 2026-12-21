@@ -5,7 +5,7 @@
 
 import * as vscode from 'vscode';
 import { resolveDevContainerCli } from './environments/devContainerCli';
-import { containerAvailable, NewProjectResult, NewProjectUi, ProjectEnvironment, runNewProject } from './environments/newProject';
+import { containerAvailable, CreatedProjectNote, NewProjectResult, NewProjectUi, ProjectEnvironment, runNewProject } from './environments/newProject';
 import { hostOs, PackageManager, Remediation, remediationFor } from './environments/remediation';
 import { checkRequirements, detectRuntimes, nodeProcessRunner, ProcessRunner, RequirementCheck, RUNTIME_IDS, RuntimeId, RuntimeState, RuntimeStatus } from './environments/runtimes';
 import { loadTemplates, ProjectNameProblem } from './environments/templates';
@@ -114,6 +114,9 @@ function nameProblemMessage(problem: ProjectNameProblem): string {
 	}
 }
 
+/** Where New Project notes the folder it created, for the window that opens it. */
+export const CREATED_PROJECT_NOTE_KEY = 'cognify.newProject.created.v1';
+
 /** The New Project questions as Quick Picks, an input box and a folder dialog. */
 function newProjectUi(): NewProjectUi {
 	const title = vscode.l10n.t('New Project');
@@ -178,6 +181,10 @@ async function newProject(context: vscode.ExtensionContext, log: RoleLog): Promi
 			return;
 		}
 	}
+	// An untrusted folder opens in Restricted Mode, without Run: the window that opens this one asks
+	// to trust it (see `trustCreatedProject`).
+	const note: CreatedProjectNote = { folder: result.folder, createdAt: Date.now() };
+	await context.globalState.update(CREATED_PROJECT_NOTE_KEY, note);
 	await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(result.folder), { forceNewWindow: !!vscode.workspace.workspaceFolders?.length });
 }
 

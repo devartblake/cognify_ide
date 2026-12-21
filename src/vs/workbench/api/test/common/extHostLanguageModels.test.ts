@@ -102,6 +102,20 @@ suite('ExtHostLanguageModels request model resolution', () => {
 		assert.strictEqual(available.id, 'available');
 		await assert.rejects(host.getLanguageModelForRequest(nullExtensionDescription, 'test/missing'), /test\/missing/);
 	});
+
+	// Cognify: signed out, the chat still remembers a model; the error says what is missing.
+	test('says that no language model is available when there is none at all', async () => {
+		const proxy: Partial<MainThreadLanguageModelsShape> = {
+			$selectChatModels: async () => [],
+		};
+		const host = store.add(new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new class extends mock<IExtHostAuthentication>() { }));
+
+		const messages: string[] = [];
+		for (const selected of ['copilot/remembered', undefined]) {
+			await host.getLanguageModelForRequest(nullExtensionDescription, selected).catch((error: Error) => messages.push(error.message));
+		}
+		assert.deepStrictEqual(messages, Array(2).fill('No language model is available. Sign in to GitHub Copilot, or add a model from another provider, and try again.'));
+	});
 });
 
 suite('ExtHostLanguageModels provider errors', () => {

@@ -3,7 +3,8 @@
   "displayName": "%displayName%",
   "description": "%description%",
   "enabledApiProposals": [
-    "languageModelCapabilities"
+    "languageModelCapabilities",
+    "workspaceTrust"
   ],
   "version": "0.1.0",
   "publisher": "vscode",

@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { type NewProjectStep, type NewProjectUi, PROJECT_FILE, type ProjectEnvironment, runNewProject } from '../environments/newProject.ts';
+import { CREATED_PROJECT_NOTE_TTL_MS, isJustCreatedProject, type NewProjectStep, type NewProjectUi, PROJECT_FILE, type ProjectEnvironment, runNewProject } from '../environments/newProject.ts';
 import type { RuntimeId, RuntimeStatus } from '../environments/runtimes.ts';
 import { loadTemplates, type Template } from '../environments/templates.ts';
 
@@ -98,5 +98,28 @@ describe('New Project flow (S4-05)', () => {
 		const { ui, asked } = scriptedUi({ template: 'flutter-web', name: 'Demo App', parent: dir, environment: 'container' });
 		const result = await runNewProject({ templates, runtimes: runtimes({ docker: '29.9.2' }), container: true, ui });
 		assert.deepStrictEqual({ result, lastAsked: asked.at(-1), folder: readdirSync(folder) }, { result: { outcome: 'notEmpty', folder }, lastAsked: 'location', folder: ['notes.txt'] });
+	});
+});
+
+describe('a just-created project (trust on open)', () => {
+	test('matches the open folder while the note is recent, whatever the path\'s case and separators', () => {
+		const note = { folder: 'C:\\Users\\Ada\\projects\\demo-app', createdAt: 1_000 };
+		assert.deepStrictEqual({
+			same: isJustCreatedProject(note, ['c:\\users\\ada\\projects\\demo-app\\'], 2_000),
+			forwardSlashes: isJustCreatedProject(note, ['C:/Users/Ada/projects/demo-app'], 2_000),
+			otherFolder: isJustCreatedProject(note, ['C:\\Users\\Ada\\projects\\other'], 2_000),
+			noFolder: isJustCreatedProject(note, [], 2_000),
+			noNote: isJustCreatedProject(undefined, ['C:\\Users\\Ada\\projects\\demo-app'], 2_000),
+			expired: isJustCreatedProject(note, ['C:\\Users\\Ada\\projects\\demo-app'], 1_000 + CREATED_PROJECT_NOTE_TTL_MS + 1),
+			clockWentBack: isJustCreatedProject(note, ['C:\\Users\\Ada\\projects\\demo-app'], 500),
+		}, {
+			same: true,
+			forwardSlashes: true,
+			otherFolder: false,
+			noFolder: false,
+			noNote: false,
+			expired: false,
+			clockWentBack: false,
+		});
 	});
 });

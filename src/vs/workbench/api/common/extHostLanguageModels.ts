@@ -464,15 +464,28 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		if (userSelectedModelId) {
 			const model = await this.getLanguageModelByIdentifier(extension, userSelectedModelId);
 			if (!model) {
+				// Cognify: with no model at all (for example, signed out), say so instead of naming the remembered model.
+				if (this._localModels.size === 0) {
+					throw this._noLanguageModelError();
+				}
 				throw extHostTypes.LanguageModelError.NotFound(localize('selectedModelUnavailable', "The selected model '{0}' is not available. Select a different model and try again.", userSelectedModelId));
 			}
 			return model;
 		}
 		const model = await this.getDefaultLanguageModel(extension);
 		if (!model) {
+			// Cognify: see above.
+			if (this._localModels.size === 0) {
+				throw this._noLanguageModelError();
+			}
 			throw new Error('Language model unavailable');
 		}
 		return model;
+	}
+
+	/** Cognify: the error for a chat request made while no language model is available at all. */
+	private _noLanguageModelError(): Error {
+		return extHostTypes.LanguageModelError.NotFound(localize('cognify.noLanguageModelAvailable', "No language model is available. Sign in to GitHub Copilot, or add a model from another provider, and try again."));
 	}
 
 	private async _createLanguageModelChatApi(extension: IExtensionDescription, modelId: string): Promise<vscode.LanguageModelChat | undefined> {

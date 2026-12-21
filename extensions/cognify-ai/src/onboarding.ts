@@ -7,7 +7,10 @@
 // decisions D5 and D6). Both run after startup has finished, and neither runs in extension tests.
 
 import * as vscode from 'vscode';
+import { CREATED_PROJECT_NOTE_KEY } from './environmentCommands';
+import { requestProjectTrust } from './environmentTasks';
 import { readProjectFile } from './environments/managedLocal';
+import { CreatedProjectNote, isJustCreatedProject } from './environments/newProject';
 import { ProjectModelService } from './projectModelService';
 import type { RoleLog } from './roles';
 
@@ -67,12 +70,27 @@ async function showProjectNote(workspaceState: vscode.Memento): Promise<void> {
 	}
 }
 
+/**
+ * Asks once to trust a project that New Project has just created and opened here. Upstream opens
+ * an untrusted folder in Restricted Mode without asking, so the project would have no Run item.
+ */
+async function trustCreatedProject(globalState: vscode.Memento): Promise<void> {
+	const note = globalState.get<CreatedProjectNote>(CREATED_PROJECT_NOTE_KEY);
+	const folders = (vscode.workspace.workspaceFolders ?? []).filter(folder => folder.uri.scheme === 'file').map(folder => folder.uri.fsPath);
+	if (!isJustCreatedProject(note, folders, Date.now())) {
+		return;
+	}
+	await globalState.update(CREATED_PROJECT_NOTE_KEY, undefined);
+	await requestProjectTrust(vscode.l10n.t('Cognify created this project. Trust this folder to build, test and run it.'));
+}
+
 export function registerOnboarding(context: vscode.ExtensionContext, projectModel: ProjectModelService, log: RoleLog): vscode.Disposable {
 	if (context.extensionMode === vscode.ExtensionMode.Test) {
 		// Tests call these through the API instead, with a known state.
 		return vscode.Disposable.from();
 	}
 	void showFirstRunWalkthrough(context.globalState);
+	void trustCreatedProject(context.globalState);
 	const timer = setTimeout(async () => {
 		try {
 			const started = Date.now();
