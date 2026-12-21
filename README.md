@@ -20,12 +20,12 @@ Cognify IDE is an AI-native development environment built on the open-source [`C
 
 ## Status
 
-Cognify is in **MVP certification** (Sprint 6): the owner has installed the Windows build, run and previewed a project on the host and in a Dev Container, and used every chat role with a GitHub Copilot sign-in. The first release, `cognify-v0.1.0`, is a pre-release for Windows x64, published after the go/no-go review. Progress: [`SPRINT_6_MVP_CERTIFICATION.md`](DevDocs/Sprints/SPRINT_6_MVP_CERTIFICATION.md). Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
+Cognify's first release, [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0), is an **MVP pre-release** for Windows x64, published on 2026-12-21 after the certification in Sprint 6: the owner installed the Windows build, ran and previewed a project on the host and in a Dev Container, and used the chat roles with a GitHub Copilot sign-in. What was checked, and what was found: [`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md). Next: Cognify's own look ([Sprint 7](DevDocs/Sprints/SPRINT_7_VISUAL_IDENTITY.md)). Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Install
 
-- **Windows x64:** download the user setup (`CognifyUserSetup-x64-1.146.0-<commit>.exe`; the app's version is that of the Code - OSS it's built on) from the `cognify-v0.1.0` pre-release on the [Releases](https://github.com/devartblake/cognify_ide/releases) page once it is published. Until then, it is an artifact of the `Cognify (package)` workflow's runs. The installer isn't code-signed, so Windows SmartScreen warns: choose **More info**, then **Run anyway**. It installs for your user only, without administrator rights.
-- **Linux x64:** the same workflow builds a `.tar.gz` archive. It's checked in CI, but not certified.
+- **Windows x64:** download the user setup (`CognifyUserSetup-x64-1.146.0-24f9f91.exe`; the app's version is that of the Code - OSS it's built on) from the [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) pre-release. Each download has a `.sha256` file to check it against. The installer isn't code-signed, so Windows SmartScreen warns: choose **More info**, then **Run anyway**. It installs for your user only, without administrator rights.
+- **Linux x64:** the release has a `.tar.gz` archive. It's checked in CI, but not certified.
 - **macOS:** not built yet.
 
 ## First steps
