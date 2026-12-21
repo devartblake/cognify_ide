@@ -1,8 +1,8 @@
 # Cognify Visual Identity
 
 - **Status:** the owner chose direction **A, Deep Navy** on 2026-12-21 (D1). Cognify Dark and Cognify Light are built from it and are the default themes (section 8).
-- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-07.
-- **Next step:** chat styling (S7-08), the workbench changes the owner approves (S7-09), and the checks on the packaged build (S7-10).
+- **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-10.
+- **Next step:** the brand and UI guide (S7-11), then promotion, the release package and the owner's review (S7-12).
 
 ## 1. Brand inputs (S7-01)
 
@@ -218,7 +218,7 @@ Colours are set through the workbench's colour keys. The table lists the main ro
 
 Checked by the script on every run: 47 text pairs in the dark theme (lowest 4.51:1, badge text) and 43 in the light theme (lowest 4.53:1, one syntax colour), including every syntax colour on the editor background.
 
-Not checked yet (S7-10): focus indicators against every surface, the terminal's ANSI colours, colours with transparency, and the look in the packaged build.
+Focus indicators, the terminal's colours, the selection and the packaged build were checked in S7-10 (section 13).
 
 ### Reference screenshots
 
@@ -305,3 +305,57 @@ Only what Cognify writes into the chat changes. Copilot's panel, input and brand
 Both pictures are signed out, so they show the failure case. A served answer, signed in to Copilot:
 
 ![Footer on a served answer](screens/chat-footer-served.png)
+
+## 13. Checks on the packaged build (S7-10)
+
+Run on 2026-12-21 against the Windows zip package built by CI from the Sprint 7 branch (1.152.0, commit `a585c80`), on a fresh profile, by script.
+
+### Behaviour
+
+| Check | Result |
+|---|---|
+| The themes and icon font are in the package | Pass (also a package check in CI) |
+| First launch: Cognify Dark and Cognify Icons are applied | Pass |
+| First launch: the start page and the Get Started tour open | Pass |
+| Second launch: the start page opens alone | Pass |
+| **Help: Welcome** opens the start page | Pass |
+| **Preferences: Color Theme** lists Cognify Dark and Cognify Light | Pass |
+| **Preferences: Product Icon Theme** lists Cognify Icons | Pass |
+| Run Project on the start page is disabled without a project | Pass |
+| `@cognify /explain`, signed out: message, Check AI Setup link, role badge | Pass |
+| The "customization needs an update" notice (#127) | Not shown |
+| First-run theme step: Cognify Dark is the selected card | **Fail (cosmetic).** The step highlights Dark 2026, although Cognify Dark is applied and stays applied after **Get Started**. See the finding below. |
+
+Not run on the package: a served `@cognify` answer (checked signed in on the development build), the minimap and auto save defaults (checked on the development build), and clicking the Help menu item with the mouse.
+
+### Contrast, measured in the running app
+
+| | Cognify Dark | Cognify Light | Target |
+|---|---|---|---|
+| Focus outline against the editor, side bar, inputs, widgets and status bar | 3.8 to 4.1 | 4.9 to 5.2 | 3 (non-text) |
+| Terminal text on the terminal background | 10.8 | 10.8 | 4.5 |
+| Editor text on a selection | 3.9, **fixed to 4.5** after this run | 11.5 | 4.5 |
+| Selection against the editor background | 2.5 | 1.4 | 3 (non-text) |
+
+- **Selection in Cognify Dark:** text on a selection was below 4.5:1. The theme generator now darkens the selection until it reaches 4.5:1 and checks that pair. The fix is not in the package that was measured.
+- **Selection against the background** is below 3:1 in both themes, as it is in upstream's 2026 themes. In a dark theme it can't reach 3:1 while text on it keeps 4.5:1; text was given priority.
+- **Terminal ANSI colours:** several are below 4.5:1 against the terminal background as theme values (red, blue and magenta in dark; yellow, cyan and the bright colours in light). They are upstream's colours, and the terminal's `terminal.integrated.minimumContrastRatio` setting (4.5 by default) adjusts them when text is drawn. Cognify-specific ANSI colours are not defined.
+- **Keyboard focus:** the focused row in the Explorer shows a 1 px cyan outline ([picture](packaged/dark-focus.png)).
+- **High contrast:** upstream's high contrast themes, with the Cognify icons and start page, render correctly. No Cognify high contrast variant exists.
+
+### Finding: first-run step highlights Dark 2026
+
+On the first launch of a new profile, the theme step reads the active theme before the Cognify theme extension's default is known, so it marks Dark 2026 as selected. The window is in Cognify Dark and stays so. It did not happen in the development build. Fixing it needs an edit to upstream code (the default theme constant, or the step), which would be the second of the three workbench changes under D4. It waits for the owner's decision.
+
+### Reference screenshots
+
+| | Workbench | Start page | Chat |
+|---|---|---|---|
+| Cognify Dark | ![](packaged/dark-workbench.png) | ![](packaged/dark-start.png) | ![](packaged/dark-chat.png) |
+| Cognify Light | ![](packaged/light-workbench.png) | ![](packaged/light-start.png) | ![](packaged/light-chat.png) |
+| Dark High Contrast | ![](packaged/hc-dark-workbench.png) | ![](packaged/hc-dark-start.png) | ![](packaged/hc-dark-chat.png) |
+| Light High Contrast | ![](packaged/hc-light-workbench.png) | ![](packaged/hc-light-start.png) | ![](packaged/hc-light-chat.png) |
+
+First-run theme step: ![](packaged/first-run-themes.png)
+
+After an upstream import, take these again and compare.

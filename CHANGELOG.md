@@ -20,6 +20,7 @@ Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevD
 ### Changed
 
 - **Defaults for beginners (S7-06).** The minimap is off and files save automatically after a short delay, unless you set otherwise. Run and the preview use the saved file, so an unsaved edit no longer looks like a change that didn't work.
+- **Selection in Cognify Dark.** Selected text now reaches 4.5:1 contrast.
 - **Upstream import.** Cognify IDE is now based on Code - OSS 1.152.0 (microsoft/vscode `7c72ad7`), up from 1.146.0, with Electron 45.8.2. See [`UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md) for what the import changed. `cognify-v0.1.0` stays certified against the earlier baseline.
 
 ### Fixed
