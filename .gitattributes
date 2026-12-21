@@ -15,3 +15,5 @@ ThirdPartyNotices.txt eol=crlf
 extensions/cognify-ai/templates/** text=auto eol=lf
 extensions/cognify-ai/agents/** text=auto eol=lf
 **/*.json linguist-language=jsonc
+
+.github/workflows/*.lock.yml linguist-generated=true
