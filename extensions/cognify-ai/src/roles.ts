@@ -37,6 +37,8 @@ export type RoleRequest = Pick<vscode.ChatRequest, 'command' | 'prompt' | 'refer
 export type RoleResponseStream = Pick<vscode.ChatResponseStream, 'markdown' | 'progress'>;
 export type RoleLog = Pick<vscode.LogOutputChannel, 'info' | 'warn'>;
 
+const CHECK_SETUP_COMMAND = 'cognify.ai.checkSetup';
+
 /** Localized, per-command strings (kept out of rolePrompts.ts, which has no `vscode` import). */
 function commandText(command: RoleCommandName): { readonly progress: string; readonly justification: string; readonly failed: string; readonly empty?: string } {
 	switch (command) {
@@ -125,7 +127,15 @@ export function createRoleHandler(router: CognifyRouter, log: RoleLog, projectCo
 				log.warn(`[${requestId}] stream error: ${error instanceof Error ? error.message : String(error)}`);
 			}
 		} else if (route.outcome === 'failed') {
-			stream.markdown(`${text.failed} ${route.reason}`);
+			if (route.attempts.length === 0) {
+				// No model was tried: the next step is the setup check. A link, not a button: the chat
+				// view folds everything before a button into its "Completed steps" summary.
+				const failure = new vscode.MarkdownString(`${text.failed} ${route.reason} [${vscode.l10n.t('Check AI Setup')}](command:${CHECK_SETUP_COMMAND})`);
+				failure.isTrusted = { enabledCommands: [CHECK_SETUP_COMMAND] };
+				stream.markdown(failure);
+			} else {
+				stream.markdown(`${text.failed} ${route.reason}`);
+			}
 		}
 
 		const servedModel = route.servedBy ? selection.route.find(c => c.id === route.servedBy?.modelId && c.vendor === route.servedBy?.vendor) : undefined;
@@ -151,6 +161,8 @@ export function createRoleHandler(router: CognifyRouter, log: RoleLog, projectCo
 		// Trusted for the route-explanation command only, so the "Why this provider?" link works.
 		const footer = new vscode.MarkdownString(formatTraceFooter(metadata.cognify, handoffRole?.name));
 		footer.isTrusted = { enabledCommands: [EXPLAIN_ROUTE_COMMAND] };
+		// For the role badge: a span with theme colours, which is all the renderer allows.
+		footer.supportHtml = true;
 		stream.markdown(footer);
 
 		// Metadata only: no prompt text, file contents, or responses are logged.
@@ -160,14 +172,26 @@ export function createRoleHandler(router: CognifyRouter, log: RoleLog, projectCo
 	};
 }
 
+/** The role's name as a badge in the colour of Cognify's AI surfaces (S7-08). */
+function roleBadge(name: string): string {
+	const escaped = name.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
+	return `<span style="color:var(--vscode-agentsBadge-foreground);background-color:var(--vscode-agentsBadge-background);border-radius:4px;">&nbsp;${escaped}&nbsp;</span>`;
+}
+
+/**
+ * The line under a role's answer: who answered, through which model, and only then what a reader
+ * needs to act on (a failure, a privacy limit, fallbacks). The task and the full route are behind
+ * "Why this provider?".
+ */
 export function formatTraceFooter(trace: CognifyTraceMetadata['cognify'], handoffName: string | undefined): string {
-	const served = trace.servedBy
-		? vscode.l10n.t('served by **{0}** (`{1}`)', trace.servedBy.modelName, trace.servedBy.vendor)
-		: vscode.l10n.t('not served');
 	const fallbacks = trace.attempts.filter(a => a.errorKind).map(a => `${a.vendor}: ${a.errorKind}`);
 	const parts = [
-		vscode.l10n.t('Cognify · role **{0}** · task `{1}` · {2} · outcome `{3}`', getRole(trace.role).name, trace.task, served, trace.outcome),
+		roleBadge(getRole(trace.role).name),
+		trace.servedBy ? vscode.l10n.t('served by **{0}** ({1})', trace.servedBy.modelName, trace.servedBy.vendor) : vscode.l10n.t('not served'),
 	];
+	if (trace.outcome !== 'success') {
+		parts.push(vscode.l10n.t('outcome `{0}`', trace.outcome));
+	}
 	if (trace.inputTokens > 0) {
 		parts.push(vscode.l10n.t('input {0} tokens', trace.inputTokens));
 	}
@@ -183,7 +207,7 @@ export function formatTraceFooter(trace: CognifyTraceMetadata['cognify'], handof
 	if (handoffName) {
 		parts.push(vscode.l10n.t('Suggested handoff: **{0}**', handoffName));
 	}
-	return `*${parts.join(' · ')}* · ${explainRouteLink(trace.requestId)}`;
+	return `${parts.join(' · ')} · ${explainRouteLink(trace.requestId)}`;
 }
 
 /** Attached references, else the active editor's selection (or whole document). */

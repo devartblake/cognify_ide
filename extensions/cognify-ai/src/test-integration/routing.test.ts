@@ -503,7 +503,7 @@ suite('Cognify router (integration, fake vendors)', () => {
 			assert.deepStrictEqual(
 				{
 					answered: text.startsWith('answer from copilot'),
-					footerRole: text.includes('role **Tutor**') && text.includes('task `explain`'),
+					footerRole: text.includes('&nbsp;Tutor&nbsp;</span> · served by **'),
 					footerInput: /input [1-9]\d* tokens/.test(text),
 					footerLink: text.includes('command:cognify.ai.explainRoute'),
 					metadata: [result.metadata?.cognify.role, result.metadata?.cognify.task, result.metadata?.cognify.servedBy?.vendor, result.metadata?.cognify.handoff],
@@ -537,7 +537,7 @@ suite('Cognify router (integration, fake vendors)', () => {
 				const { result, text, audit, calls: vendors } = await run('review', 'focus on errors');
 				assert.deepStrictEqual(
 					{ text: text.split('\n')[0], outcome: result.metadata?.cognify.outcome, audit: audit.map(r => r.outcome), vendors },
-					{ text: '**Cognify could not complete the review.** No language model is available for this task. Enable a provider (for example Copilot, or an OpenAI/Gemini key) and try again.', outcome: 'failed', audit: ['failed'], vendors: [] },
+					{ text: '**Cognify could not complete the review.** No language model is available for this task. Enable a provider (for example Copilot, or an OpenAI/Gemini key) and try again. [Check AI Setup](command:cognify.ai.checkSetup)', outcome: 'failed', audit: ['failed'], vendors: [] },
 				);
 			} finally {
 				await configuration.update('disabledVendors', undefined, vscode.ConfigurationTarget.Global);
