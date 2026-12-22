@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
-import type { CognifyRouteAuditRecord } from './audit';
+import { findAuditRecord, type CognifyRouteAuditRecord } from './audit';
 import type { CognifyRouter } from './routing';
 
-/** Opens the route explanation for a request id (S2-12). Hidden from the Command Palette. */
+/** Opens the route explanation for a request id (S2-12), or for the newest routed request when run without one (#127). */
 export const EXPLAIN_ROUTE_COMMAND = 'cognify.ai.explainRoute';
 
 /**
@@ -62,10 +62,15 @@ export function formatRouteExplanation(record: CognifyRouteAuditRecord): { reado
 	return { message: served, detail: lines.join('\n') };
 }
 
-/** Register the command behind the footer's "Why this provider?" link. */
+/** Register the command behind the footer's "Why this provider?" link and the Command Palette's **Cognify: Why This Provider?**. */
 export function registerRouteExplanation(router: CognifyRouter): vscode.Disposable {
 	return vscode.commands.registerCommand(EXPLAIN_ROUTE_COMMAND, async (requestId: unknown) => {
-		const record = typeof requestId === 'string' ? router.audit.all().find(entry => entry.requestId === requestId) : undefined;
+		const records = router.audit.all();
+		if (typeof requestId !== 'string' && records.length === 0) {
+			await vscode.window.showInformationMessage(vscode.l10n.t('Cognify has not routed a request in this workspace yet. Ask a Cognify role in Chat, then run this command again.'));
+			return;
+		}
+		const record = findAuditRecord(records, typeof requestId === 'string' ? requestId : undefined);
 		if (!record) {
 			await vscode.window.showInformationMessage(vscode.l10n.t('The routing details for this response are no longer available. The routing log keeps the last requests of this workspace and may have been cleared.'));
 			return;

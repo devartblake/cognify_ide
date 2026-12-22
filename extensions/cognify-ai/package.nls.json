@@ -22,7 +22,7 @@
 	"command.checkEnvironment.title": "Check Environment",
 	"command.exportAuditLog.title": "Export AI Routing Log",
 	"command.clearAuditLog.title": "Clear AI Routing Log",
-	"participant.welcomeMessage": "**Cognify roles:** select code or attach a file with `#`, then try `@cognify /review` or `@cognify /explain`. Cognify roles need a GitHub Copilot sign-in. [Check AI Setup](command:cognify.ai.checkSetup)",
+	"participant.welcomeMessage": "**Cognify roles:** select code or attach a file with `#`, then try `@cognify /review` or `@cognify /explain`, or pick a Cognify agent such as **Cognify Tutor** in the agent picker. Cognify roles need a GitHub Copilot sign-in. [Check AI Setup](command:cognify.ai.checkSetup)",
 	"command.explainRoute.title": "Why This Provider?",
 	"command.explain.description": "Tutor role: explain the attached or selected code, or answer a programming question",
 	"languageModelChatProviders.displayName": "Cognify (routed by task)",

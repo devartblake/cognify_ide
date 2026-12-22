@@ -936,6 +936,10 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 		const hasOtherEditors = this._hasOtherEditors();
 		const allThemes = product.onboardingThemes ?? [];
+		// Cognify: the default theme comes from a built-in extension and can be applied after this
+		// dialog is created, or after this step is drawn, so follow the active theme (S7-09).
+		const activeThemeId = () => allThemes.find(t => t.themeId === this.themeService.getColorTheme().settingsId)?.id;
+		this.selectedThemeId = activeThemeId() ?? this.selectedThemeId;
 		// When other editors are detected, show a compact set (exclude solarized variants).
 		const themes: readonly IOnboardingThemeOption[] = hasOtherEditors
 			? allThemes.filter(t => !t.id.startsWith('solarized'))
@@ -953,6 +957,17 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		for (const card of themeCards) {
 			card.setAttribute('tabindex', '0');
 		}
+		// Cognify: see activeThemeId above.
+		this.stepDisposables.add(this.themeService.onDidColorThemeChange(() => {
+			const id = activeThemeId();
+			if (id) {
+				this.selectedThemeId = id;
+				themes.forEach((theme, index) => {
+					themeCards[index].classList.toggle('selected', theme.id === id);
+					themeCards[index].setAttribute('aria-checked', theme.id === id ? 'true' : 'false');
+				});
+			}
+		}));
 
 		// Keyboard Mapping section — only shown when another editor is detected
 		const keymapOptions = this._detectedEditorIds

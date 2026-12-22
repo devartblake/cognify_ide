@@ -85,7 +85,7 @@ export function createRoleHandler(router: CognifyRouter, log: RoleLog, projectCo
 	return async (request: RoleRequest, stream: RoleResponseStream, token: vscode.CancellationToken): Promise<vscode.ChatResult> => {
 		const spec = getRoleCommand(request.command);
 		if (!spec) {
-			stream.markdown(vscode.l10n.t('Cognify roles: `/explain` and `/guide` (Tutor), `/fix` (Coder) and `/review` (Reviewer). Attach files with `#` or select code, then run for example `@cognify /explain how does this work?` or `@cognify /guide run the tests`.'));
+			stream.markdown(vscode.l10n.t('Cognify roles: `/explain` and `/guide` (Tutor), `/fix` (Coder) and `/review` (Reviewer). Attach files with `#` or select code, then run for example `@cognify /explain how does this work?` or `@cognify /guide run the tests`. The same roles are in the agent picker as **Cognify Tutor**, **Cognify Coder**, **Cognify Reviewer**, **Cognify Planner** and **Cognify Tester**.'));
 			return {};
 		}
 

@@ -11,16 +11,22 @@ Cognify IDE is an AI-native development environment built on the open-source [`C
 
 > Cognify IDE is an independent project. It is not affiliated with, sponsored by, or endorsed by Microsoft. "Visual Studio Code" and "VS Code" are trademarks of Microsoft Corporation; Cognify does not use Microsoft product branding.
 
+<p align="center">
+  <img alt="Cognify IDE with the Cognify Dark theme" src="DevDocs/Design/packaged/dark-workbench.png" width="49%">
+  <img alt="The Cognify start page" src="DevDocs/Design/packaged/dark-start.png" width="49%">
+</p>
+
 ## What Cognify does
 
 - **Create a project** from a template (FastAPI, Next.js, ASP.NET Core, Flutter for the web), with a test, a README and a Dev Container: **Cognify: New Project...**
 - **Build and run it** on your machine or in its Dev Container. Cognify checks which tools you have and shows how to install a missing one; it never installs anything itself.
 - **Run and preview it** beside your code: **▶ Run** in the status bar.
-- **Ask for help** in Chat with role commands: `@cognify /explain`, `/guide`, `/fix` and `/review`. Cognify routes each request to a suitable model, follows your privacy settings, and shows which model answered and why. It proposes changes; it doesn't edit your files or run commands by itself.
+- **Its own look:** the Cognify Dark and Cognify Light themes, Cognify icons, and a start page with New Project, Open Folder, Run Project and Ask Cognify.
+- **Ask for help** in Chat with role commands (`@cognify /explain`, `/guide`, `/fix` and `/review`) or with the Cognify agents in the agent picker (Tutor, Coder, Reviewer, Planner, Tester). Cognify routes each request to a suitable model, follows your privacy settings, and shows which model answered and why. It proposes changes; it doesn't edit your files or run commands by itself.
 
 ## Status
 
-Cognify's first release, [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0), is an **MVP pre-release** for Windows x64, published on 2026-12-21 after the certification in Sprint 6: the owner installed the Windows build, ran and previewed a project on the host and in a Dev Container, and used the chat roles with a GitHub Copilot sign-in. What was checked, and what was found: [`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md). Next: Cognify's own look ([Sprint 7](DevDocs/Sprints/SPRINT_7_VISUAL_IDENTITY.md)). Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
+Cognify's first release, [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0), is an **MVP pre-release** for Windows x64, published on 2026-12-21 after the certification in Sprint 6: the owner installed the Windows build, ran and previewed a project on the host and in a Dev Container, and used the chat roles with a GitHub Copilot sign-in. What was checked, and what was found: [`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md). Cognify's own look ([Sprint 7](DevDocs/Sprints/SPRINT_7_VISUAL_IDENTITY.md), [design](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md)) is on `main` and will be released as `cognify-v0.2.0`; it is not in the `cognify-v0.1.0` download. Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Install
 
@@ -30,7 +36,7 @@ Cognify's first release, [`cognify-v0.1.0`](https://github.com/devartblake/cogni
 
 ## First steps
 
-1. **Get started.** The first launch opens the **Get Started with Cognify IDE** walkthrough (reopen it from **Help > Welcome**).
+1. **Get started.** The first launch opens the **Get Started with Cognify IDE** walkthrough. From `cognify-v0.2.0` on, the Cognify start page is behind it and opens from **Help > Welcome**; the walkthrough is its **Take the Tour** link.
 2. **Create a project:** [Create a project](DevDocs/Guides/CREATE_A_PROJECT.md), and [Environments](DevDocs/Guides/ENVIRONMENTS.md) for your machine's tools and Dev Containers (Docker Desktop).
 3. **Run it:** [Run and preview](DevDocs/Guides/RUN_AND_PREVIEW.md).
 4. **Ask Cognify:** sign in to GitHub Copilot through Chat (**Cognify: Check AI Setup** shows what's missing), then see [Ask Cognify](DevDocs/Guides/ASK_COGNIFY.md).

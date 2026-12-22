@@ -604,11 +604,11 @@ suite('Cognify router (integration, fake vendors)', () => {
 			return parts;
 		}
 
-		test('one model per role in the handoff chain, all tool-calling', async () => {
+		test('one model per role with a custom agent, all tool-calling', async () => {
 			const models = await vscode.lm.selectChatModels({ vendor: 'cognify' });
 			assert.deepStrictEqual(
 				models.map(m => [m.name, m.capabilities.supportsToolCalling]).sort(),
-				[['Cognify · Coder', true], ['Cognify · Planner', true], ['Cognify · Reviewer', true], ['Cognify · Tester', true]],
+				[['Cognify · Coder', true], ['Cognify · Planner', true], ['Cognify · Reviewer', true], ['Cognify · Tester', true], ['Cognify · Tutor', true]],
 			);
 		});
 
@@ -748,7 +748,7 @@ suite('Cognify router (integration, fake vendors)', () => {
 });
 
 suite('role personas (S2-14)', () => {
-	const personaFiles = ['planner', 'coder', 'reviewer', 'tester'];
+	const personaFiles = ['planner', 'coder', 'reviewer', 'tester', 'tutor'];
 
 	test('the personas are registered as chat agents', async () => {
 		const extensionPath = (await api(), vscode.extensions.getExtension('vscode.cognify-ai')!.extensionUri.path);

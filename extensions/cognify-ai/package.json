@@ -119,6 +119,9 @@
       },
       {
         "path": "./agents/tester.agent.md"
+      },
+      {
+        "path": "./agents/tutor.agent.md"
       }
     ],
     "commands": [
@@ -416,10 +419,6 @@
       "commandPalette": [
         {
           "command": "cognify.fixDiagnostic",
-          "when": "false"
-        },
-        {
-          "command": "cognify.ai.explainRoute",
           "when": "false"
         }
       ]

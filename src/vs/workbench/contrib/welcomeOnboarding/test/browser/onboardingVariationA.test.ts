@@ -8,6 +8,7 @@ import sinon from 'sinon';
 import { $ } from '../../../../../base/browser/dom.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { constObservable, observableValue } from '../../../../../base/common/observable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -42,7 +43,17 @@ suite('OnboardingVariationA', () => {
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(ILayoutService, { activeContainer: container });
-		instantiationService.stub(IWorkbenchThemeService, { getColorTheme: () => ColorThemeData.createLoadedEmptyTheme('test', '') });
+		// Cognify: the theme step follows the active theme, which a built-in extension's default can change while the dialog is open.
+		const themeChanged = store.add(new Emitter<void>());
+		let activeThemeSettingsId = '';
+		instantiationService.stub(IWorkbenchThemeService, {
+			getColorTheme: () => Object.assign(ColorThemeData.createLoadedEmptyTheme('test', ''), { settingsId: activeThemeSettingsId }),
+			onDidColorThemeChange: Event.map(themeChanged.event, () => ColorThemeData.createLoadedEmptyTheme('test', '')),
+		});
+		const applyTheme = (settingsId: string) => {
+			activeThemeSettingsId = settingsId;
+			themeChanged.fire();
+		};
 		instantiationService.stub(IExtensionGalleryService, {});
 		instantiationService.stub(IExtensionManagementService, {});
 		instantiationService.stub(IDefaultAccountService, { resolveGitHubUrl: () => settingsUrl });
@@ -76,7 +87,7 @@ suite('OnboardingVariationA', () => {
 		instantiationService.stub(ICommandService, { executeCommand });
 		const onboarding = store.add(instantiationService.createInstance(OnboardingVariationA));
 		onboarding.show();
-		return { onboarding, container, executeCommand, commandInvoked: commandInvoked.p, logged, notifications };
+		return { onboarding, container, executeCommand, commandInvoked: commandInvoked.p, logged, notifications, applyTheme };
 	}
 
 	const signInButtons = ['Continue with GitHub, emphasized, focused', 'Continue with Google', 'Continue with Apple', 'Continue with Microsoft', 'Continue with GitHub Enterprise'];
@@ -112,6 +123,17 @@ suite('OnboardingVariationA', () => {
 		};
 		return { ...f, click, signInStep };
 	}
+
+	test('Cognify: the theme step selects the theme that becomes active while it is shown', async () => {
+		const f = createMicrosoftOnboarding();
+		await f.click('Continue without Signing In');
+		const selected = () => Array.from(f.container.querySelectorAll('.onboarding-a-theme-card')).filter(card => card.classList.contains('selected') || card.getAttribute('aria-checked') === 'true').map(card => card.getAttribute('aria-label'));
+		const whenShown = selected();
+		const second = product.onboardingThemes?.[1];
+		assert.ok(second);
+		f.applyTheme(second.themeId);
+		assert.deepStrictEqual({ whenShown, afterThemeChange: selected() }, { whenShown: ['Dark 2026'].filter(label => product.onboardingThemes?.some(theme => theme.id === 'dark-2026' && theme.label === label)), afterThemeChange: [second.label] });
+	});
 
 	function clickEnterpriseSignIn(container: HTMLElement): void {
 		const button = container.querySelector<HTMLElement>('[aria-label="Continue with GitHub Enterprise"]');

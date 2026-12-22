@@ -38,18 +38,27 @@ function readPersonas(): Persona[] {
 	});
 }
 
+/**
+ * Each persona's role and the role its handoff button goes to: the handoff chain of the role map,
+ * then the Tutor, whose answers can be handed to the Coder (the `@cognify` Tutor commands suggest no handoff).
+ */
+const PERSONA_HANDOFFS: readonly (readonly [string, string])[] = [
+	...ROLES.filter(r => r.handoffTo).map(r => [r.id, r.handoffTo!] as const),
+	['tutor', 'coder'],
+];
+
 describe('role personas (S2-14)', () => {
-	test('one persona per role in the handoff chain, with handoffs that follow the role map', () => {
+	test('one persona per role in the handoff chain and one for the Tutor, with handoffs that follow the role map', () => {
 		const personaName = (roleId: string) => `Cognify ${ROLES.find(r => r.id === roleId)?.name}`;
-		const expected = ROLES.filter(r => r.handoffTo).map(r => ({
-			path: `./agents/${r.id}.agent.md`,
-			name: personaName(r.id),
-			handoffAgents: [personaName(r.handoffTo!)],
+		const expected = PERSONA_HANDOFFS.map(([roleId, handoffTo]) => ({
+			path: `./agents/${roleId}.agent.md`,
+			name: personaName(roleId),
+			handoffAgents: [personaName(handoffTo)],
 		}));
 		assert.deepEqual(readPersonas().map(({ path, name, handoffAgents }) => ({ path, name, handoffAgents })), expected);
 	});
 
-	test('the Planner and Reviewer are read-only; the Coder and Tester can edit and run commands; all can query the project model', () => {
+	test('the Planner, Reviewer and Tutor are read-only; the Coder and Tester can edit and run commands; all can query the project model', () => {
 		assert.deepEqual(
 			Object.fromEntries(readPersonas().map(p => [p.name, p.tools])),
 			{
@@ -57,6 +66,7 @@ describe('role personas (S2-14)', () => {
 				'Cognify Coder': ['search', 'read', 'edit', 'execute', 'vscode.cognify-ai/projectModel'],
 				'Cognify Reviewer': ['search', 'read', 'vscode.cognify-ai/projectModel'],
 				'Cognify Tester': ['search', 'read', 'edit', 'execute', 'vscode.cognify-ai/projectModel'],
+				'Cognify Tutor': ['search', 'read', 'vscode.cognify-ai/projectModel'],
 			},
 		);
 	});
@@ -65,7 +75,7 @@ describe('role personas (S2-14)', () => {
 		// `Cognify · <Role>`, as modelProvider.ts registers it; agent files reference models as `<name> (<vendor>)`.
 		assert.deepStrictEqual(
 			readPersonas().map(p => [p.name, p.model]),
-			ROLES.filter(r => r.handoffTo).map(r => [`Cognify ${r.name}`, `Cognify · ${r.name} (cognify)`]),
+			PERSONA_HANDOFFS.map(([roleId]) => ROLES.find(r => r.id === roleId)!.name).map(name => [`Cognify ${name}`, `Cognify · ${name} (cognify)`]),
 		);
 	});
 });

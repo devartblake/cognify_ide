@@ -117,7 +117,7 @@ Guide Me and Fix It include what Project Cognition knows about running and testi
 
 ### Role personas (agents)
 
-The extension also contributes four custom agents, which appear in the Chat view's agent picker: **Cognify Planner**, **Cognify Coder**, **Cognify Reviewer** and **Cognify Tester**. They are plain data files in `agents/*.agent.md`, contributed through `contributes.chatAgents`. Each sets the role's instructions and tools, and a handoff button to the next role in the role map:
+The extension also contributes five custom agents, which appear in the Chat view's agent picker in both the Local and the Copilot harness: **Cognify Planner**, **Cognify Coder**, **Cognify Reviewer**, **Cognify Tester** and **Cognify Tutor**. They are plain data files in `agents/*.agent.md`, contributed through `contributes.chatAgents`. Each sets the role's instructions and tools, and a handoff button to the next role in the role map:
 
 | Agent | Tools | Handoff button |
 |---|---|---|
@@ -125,6 +125,7 @@ The extension also contributes four custom agents, which appear in the Chat view
 | Cognify Coder | `search`, `read`, `edit`, `execute`, `projectModel` | **Review the Changes** → Cognify Reviewer |
 | Cognify Reviewer | `search`, `read`, `projectModel` (read-only) | **Write Tests** → Cognify Tester |
 | Cognify Tester | `search`, `read`, `edit`, `execute`, `projectModel` | **Review the Tests** → Cognify Reviewer |
+| Cognify Tutor | `search`, `read`, `projectModel` (read-only) | **Make the Change** → Cognify Coder |
 
 Each persona runs on its role's Cognify model (`model: Cognify · Coder (cognify)`, and so on). So in agent mode, every request it sends goes through the Cognify router, just like `@cognify` commands:
 - the task-based provider order;
