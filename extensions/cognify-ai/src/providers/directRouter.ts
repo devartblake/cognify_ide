@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { CognifyModelProvider, ProviderRequest, ProviderStreamEvent } from './contracts.ts';
-import { ProviderFailure } from './contracts.ts';
+import { ProviderFailure, type CognifyModelProvider, type ProviderRequest, type ProviderStreamEvent } from './contracts.ts';
 import { DirectProviderRegistry, type ProviderAccessPolicy } from './registry.ts';
 
 /**
