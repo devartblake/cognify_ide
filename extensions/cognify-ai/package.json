@@ -269,6 +269,11 @@
         "title": "Open Cognify AI",
         "category": "Cognify",
         "icon": "$(sparkle)"
+      },
+      {
+        "command": "cognify.ai.searchCodeEvidence",
+        "title": "Search Code Evidence (No Copilot)",
+        "category": "Cognify"
       }
     ],
     "configuration": {
