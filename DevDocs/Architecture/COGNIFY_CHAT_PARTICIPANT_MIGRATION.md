@@ -77,7 +77,7 @@ Already participant-free:
 
 ### Remaining
 
-4. **Beginner modes** still open Chat with `@cognify` queries. Moving them to agents changes what Fix with Cognify does: the Coder agent can edit files and run commands (each tool call asks first), while `@cognify /fix` only proposes a change. That needs an owner decision, and a signed-in check.
+4. **Beginner modes** still open Chat with `@cognify` queries. Moving them to agents changes what Fix with Cognify does: the Coder agent can edit files and run commands (each tool call asks first), while `@cognify /fix` only proposes a change. **Decided by the owner on 2026-12-21: Fix stays on `@cognify` for now.** Explain and Guide Me stay with it. Revisit when upstream removes Local chat, or after the signed-in check below.
 5. **The welcome line (#28)** still reads the participant's `welcomeMessage`; it now names the agents too.
 6. **Removing `chatParticipants`** waits for steps 4 and 5, and for the check that a Cognify model is routed in the Copilot harness. Until upstream removes Local chat, the participant keeps working.
 

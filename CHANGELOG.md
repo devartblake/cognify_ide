@@ -6,7 +6,18 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
-What is on `main` after `cognify-v0.1.0`, to be released as `cognify-v0.2.0`: Cognify's own look (Sprint 7), the import of Code - OSS 1.152.0, and fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
+## [cognify-v0.2.0] - not published yet
+
+The second Cognify IDE release, prepared at the end of Sprint 7 (S7-12): Cognify's own look, the import of Code - OSS 1.152.0, and fixes for what the checks of `cognify-v0.1.0` found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1). Like 0.1.0 it is a pre-release for Windows x64, and it is not code-signed.
+
+> **Cognify IDE 0.2.0 (pre-release).** Cognify gets its own look, a newer base, and fixes for the first release's known issues.
+>
+> - **Its own look:** the Cognify Dark and Cognify Light themes are the defaults, with navy surfaces, cyan as the accent and violet for AI. The activity bar has Cognify's icons. Two optional themes, Cognify Aurora Dark and Light, are in the theme picker.
+> - **Start page:** New Project, Open Folder, Run Project, Ask Cognify, recent folders and the guides, on first launch, in an empty window and from **Help > Welcome**.
+> - **Easier defaults:** files save automatically and the minimap is off, unless you set otherwise.
+> - **Chat:** a `@cognify` answer ends with the role as a badge, the model that served it and the input size. The Cognify roles are also agents in the agent picker (Tutor, Coder, Reviewer, Planner, Tester), and **Cognify: Why This Provider?** explains the last routed request.
+> - **Built on Code - OSS 1.152.0** (was 1.146.0).
+> - **Fixed from 0.1.0:** a new project asks once to be trusted and is ready to run (#119); ASP.NET Core projects build with a newer .NET SDK (#116); the Flutter preview shows the app the first time (#117); **Stop** ends the app in a Dev Container (#118).
 
 ### Added
 
