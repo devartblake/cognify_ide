@@ -20,8 +20,10 @@ if (existsSync(providers)) {
 	assert(files.includes('contracts.ts'), 'direct provider modules need a contracts.ts');
 	for (const file of files) {
 		const text = readFileSync(join(providers, file), 'utf8');
-		assert(!/from\s+['"](?:vscode|@vscode\/)/.test(text), file + ' must not depend on VS Code LM or extension APIs');
-		assert(!/copilot_searchCodebase|copilot_findTextInFiles|vscode\.lm/.test(text), file + ' must not depend on Copilot routing or VS Code LM');
+		// Strip documentation comments before checking for actual forbidden dependencies.
+		const executable = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s+\/\/[^\r\n]*/g, '');
+		assert(!/from\s+['"](?:vscode|@vscode\/)/.test(executable), file + ' must not depend on VS Code LM or extension APIs');
+		assert(!/copilot_searchCodebase|copilot_findTextInFiles|vscode\.lm/.test(executable), file + ' must not depend on Copilot routing or VS Code LM');
 	}
 	if (files.includes('credentials.ts')) {
 		assert(commands.has('cognify.ai.configureDirectProvider'), 'DirectProvider setup command must be contributed');
