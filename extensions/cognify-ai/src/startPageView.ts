@@ -98,14 +98,15 @@ export function parseStartPageMessage(message: unknown, recentCount: number): St
 	if (typeof message !== 'object' || message === null) {
 		return undefined;
 	}
-	const { type, id, index, value } = message as { type?: unknown; id?: unknown; index?: unknown; value?: unknown };
-	if (type === 'apply' && validAppearance(value) && 'background' in message && isBackground(message.background)) {
-		const image = 'image' in message ? message.image : undefined;
-		if (image !== undefined && (message.background !== 'custom' || typeof image !== 'string' ||
+	const { type, id, index, value, background, image } = message as {
+		type?: unknown; id?: unknown; index?: unknown; value?: unknown; background?: unknown; image?: unknown;
+	};
+	if (type === 'apply' && validAppearance(value) && isBackground(background)) {
+		if (image !== undefined && (background !== 'custom' || typeof image !== 'string' ||
 			image.length > 6_000_000 || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(image))) {
 			return undefined;
 		}
-		return { type, value, background: message.background, image };
+		return { type, value, background, image };
 	}
 	if (type === 'background' && isBackground(value)) {
 		return { type, value };
