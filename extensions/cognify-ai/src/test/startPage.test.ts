@@ -6,7 +6,7 @@
 // Run with: npm test (node --test, TypeScript type stripping; Node >= 22.18)
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { parseStartPageMessage, renderStartPage, START_PAGE_ACTIONS, type StartPageModel, type StartPageStrings } from '../startPageView.ts';
+import { DEFAULT_APPEARANCE, gradient, parseStartPageMessage, renderStartPage, START_PAGE_ACTIONS, type StartPageModel, type StartPageStrings } from '../startPageView.ts';
 
 const strings: StartPageStrings = {
 	productName: 'Cognify IDE', tagline: 'Tagline', start: 'Start', recent: 'Recent', noRecent: 'None yet', guides: 'Guides',
@@ -42,7 +42,7 @@ describe('Start page (S7-07)', () => {
 			],
 			showOnStartupChecked: false,
 			empty: ['card action=runProject: T:runProject | D:runProject'],
-			policy: `default-src 'none'; img-src csp:source; style-src 'nonce-abc'; script-src 'nonce-abc';`,
+			policy: `default-src 'none'; img-src csp:source data:; style-src 'nonce-abc'; script-src 'nonce-abc';`,
 		});
 	});
 
@@ -54,6 +54,17 @@ describe('Start page (S7-07)', () => {
 		}
 		assert.equal(parseStartPageMessage({ type: 'background', value: 'url(file:)' }, 0), undefined);
 		assert.ok(renderStartPage(model({ background: '<script>' })).includes('value="aurora" selected'));
+	});
+
+	test('accepts bounded mixes and refuses injected CSS, invalid images and out-of-range values', () => {
+		const apply = { type: 'apply', background: 'mix', value: DEFAULT_APPEARANCE };
+		assert.equal(parseStartPageMessage(apply, 0)?.type, 'apply');
+		for (const change of [{ colors: ['#001122', 'url(file:)'] }, { colors: [] }, { angle: -1 }, { intensity: 101 }, { style: 'url' }, { workspace: 1 }]) {
+			assert.equal(parseStartPageMessage({ ...apply, value: { ...apply.value, ...change } }, 0), undefined);
+		}
+		assert.equal(parseStartPageMessage({ ...apply, background: 'custom', image: 'data:image/svg+xml,unsafe' }, 0), undefined);
+		assert.equal(gradient(DEFAULT_APPEARANCE), 'linear-gradient(135deg, #021959, #00c4fa, #7101fc)');
+		assert.match(gradient({ ...DEFAULT_APPEARANCE, style: 'mesh' }), /radial-gradient/);
 	});
 
 	test('accepts only the messages the page can send', () => {

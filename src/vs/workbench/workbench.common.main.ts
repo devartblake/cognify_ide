@@ -410,6 +410,8 @@ import './contrib/inlayHints/browser/inlayHintsAccessibilty.js';
 
 // Themes
 import './contrib/themes/browser/themes.contribution.js';
+// Cognify: optional, profile-local wallpaper.
+import './contrib/themes/browser/cognifyWallpaper.js';
 
 // Update
 import './contrib/update/browser/update.contribution.js';

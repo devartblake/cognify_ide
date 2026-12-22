@@ -216,3 +216,7 @@ The identity guard is:
 `node scripts/cognify/check-product-identity.mts`
 
 It verifies the Cognify identity recorded in `DevDocs/Governance/product-identity.json` and fails if an upstream sync reintroduces a Code - OSS identifier. Both guards run in the `Cognify (dev)` CI workflow.
+
+## Wallpaper contribution
+
+Keep the single Cognify wallpaper import alongside the theme contribution in `workbench.common.main.ts`. The isolated command in `contrib/themes/browser/cognifyWallpaper.ts` uses the layout and theme services. On upstream import, verify registration, layer ordering, high contrast and pointer pass-through. Test an installed build with the extension running locally before promoting.
