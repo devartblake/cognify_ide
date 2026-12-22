@@ -1,0 +1,85 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Cognify IDE contributors. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/** Validated messages are the only input the webview may send to its host. */
+export type NativeAssistantMode = 'chat' | 'plan' | 'edit' | 'agent';
+export type NativeAssistantMessage =
+	| { readonly type: 'submit'; readonly mode: 'chat' | 'plan'; readonly prompt: string }
+	| { readonly type: 'cancel' }
+	| { readonly type: 'checkSetup' };
+
+export const MAX_PROMPT_CHARS = 24_000;
+export function parseNativeAssistantMessage(value: unknown): NativeAssistantMessage | undefined {
+	if (!value || typeof value !== 'object') {
+		return;
+	}
+	const obj = value as Record<string, unknown>;
+	if (obj.type === 'cancel' || obj.type === 'checkSetup') {
+		return { type: obj.type };
+	}
+	if (obj.type === 'submit' && (obj.mode === 'chat' || obj.mode === 'plan') &&
+		typeof obj.prompt === 'string' && obj.prompt.trim().length > 0 &&
+		obj.prompt.length <= MAX_PROMPT_CHARS) {
+		return { type: 'submit', mode: obj.mode, prompt: obj.prompt };
+	}
+	return;
+}
+
+export function renderNativeAssistantHtml(nonce: string, cspSource: string): string {
+	// Content is rendered through textContent only, never innerHTML or command URIs.
+	return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspSource}; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cognify AI</title>
+<style nonce="${nonce}">
+body{margin:0;padding:20px;max-width:900px;font-family:var(--vscode-font-family);color:var(--vscode-foreground);background:var(--vscode-editor-background)}
+h1{font-size:18px;margin-top:0}p{line-height:1.5}
+label{display:block;margin:12px 0 5px}
+textarea{box-sizing:border-box;width:100%;min-height:110px;background:var(--vscode-input-background);color:var(--vscode-input-foreground);border:1px solid var(--vscode-input-border);padding:10px;resize:vertical;font:inherit}
+button,select{font:inherit;padding:6px 12px;color:var(--vscode-button-foreground);background:var(--vscode-button-background);border:1px solid var(--vscode-contrastBorder,transparent)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--vscode-focusBorder)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#output{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--vscode-panel-border);border-radius:6px;min-height:100px;padding:12px;line-height:1.5}
+.hint{font-size:12px;color:var(--vscode-descriptionForeground)}
+</style></head><body>
+<h1>Cognify AI</h1>
+<p class="hint">Independent assistant surface (Sprint 8). Chat and Plan are read-only. Edit and Agent require Sprint 9's permission broker. Until direct providers are configured, responses use the existing model router.</p>
+<label for="mode">Mode</label>
+<select id="mode" aria-label="Assistant mode">
+<option value="chat">Chat</option><option value="plan">Plan</option>
+<option value="edit" disabled>Edit — not yet available</option><option value="agent" disabled>Agent — not yet available</option>
+</select>
+<label for="prompt">Ask Cognify</label>
+<textarea id="prompt" maxlength="${MAX_PROMPT_CHARS}" placeholder="Ask about your project or plan a change"></textarea>
+<div class="controls"><button id="send">Send</button><button id="cancel" disabled>Cancel</button><button id="setup">Check AI Setup</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<section aria-label="Assistant response"><div id="output" role="log" aria-live="polite" aria-relevant="additions text"></div></section>
+<script nonce="${nonce}">
+(function(){
+ const api=acquireVsCodeApi();
+ const mode=document.getElementById('mode'), prompt=document.getElementById('prompt'),
+ output=document.getElementById('output'),status=document.getElementById('status'),
+ send=document.getElementById('send'),cancel=document.getElementById('cancel');
+ let busy=false;
+ function setBusy(on){busy=on;send.disabled=on;cancel.disabled=!on;mode.disabled=on;prompt.disabled=on}
+ send.addEventListener('click',()=>{
+  if(busy||!prompt.value.trim())return;
+  output.textContent='';status.textContent='Routing request…';setBusy(true);
+  api.postMessage({type:'submit',mode:mode.value,prompt:prompt.value});
+ });
+ cancel.addEventListener('click',()=>api.postMessage({type:'cancel'}));
+ document.getElementById('setup').addEventListener('click',()=>api.postMessage({type:'checkSetup'}));
+ window.addEventListener('message',event=>{
+  const msg=event.data;
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='delta'&&typeof msg.text==='string')output.textContent+=msg.text;
+  if(msg.type==='status'&&typeof msg.text==='string')status.textContent=msg.text;
+  if(msg.type==='done')setBusy(false);
+ });
+})();
+</script></body></html>`;
+}
