@@ -263,6 +263,12 @@
         "command": "cognify.ai.askDirectProvider",
         "title": "Ask Direct AI (No Copilot)",
         "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.openNativeAssistant",
+        "title": "Open Cognify AI",
+        "category": "Cognify",
+        "icon": "$(sparkle)"
       }
     ],
     "configuration": {
