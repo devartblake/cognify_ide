@@ -4,8 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CognifyModelProvider, ProviderRequest, ProviderStreamEvent } from '../providers/contracts.ts';
-import { ProviderFailure } from '../providers/contracts.ts';
+import { ProviderFailure, type CognifyModelProvider, type ProviderRequest, type ProviderStreamEvent } from '../providers/contracts.ts';
 import { DirectProviderRegistry } from '../providers/registry.ts';
 import { routeDirectProviders } from '../providers/directRouter.ts';
 
