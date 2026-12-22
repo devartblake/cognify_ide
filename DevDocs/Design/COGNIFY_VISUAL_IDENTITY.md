@@ -2,7 +2,7 @@
 
 - **Status:** the owner chose direction **A, Deep Navy** on 2026-12-21 (D1). Cognify Dark and Cognify Light are built from it and are the default themes (section 8).
 - **Sprint:** [Sprint 7: Cognify Visual Identity](../Sprints/SPRINT_7_VISUAL_IDENTITY.md), items S7-01 to S7-10.
-- **Next step:** the brand and UI guide (S7-11), then promotion, the release package and the owner's review (S7-12).
+- **Next step:** promotion, the release package and the owner's review (S7-12). The guide for contributors is [`COGNIFY_BRAND_AND_UI_GUIDE.md`](COGNIFY_BRAND_AND_UI_GUIDE.md).
 
 ## 1. Brand inputs (S7-01)
 
@@ -345,7 +345,7 @@ Not run on the package: a served `@cognify` answer (checked signed in on the dev
 
 ### Finding: first-run step highlights Dark 2026
 
-On the first launch of a new profile, the theme step reads the active theme before the Cognify theme extension's default is known, so it marks Dark 2026 as selected. The window is in Cognify Dark and stays so. It did not happen in the development build. Fixing it needs an edit to upstream code (the default theme constant, or the step), which would be the second of the three workbench changes under D4. It waits for the owner's decision.
+On the first launch of a new profile, the theme step reads the active theme before the Cognify theme extension's default is known, so it marks Dark 2026 as selected. The window is in Cognify Dark and stays so. It did not happen in the development build. **Fixed** as the second workbench change under D4, approved by the owner on 2026-12-21: the step reads the active theme when it is drawn.
 
 ### Reference screenshots
 

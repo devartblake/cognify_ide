@@ -7,7 +7,7 @@ This directory is the authoritative development documentation for Cognify IDE. I
 - `Baseline/` — technical product baseline, architectural boundaries, current repository state.
 - `Roadmap/` — MVP scope, phased roadmap, release sequencing.
 - `Sprints/` — Sprint stabilization and execution plans.
-- `Design/` — Cognify's visual identity: brand inputs, design directions, tokens and reference screenshots.
+- `Design/` — Cognify's visual identity: brand inputs, design directions, tokens and reference screenshots (`COGNIFY_VISUAL_IDENTITY.md`), and the brand and UI guide for contributors (`COGNIFY_BRAND_AND_UI_GUIDE.md`).
 - `Governance/` — upstream synchronization, customization, reconciliation, AI-agent, and project-governance policies.
 - `Environment/` — reproducible developer workstation/build requirements and native dependency guidance.
 - `Quality/` — CI, test, security, and release-quality baselines.
