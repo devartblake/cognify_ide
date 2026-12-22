@@ -89,6 +89,10 @@ const templateProblems = listFiles(sourceTemplates).filter(file => file.split('/
 });
 check(templateProblems.length === 0, 'the project template files ship unchanged', `missing or changed: ${templateProblems.join(', ')}`);
 check(existsSync(join(extension, 'agents')) && listFiles(join(extension, 'agents')).length > 0, 'the agent definitions ship');
+const themes = join(app, 'extensions', 'theme-cognify');
+check(existsSync(join(themes, 'themes', 'cognify-dark.json')) && existsSync(join(themes, 'themes', 'cognify-light.json')), 'the Cognify Dark and Cognify Light themes ship (extensions/theme-cognify)');
+check(existsSync(join(themes, 'icons', 'cognify-icons.woff')) && existsSync(join(themes, 'icons', 'cognify-product-icon-theme.json')), 'the Cognify product icons ship (extensions/theme-cognify/icons)');
+check(existsSync(join(extension, 'media', 'cognify-icon.svg')), 'the start page\'s icon ships (cognify-ai/media)');
 
 // 4. The Dev Container CLI (S4-03): outside the ASAR, so the extension can run it with Node.
 check(existsSync(join(app, 'node_modules.asar.unpacked', '@devcontainers', 'cli', 'devcontainer.js')), 'the Dev Container CLI is at node_modules.asar.unpacked/@devcontainers/cli');

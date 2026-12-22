@@ -1,11 +1,11 @@
 # Sprint 7: Cognify Visual Identity
 
-- **Status:** **Started 2026-12-21**, the day `cognify-v0.1.0` was released (proposed 2026-11-06). The first step is the owner's: the brand inputs (S7-01) and decisions D1–D6 below. Until then, the fixes carried from the release-candidate checks (#116 to #119, and the two follow-ups in [`MVP_CERTIFICATION.md`](../Quality/MVP_CERTIFICATION.md), section 4.1) are worked on `dev`.
+- **Status:** **Started 2026-12-21**, the day `cognify-v0.1.0` was released (proposed 2026-11-06). The owner gave the brand inputs (S7-01) and decided D2 to D6 on 2026-12-21. From three design directions (S7-02) the owner chose **A, Deep Navy** (D1). Cognify Dark and Cognify Light (S7-03, S7-04) are the default themes on `dev`, with the Cognify icons (S7-05), beginner defaults (S7-06) and the start page (S7-07); see [`COGNIFY_VISUAL_IDENTITY.md`](../Design/COGNIFY_VISUAL_IDENTITY.md). Chat styling (S7-08), the first workbench change (S7-09) and the packaged-build checks (S7-10) are done. Next: S7-11 and S7-12.
 - **Duration:** 1–2 weeks, depending on how much workbench change the owner chooses (D4).
 - **Why:** the owner wants Cognify to have its own UI and UX, not a VS Code look-alike. The installed MVP launches as Cognify IDE with Cognify icons, but the theme, layout, start page and most of the chrome are upstream's defaults.
 - **Inputs:**
   - [`PRODUCT_IDENTITY_AND_BRANDING.md`](../Governance/PRODUCT_IDENTITY_AND_BRANDING.md) and `resources/cognify/brand/` (icon, wordmark, banner);
-  - the repository's design guidance: `.github/instructions/design-philosophy.instructions.md` (feelings, principles, moves) and `design-tokens.instructions.md` (the size, spacing and radius ramps);
+  - the repository's design guidance: the design-system skill in `.github/skills/design-system/` (principles and foundations) and `.github/instructions/design-tokens.instructions.md` (the size, spacing and radius ramps);
   - [`UPSTREAM_SYNC_AND_CUSTOMIZATION_POLICY.md`](../Governance/UPSTREAM_SYNC_AND_CUSTOMIZATION_POLICY.md): every edit to upstream files costs effort at each import.
 
 ## Sprint Goal
@@ -43,29 +43,31 @@ Priorities: **P0** must ship for the sprint goal, **P1** should ship, **P2** str
 
 | ID | Item | Pri | Acceptance |
 |---|---|---|---|
-| S7-01 | **Brand inputs (owner):** logo variants, brand colours if any, three to five words for how Cognify should feel, and two or three products whose look the owner likes or dislikes. | P0 | Recorded in the design spec. |
-| S7-02 | **Design direction:** two or three directions (palette, type, density, shape), each as a short spec with mock-ups of the workbench, start page and chat. The owner picks one (D1). | P0 | `DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md` records the chosen direction. |
-| S7-03 | **Design tokens:** the palette for dark, light and high contrast; type scale and fonts; radius, spacing and motion choices within the existing ramps; mapped to VS Code's theme colour keys. | P0 | The token table in the spec; every colour pair used for text meets WCAG AA contrast. |
-| S7-04 | **Cognify Dark and Light themes** in a `theme-cognify` built-in extension, and the default theme for new users. High-contrast variants follow from the tokens. | P0 | Shipped and the default; a contrast check passes; screenshots of the main views are recorded. |
-| S7-05 | **Product icon theme:** Cognify icons for the activity bar, the most visible view and toolbar icons, and the status bar. The rest fall back to codicons. | P1 | The icon theme is the default; the replaced icons are listed. |
-| S7-06 | **Default layout and settings** for a beginner-first workflow (D3): for example where Chat and Explorer sit, what the status bar shows, font family and size. A bundled font must be OFL- or MIT-licensed (D5). | P1 | Defaults set in product configuration; a fresh profile shows them. |
-| S7-07 | **Cognify start page:** New Project, open recent, Run, Ask Cognify, and the guides, in Cognify's look. Replaces upstream's Welcome page as the startup editor. | P1 | It opens on first launch and from Help; the first-run walkthrough (S5-11) still works. |
-| S7-08 | **Chat styling** where Cognify owns the output: the `@cognify` response footer, role badges, and Check AI Setup. Copilot's own panel and branding are unchanged. | P2 | Screenshots before and after. |
-| S7-09 | **Targeted workbench changes** within the budget (D4), for example the title bar and command center, or the activity bar's shape. Each is approved by the owner, marked `Cognify`, and recorded in `UPSTREAM_BASELINE.md` with its expected import cost. | P2 | Each change listed with its approval and files. |
-| S7-10 | **Visual checks:** screenshots of the main surfaces in dark, light and high contrast from the packaged build, kept as a reference; accessibility checks for contrast, focus indicators and high contrast. | P0 | Screenshots in the sprint record; no accessibility regression. |
+| S7-01 | **Brand inputs (owner):** logo variants, brand colours if any, three to five words for how Cognify should feel, and two or three products whose look the owner likes or dislikes. | P0 | **Done 2026-12-21.** Recorded in the design spec, section 1. |
+| S7-02 | **Design direction:** two or three directions (palette, type, density, shape), each as a short spec with mock-ups of the workbench, start page and chat. The owner picks one (D1). | P0 | `DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md` records the chosen direction. **Done 2026-12-21:** direction A, Deep Navy. |
+| S7-03 | **Design tokens:** the palette for dark, light and high contrast; type scale and fonts; radius, spacing and motion choices within the existing ramps; mapped to VS Code's theme colour keys. | P0 | The token table in the spec; every colour pair used for text meets WCAG AA contrast. **Done for dark and light** (spec, section 8); high contrast variants are not built. |
+| S7-04 | **Cognify Dark and Light themes** in a `theme-cognify` built-in extension, and the default theme for new users. High-contrast variants follow from the tokens. | P0 | Shipped and the default; a contrast check passes; screenshots of the main views are recorded. **Done on `dev`** in the development build; the packaged build is checked in S7-10. Upstream's high contrast themes stay. |
+| S7-05 | **Product icon theme:** Cognify icons for the activity bar, the most visible view and toolbar icons, and the status bar. The rest fall back to codicons. | P1 | The icon theme is the default; the replaced icons are listed. **Done on `dev`:** eight icons (spec, section 9). |
+| S7-06 | **Default layout and settings** for a beginner-first workflow (D3): for example where Chat and Explorer sit, what the status bar shows, font family and size. A bundled font must be OFL- or MIT-licensed (D5). | P1 | Defaults set in product configuration; a fresh profile shows them. **Done on `dev`** through the built-in extensions' defaults (spec, section 10); layout and fonts unchanged. |
+| S7-07 | **Cognify start page:** New Project, open recent, Run, Ask Cognify, and the guides, in Cognify's look. Replaces upstream's Welcome page as the startup editor. | P1 | It opens on first launch and from Help; the first-run walkthrough (S5-11) still works. **Done on `dev`;** Help > Welcome opens it through the S7-09 change. |
+| S7-08 | **Chat styling** where Cognify owns the output: the `@cognify` response footer, role badges, and Check AI Setup. Copilot's own panel and branding are unchanged. | P2 | Screenshots before and after. **Done** (spec, section 12). |
+| S7-09 | **Targeted workbench changes** within the budget (D4), for example the title bar and command center, or the activity bar's shape. Each is approved by the owner, marked `Cognify`, and recorded in `UPSTREAM_BASELINE.md` with its expected import cost. | P2 | Each change listed with its approval and files. **One of three used:** Help > Welcome opens the Cognify start page (approved 2026-12-21; `gettingStarted.contribution.ts`). |
+| S7-10 | **Visual checks:** screenshots of the main surfaces in dark, light and high contrast from the packaged build, kept as a reference; accessibility checks for contrast, focus indicators and high contrast. | P0 | Screenshots in the sprint record; no accessibility regression. **Done 2026-12-21** on the zip package (spec, section 13): one contrast fix made, one cosmetic first-run finding open. |
 | S7-11 | **Docs:** a short Cognify brand and UI guide (tokens, how to add a themed surface), README screenshots, CHANGELOG. | P1 | Published in `DevDocs/Design/`. |
 | S7-12 | **Promotion and package:** promote to `main`, build the packages, and the owner installs and reviews the result. | P0 | The owner signs off on the installed look. |
 
-## Decisions needed
+## Decisions
+
+D2 to D6 were accepted as proposed by the owner on 2026-12-21, and D1 was decided the same day.
 
 | # | Decision | Proposed | Why it matters |
 |---|---|---|---|
-| D1 | **Design direction.** | The owner picks one of the directions from S7-02. | Everything else follows from it. |
-| D2 | **Where to design.** | Mock-ups in Figma if the owner uses it; otherwise as images and a written spec in `DevDocs/Design/`. | Figma makes review and iteration easier; either works. |
-| D3 | **Default layout.** | Keep upstream's layout model, and change only the defaults that serve beginners (decided in S7-02). | Layout changes are cheap as defaults and expensive as code. |
-| D4 | **Workbench change budget.** | At most three targeted upstream UI changes this sprint, each approved by the owner. | It keeps upstream imports affordable. |
-| D5 | **Fonts.** | Use system fonts, or bundle an OFL-licensed font only if the design needs it. | Licensing, and package size. |
-| D6 | **Timing.** | After the MVP release (`cognify-v0.1.0`), as the first post-MVP sprint; released as `cognify-v0.2.0`. | Sprint 6's schedule control rule: no new features before certification. |
+| D1 | **Design direction.** | **Decided:** A, Deep Navy. | Everything else follows from it. |
+| D2 | **Where to design.** | **Decided:** images and a written spec in `DevDocs/Design/`. | Figma makes review and iteration easier; either works. |
+| D3 | **Default layout.** | **Decided:** Keep upstream's layout model, and change only the defaults that serve beginners (decided in S7-02). | Layout changes are cheap as defaults and expensive as code. |
+| D4 | **Workbench change budget.** | **Decided:** At most three targeted upstream UI changes this sprint, each approved by the owner. | It keeps upstream imports affordable. |
+| D5 | **Fonts.** | **Decided:** Use system fonts, or bundle an OFL-licensed font only if the design needs it. | Licensing, and package size. |
+| D6 | **Timing.** | **Decided:** After the MVP release (`cognify-v0.1.0`), as the first post-MVP sprint; released as `cognify-v0.2.0`. | Sprint 6's schedule control rule: no new features before certification. |
 
 ## Suggested sequence
 
@@ -79,11 +81,11 @@ Priorities: **P0** must ship for the sprint goal, **P1** should ship, **P2** str
 
 ## Sprint Definition of Done
 
-- [ ] The owner chose a design direction, recorded in the spec (D1).
-- [ ] Cognify Dark and Light are the default themes, with WCAG AA contrast (S7-04).
-- [ ] A fresh install shows Cognify's themes, defaults and start page (S7-04, S7-06, S7-07).
-- [ ] Every upstream UI change is approved, marked `Cognify` and recorded (S7-09).
-- [ ] Screenshots and accessibility checks are recorded from the packaged build (S7-10).
+- [x] The owner chose a design direction, recorded in the spec (D1).
+- [x] Cognify Dark and Light are the default themes, with WCAG AA contrast (S7-04).
+- [x] A fresh install shows Cognify's themes, defaults and start page (S7-04, S7-06, S7-07).
+- [x] Every upstream UI change is approved, marked `Cognify` and recorded (S7-09).
+- [x] Screenshots and accessibility checks are recorded from the packaged build (S7-10).
 - [ ] The owner signs off on the installed look (S7-12).
 
 ## Out of scope

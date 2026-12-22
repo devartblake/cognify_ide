@@ -36,6 +36,9 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 
 export * as icons from './gettingStartedIcons.js';
 
+/** Cognify: the start page of the built-in Cognify AI extension (`extensions/cognify-ai`). */
+const COGNIFY_START_PAGE_COMMAND = 'cognify.startPage';
+
 registerAction2(class extends Action2 {
 	constructor() {
 		super({
@@ -110,10 +113,12 @@ registerAction2(class extends Action2 {
 			}, toSide ? SIDE_GROUP : undefined);
 
 		} else {
-			editorService.openEditor({
+			const openWelcomePage = () => editorService.openEditor({
 				resource: GettingStartedInput.RESOURCE,
 				options: { preserveFocus: toSide ?? false, inactive }
 			}, toSide ? SIDE_GROUP : undefined);
+			// Cognify: Help > Welcome opens Cognify's start page (S7-09). Upstream's page stays the fallback.
+			commandService.executeCommand(COGNIFY_START_PAGE_COMMAND).then(undefined, openWelcomePage);
 		}
 	}
 });

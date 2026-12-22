@@ -1,0 +1,41 @@
+{
+	"fonts": [
+		{
+			"id": "cognify-icons",
+			"src": [
+				{
+					"path": "./cognify-icons.woff",
+					"format": "woff"
+				}
+			],
+			"weight": "normal",
+			"style": "normal"
+		}
+	],
+	"iconDefinitions": {
+		"accounts-view-bar-icon": {
+			"fontCharacter": "\\E001"
+		},
+		"explorer-view-icon": {
+			"fontCharacter": "\\E002"
+		},
+		"extensions-view-icon": {
+			"fontCharacter": "\\E003"
+		},
+		"remote": {
+			"fontCharacter": "\\E004"
+		},
+		"run-view-icon": {
+			"fontCharacter": "\\E005"
+		},
+		"search-view-icon": {
+			"fontCharacter": "\\E006"
+		},
+		"settings-view-bar-icon": {
+			"fontCharacter": "\\E007"
+		},
+		"source-control-view-icon": {
+			"fontCharacter": "\\E008"
+		}
+	}
+}

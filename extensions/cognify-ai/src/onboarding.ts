@@ -84,12 +84,24 @@ async function trustCreatedProject(globalState: vscode.Memento): Promise<void> {
 	await requestProjectTrust(vscode.l10n.t('Cognify created this project. Trust this folder to build, test and run it.'));
 }
 
-export function registerOnboarding(context: vscode.ExtensionContext, projectModel: ProjectModelService, log: RoleLog): vscode.Disposable {
+/**
+ * @param showStartPage opens the start page when the window starts empty. On the first run it
+ * opens whatever else is open (upstream's Welcome page can be, before Cognify's defaults are
+ * known), and before the walkthrough, so it is what's left when the walkthrough is closed.
+ */
+export function registerOnboarding(context: vscode.ExtensionContext, projectModel: ProjectModelService, log: RoleLog, showStartPage: (firstRun: boolean) => Promise<unknown>): vscode.Disposable {
 	if (context.extensionMode === vscode.ExtensionMode.Test) {
 		// Tests call these through the API instead, with a known state.
 		return vscode.Disposable.from();
 	}
-	void showFirstRunWalkthrough(context.globalState);
+	void (async () => {
+		try {
+			await showStartPage(!context.globalState.get<boolean>(WALKTHROUGH_SHOWN_KEY));
+		} catch (error) {
+			log.warn(`[start-page] ${error instanceof Error ? error.message : String(error)}`);
+		}
+		await showFirstRunWalkthrough(context.globalState);
+	})();
 	void trustCreatedProject(context.globalState);
 	const timer = setTimeout(async () => {
 		try {

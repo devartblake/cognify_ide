@@ -4,6 +4,12 @@ Changes to the built-in Cognify AI extension, newest first. The extension is ver
 
 ## [Unreleased]
 
+### Added
+
+- **Start page (S7-07):** `startPage.ts` opens a webview with the actions, recent folders (from upstream's internal `_workbench.getRecentlyOpened`; none are shown if it is missing) and guides; `startPageView.ts` renders it and validates the page's messages against a fixed list of actions. `registerOnboarding` opens it before the walkthrough on the first run.
+- **Chat footer (S7-08):** `formatTraceFooter` shows the role as a badge (a span with theme colours; the footer sets `supportHtml`), drops the task, and shows the outcome only when it isn't `success`. With no model to try, the failure message ends with a trusted **Check AI Setup** command link.
+- **Defaults (S7-06):** `configurationDefaults` set `workbench.startupEditor` to `none`, `editor.minimap.enabled` to `false` and `files.autoSave` to `afterDelay`.
+
 ### Fixed
 
 - **Trust for a new project (#119):** New Project notes the folder it created in global state (`cognify.newProject.created.v1`, valid for ten minutes); `onboarding.ts` asks to trust it when that folder opens untrusted, through `vscode.workspace.requestWorkspaceTrust` (the `workspaceTrust` proposal). `pickProject` asks for trust in the same way.

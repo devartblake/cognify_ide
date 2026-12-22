@@ -33,7 +33,10 @@
   },
   "contributes": {
     "configurationDefaults": {
-      "chat.persistentProgress": "drawMonochromeNoIcon"
+      "chat.persistentProgress": "drawMonochromeNoIcon",
+      "workbench.startupEditor": "none",
+      "editor.minimap.enabled": false,
+      "files.autoSave": "afterDelay"
     },
     "chatParticipants": [
       {
@@ -127,6 +130,11 @@
       {
         "command": "cognify.ai.checkSetup",
         "title": "%command.checkSetup.title%",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.startPage",
+        "title": "%command.startPage.title%",
         "category": "Cognify"
       },
       {
@@ -298,6 +306,19 @@
           "default": false,
           "scope": "window",
           "markdownDescription": "%config.privacy.confidentialWorkspace%"
+        },
+        "cognify.startPage.background": {
+          "type": "string",
+          "scope": "application",
+          "enum": ["aurora", "neural", "glass", "solid"],
+          "default": "aurora",
+          "description": "%config.startPage.background%"
+        },
+        "cognify.startPage.showOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.startPage.showOnStartup%"
         },
         "cognify.projectModel.indexOnOpen": {
           "type": "boolean",

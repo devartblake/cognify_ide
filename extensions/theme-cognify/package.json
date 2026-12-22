@@ -1,0 +1,59 @@
+{
+	"name": "theme-cognify",
+	"displayName": "%displayName%",
+	"description": "%description%",
+	"categories": [
+		"Themes"
+	],
+	"version": "0.2.0",
+	"publisher": "vscode",
+	"license": "MIT",
+	"engines": {
+		"vscode": "*"
+	},
+	"contributes": {
+		"themes": [
+			{
+				"id": "Cognify Dark",
+				"label": "%darkThemeLabel%",
+				"uiTheme": "vs-dark",
+				"path": "./themes/cognify-dark.json"
+			},
+			{
+				"id": "Cognify Light",
+				"label": "%lightThemeLabel%",
+				"uiTheme": "vs",
+				"path": "./themes/cognify-light.json"
+			},
+			{
+				"id": "Cognify Aurora Dark",
+				"label": "%auroradarkLabel%",
+				"uiTheme": "vs-dark",
+				"path": "./themes/aurora-dark.json"
+			},
+			{
+				"id": "Cognify Aurora Light",
+				"label": "%auroralightLabel%",
+				"uiTheme": "vs",
+				"path": "./themes/aurora-light.json"
+			}
+		],
+		"productIconThemes": [
+			{
+				"id": "cognify-icons",
+				"label": "%productIconThemeLabel%",
+				"path": "./icons/cognify-product-icon-theme.json"
+			}
+		],
+		"configurationDefaults": {
+			"workbench.productIconTheme": "cognify-icons",
+			"workbench.colorTheme": "Cognify Dark",
+			"workbench.preferredDarkColorTheme": "Cognify Dark",
+			"workbench.preferredLightColorTheme": "Cognify Light"
+		}
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/devartblake/cognify_ide.git"
+	}
+}
