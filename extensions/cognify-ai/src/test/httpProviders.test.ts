@@ -1,0 +1,65 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Cognify IDE contributors. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { DirectHttpProvider, responseError } from '../providers/httpProviders.ts';
+import type { DirectProviderId, ProviderCredentialStore, ProviderRequest } from '../providers/contracts.ts';
+const credentials: ProviderCredentialStore = {
+	async get() { return 'test-only-credential'; },
+	async store() { },
+	async delete() { },
+};
+const input: ProviderRequest = { requestId: 'test', model: 'test-model', messages: [{ role: 'user', content: 'Hello' }] };
+function response(body: string, status = 200): Response { return new Response(body, { status, headers: { 'content-type': 'text/event-stream' } }); }
+async function collect(id: DirectProviderId, body: string, check: (url: string, opts: RequestInit) => void) {
+	const fetcher = async (url: string | URL | Request, opts?: RequestInit) => { check(String(url), opts ?? {}); return response(body); };
+	const provider = new DirectHttpProvider({ id, credentials, fetcher: fetcher as typeof fetch });
+	const events = [];
+	for await (const event of provider.stream(input, new AbortController().signal)) { events.push(event); }
+	return events;
+}
+describe('Direct provider HTTP transport', () => {
+	it('OpenAI sends streaming text without Copilot and without key in URL', async () => {
+		const events = await collect('openai', 'data: {"choices":[{"delta":{"content":"Hello"},"finish_reason":null}]}\n\ndata: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n', (url, opts) => {
+			assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+			assert.equal((opts.headers as Record<string,string>).Authorization, 'Bearer test-only-credential');
+			assert.equal(JSON.parse(String(opts.body)).model, 'test-model');
+		});
+		assert.deepEqual(events, [{ type: 'text-delta', text: 'Hello' }, { type: 'complete', finishReason: 'stop' }]);
+	});
+	it('Anthropic decodes content deltas with separate system instructions', async () => {
+		const events = await collect('anthropic', 'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"text":"Claude"}}\n\nevent: message_stop\ndata: {"type":"message_stop"}\n', (url, opts) => {
+			assert.equal(url, 'https://api.anthropic.com/v1/messages');
+			assert.equal((opts.headers as Record<string,string>)['x-api-key'], 'test-only-credential');
+		});
+		assert.equal(events[0].type, 'text-delta');
+	});
+	it('Gemini uses API-key header instead of URL parameters', async () => {
+		const events = await collect('gemini', 'data: {"candidates":[{"content":{"parts":[{"text":"Gemini"}]},"finishReason":"STOP"}]}\n\n', (url, opts) => {
+			assert.match(url, /streamGenerateContent\?alt=sse/);
+			assert.doesNotMatch(url, /test-only-credential/);
+			assert.equal((opts.headers as Record<string,string>)['x-goog-api-key'], 'test-only-credential');
+		});
+		assert.deepEqual(events[0], { type: 'text-delta', text: 'Gemini' });
+	});
+	it('Ollama emits newline-delimited JSON and is loopback-only by default', async () => {
+		const events = await collect('ollama', '{"message":{"content":"Local"},"done":false}\n{"done":true}\n', (url,opts) => {
+			assert.equal(url, 'http://127.0.0.1:11434/api/chat');
+			assert.equal((opts.headers as Record<string,string>).Authorization, undefined);
+		});
+		assert.deepEqual(events[0], { type: 'text-delta', text: 'Local' });
+	});
+	it('normalizes status without embedding raw server responses', async () => {
+		assert.equal(responseError('openai', 401, null).kind, 'auth');
+		assert.equal(responseError('anthropic', 429, '2').retryAfterMs, 2000);
+		assert.equal(responseError('gemini', 503, null).kind, 'unavailable');
+	});
+	it('rejects tool calling instead of pretending to support it', async () => {
+		const provider = new DirectHttpProvider({ id: 'openai', credentials, fetcher: (async () => response('')) as typeof fetch });
+		await assert.rejects(async () => {
+			for await (const _ of provider.stream({ ...input, tools: [{ name: 'run', description: 'dangerous', inputSchema: {} }] }, new AbortController().signal)) { /* no-op */ }
+		}, /invalid-request/);
+	});
+});

@@ -80,7 +80,14 @@
           "properties": {
             "operation": {
               "type": "string",
-              "enum": ["summary", "package", "howToTest", "howToRun", "ciFor", "recentChanges"],
+              "enum": [
+                "summary",
+                "package",
+                "howToTest",
+                "howToRun",
+                "ciFor",
+                "recentChanges"
+              ],
               "description": "What to ask."
             },
             "path": {
@@ -89,7 +96,9 @@
             },
             "paths": {
               "type": "array",
-              "items": { "type": "string" },
+              "items": {
+                "type": "string"
+              },
               "description": "Workspace-relative paths for 'ciFor'."
             },
             "branch": {
@@ -97,7 +106,9 @@
               "description": "For 'howToTest' and 'ciFor': the branch the change is pushed to or targets (for example the pull request's base branch). Pipelines whose branch filters don't match are left out."
             }
           },
-          "required": ["operation"]
+          "required": [
+            "operation"
+          ]
         }
       }
     ],
@@ -232,6 +243,32 @@
         "command": "cognify.ai.explainRoute",
         "title": "%command.explainRoute.title%",
         "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.configureDirectProvider",
+        "title": "Configure Direct AI Provider",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.revokeDirectProvider",
+        "title": "Remove Direct AI Provider Key",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.directProviderStatus",
+        "title": "Show Direct AI Provider Status",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.askDirectProvider",
+        "title": "Ask Direct AI (No Copilot)",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.ai.openNativeAssistant",
+        "title": "Open Cognify AI",
+        "category": "Cognify",
+        "icon": "$(sparkle)"
       }
     ],
     "configuration": {
@@ -313,7 +350,14 @@
         "cognify.startPage.background": {
           "type": "string",
           "scope": "application",
-          "enum": ["aurora", "neural", "glass", "solid"],
+          "enum": [
+            "aurora",
+            "neural",
+            "glass",
+            "solid",
+            "mix",
+            "custom"
+          ],
           "default": "aurora",
           "description": "%config.startPage.background%"
         },
@@ -334,11 +378,18 @@
     "taskDefinitions": [
       {
         "type": "cognify",
-        "required": ["command"],
+        "required": [
+          "command"
+        ],
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["install", "build", "test", "run"],
+            "enum": [
+              "install",
+              "build",
+              "test",
+              "run"
+            ],
             "description": "%taskDefinition.command%"
           }
         },
@@ -363,36 +414,56 @@
             "id": "newProject",
             "title": "%walkthrough.newProject.title%",
             "description": "%walkthrough.newProject.description%",
-            "media": { "markdown": "media/walkthrough/newProject.md" },
-            "completionEvents": ["onCommand:cognify.newProject"]
+            "media": {
+              "markdown": "media/walkthrough/newProject.md"
+            },
+            "completionEvents": [
+              "onCommand:cognify.newProject"
+            ]
           },
           {
             "id": "checkEnvironment",
             "title": "%walkthrough.checkEnvironment.title%",
             "description": "%walkthrough.checkEnvironment.description%",
-            "media": { "markdown": "media/walkthrough/checkEnvironment.md" },
-            "completionEvents": ["onCommand:cognify.environment.check"]
+            "media": {
+              "markdown": "media/walkthrough/checkEnvironment.md"
+            },
+            "completionEvents": [
+              "onCommand:cognify.environment.check"
+            ]
           },
           {
             "id": "checkAiSetup",
             "title": "%walkthrough.checkAiSetup.title%",
             "description": "%walkthrough.checkAiSetup.description%",
-            "media": { "markdown": "media/walkthrough/checkAiSetup.md" },
-            "completionEvents": ["onCommand:cognify.ai.checkSetup"]
+            "media": {
+              "markdown": "media/walkthrough/checkAiSetup.md"
+            },
+            "completionEvents": [
+              "onCommand:cognify.ai.checkSetup"
+            ]
           },
           {
             "id": "runProject",
             "title": "%walkthrough.runProject.title%",
             "description": "%walkthrough.runProject.description%",
-            "media": { "markdown": "media/walkthrough/runProject.md" },
-            "completionEvents": ["onCommand:cognify.project.run"]
+            "media": {
+              "markdown": "media/walkthrough/runProject.md"
+            },
+            "completionEvents": [
+              "onCommand:cognify.project.run"
+            ]
           },
           {
             "id": "askCognify",
             "title": "%walkthrough.askCognify.title%",
             "description": "%walkthrough.askCognify.description%",
-            "media": { "markdown": "media/walkthrough/askCognify.md" },
-            "completionEvents": ["onCommand:cognify.guideMe"]
+            "media": {
+              "markdown": "media/walkthrough/askCognify.md"
+            },
+            "completionEvents": [
+              "onCommand:cognify.guideMe"
+            ]
           }
         ]
       }
