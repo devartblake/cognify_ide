@@ -6,7 +6,7 @@
 // Run with: npm test (node --test, TypeScript type stripping; Node >= 22.18)
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { appendBounded, AUDIT_SCHEMA_VERSION, buildAuditExport, readStoredRecords, toAuditRecord, withToolCalls } from '../audit.ts';
+import { appendBounded, AUDIT_SCHEMA_VERSION, buildAuditExport, findAuditRecord, readStoredRecords, toAuditRecord, withToolCalls } from '../audit.ts';
 
 const PROMPT = 'UNIQUE-PROMPT-MARKER please review function foo()';
 
@@ -68,6 +68,14 @@ describe('audit records (S2-11, contract section 9)', () => {
 			records = appendBounded(records, i, 3);
 		}
 		assert.deepEqual(records, [3, 4, 5]);
+	});
+
+	test('the record to explain is the one asked for, or the newest one when none is named (#127)', () => {
+		const records = [{ requestId: 'cgn-1' }, { requestId: 'cgn-2' }];
+		assert.deepEqual(
+			[findAuditRecord(records, 'cgn-1'), findAuditRecord(records), findAuditRecord(records, 'cgn-9'), findAuditRecord([])],
+			[{ requestId: 'cgn-1' }, { requestId: 'cgn-2' }, undefined, undefined],
+		);
 	});
 
 	test('exports and stored data carry the schema version', () => {

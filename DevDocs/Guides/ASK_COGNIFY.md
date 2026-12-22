@@ -34,6 +34,16 @@ Cognify explains the error in a sentence or two, then proposes the smallest chan
 
 Have code checked for bugs, security problems and missing edge cases: select code or attach a file with `#`, then `@cognify /review`, optionally with what to focus on (`@cognify /review focus on error handling`).
 
+## Cognify agents
+
+The same roles are in Chat's agent picker: **Cognify Tutor**, **Cognify Coder**, **Cognify Reviewer**, **Cognify Planner** and **Cognify Tester**. Pick one and ask in plain words, without `@cognify`.
+
+- An agent keeps its role for the whole chat and can read your project. The Tutor, Reviewer and Planner only read. The Coder and Tester can change files and run commands, and Chat asks you before each one.
+- Each agent has a button that hands the chat to the next role, for example **Make the Change** from the Tutor to the Coder.
+- Use an agent when `@cognify` isn't offered: new chats can start in the **Copilot** harness, where typing `@` doesn't list it. (Typing `@cognify /explain …` in full still works; the request moves to a **Local** chat.)
+- An agent's answer has no footer. Run **Cognify: Why This Provider?** from the Command Palette to see how its last request was routed.
+- In a Copilot chat, also choose the agent's model (`Cognify · Tutor` and so on) in the model picker; in a Local chat the agent selects it.
+
 ## Privacy
 
 Every request goes through Cognify's router, which follows your privacy settings (`cognify.privacy.localOnly`, `cognify.privacy.confidentialWorkspace`) and records which model answered and why: run **Cognify: Show AI Routing Log** to see it. Guide Me and Fix It include what Cognify knows about the project's build, run and test commands, never your files' contents unless you attach or select them.

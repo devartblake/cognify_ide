@@ -8,8 +8,8 @@ import { CognifyRoleId, getRole } from './router';
 import { COGNIFY_VENDOR, CognifyRouter, createRequestId } from './routing';
 import type { RoleLog } from './roles';
 
-/** The roles that get a Cognify model: the ones in the Planner → Coder → Reviewer → Tester chain. */
-const ROUTED_ROLES: readonly CognifyRoleId[] = ['planner', 'coder', 'reviewer', 'tester'];
+/** The roles that get a Cognify model: the ones with a custom agent (`agents/*.agent.md`). */
+const ROUTED_ROLES: readonly CognifyRoleId[] = ['planner', 'coder', 'reviewer', 'tester', 'tutor'];
 
 /**
  * Context size advertised to agent mode. It can't be derived from the vendor models:
