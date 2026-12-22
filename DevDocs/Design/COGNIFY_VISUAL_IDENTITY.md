@@ -345,7 +345,7 @@ Not run on the package: a served `@cognify` answer (checked signed in on the dev
 
 ### Finding: first-run step highlights Dark 2026
 
-On the first launch of a new profile, the theme step reads the active theme before the Cognify theme extension's default is known, so it marks Dark 2026 as selected. The window is in Cognify Dark and stays so. It did not happen in the development build. **Fixed** as the second workbench change under D4, approved by the owner on 2026-12-21: the step follows the active theme while it is shown. Reading it once when the step is drawn was tried first and was not enough: in the packaged build the theme is applied after that.
+On the first launch of a new profile, the theme step reads the active theme before the Cognify theme extension's default is known, so it marks Dark 2026 as selected. The window is in Cognify Dark and stays so. It did not happen in the development build. **Fixed** as the second workbench change under D4, approved by the owner on 2026-12-21: the step follows the active theme while it is shown. Reading it once when the step is drawn was tried first and was not enough: in the packaged build the theme is applied after that. Checked on the Windows zip built from `537ff6a` with a new profile: the step shows Cognify Dark selected.
 
 ### Reference screenshots
 
