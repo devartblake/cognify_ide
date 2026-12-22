@@ -936,6 +936,12 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 		const hasOtherEditors = this._hasOtherEditors();
 		const allThemes = product.onboardingThemes ?? [];
+		// Cognify: the default theme comes from a built-in extension and can be applied after this
+		// dialog is created, so read the active theme again when the step is drawn (S7-09).
+		const activeTheme = allThemes.find(t => t.themeId === this.themeService.getColorTheme().settingsId);
+		if (activeTheme) {
+			this.selectedThemeId = activeTheme.id;
+		}
 		// When other editors are detected, show a compact set (exclude solarized variants).
 		const themes: readonly IOnboardingThemeOption[] = hasOtherEditors
 			? allThemes.filter(t => !t.id.startsWith('solarized'))
