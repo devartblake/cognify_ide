@@ -6,6 +6,8 @@ Changes to the built-in Cognify AI extension, newest first. The extension is ver
 
 ### Added
 
+- **Tutor agent (#127):** `agents/tutor.agent.md` (**Cognify Tutor**, read-only, handoff **Make the Change** to the Coder) and the routed model `Cognify · Tutor` (`ROUTED_ROLES` in `modelProvider.ts`). Every `@cognify` role now has a custom agent, the route upstream supports in the Copilot harness. The participant's help and welcome texts name the agents.
+- **Why This Provider from the Command Palette (#127):** `cognify.ai.explainRoute` without a request id explains the newest audit record (`findAuditRecord` in `audit.ts`), for agent answers, which carry no footer.
 - **Start page (S7-07):** `startPage.ts` opens a webview with the actions, recent folders (from upstream's internal `_workbench.getRecentlyOpened`; none are shown if it is missing) and guides; `startPageView.ts` renders it and validates the page's messages against a fixed list of actions. `registerOnboarding` opens it before the walkthrough on the first run.
 - **Chat footer (S7-08):** `formatTraceFooter` shows the role as a badge (a span with theme colours; the footer sets `supportHtml`), drops the task, and shows the outcome only when it isn't `success`. With no model to try, the failure message ends with a trusted **Check AI Setup** command link.
 - **Defaults (S7-06):** `configurationDefaults` set `workbench.startupEditor` to `none`, `editor.minimap.enabled` to `false` and `files.autoSave` to `afterDelay`.

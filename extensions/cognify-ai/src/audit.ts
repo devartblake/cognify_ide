@@ -97,6 +97,14 @@ export function appendBounded<T>(records: readonly T[], record: T, max = AUDIT_M
 	return [...records, record].slice(-max);
 }
 
+/**
+ * The record to explain: the one with `requestId`, or the newest one when no id is given
+ * (the command run from the Command Palette, for answers that carry no footer link).
+ */
+export function findAuditRecord<T extends { readonly requestId: string }>(records: readonly T[], requestId?: string): T | undefined {
+	return requestId === undefined ? records.at(-1) : records.find(record => record.requestId === requestId);
+}
+
 export interface AuditExport {
 	readonly schema: typeof AUDIT_SCHEMA;
 	readonly version: number;

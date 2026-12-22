@@ -6,7 +6,7 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
-Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
+What is on `main` after `cognify-v0.1.0`, to be released as `cognify-v0.2.0`: Cognify's own look (Sprint 7), the import of Code - OSS 1.152.0, and fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1).
 
 ### Added
 
@@ -15,13 +15,15 @@ Fixes for what the release-candidate checks found ([`MVP_CERTIFICATION.md`](DevD
 
 - **Cognify icons (S7-05).** A product icon theme, the default, with Cognify's own icons for the activity bar (Explorer, Search, Source Control, Run, Extensions, Accounts, Manage) and the status bar's remote indicator. Other icons are unchanged.
 - **Start page (S7-07).** **Cognify: Start Page** shows New Project, Open Folder, Run Project, Ask Cognify, recent folders and the guides. It opens when a window starts with no editor, in place of upstream's Welcome page, and from **Help > Welcome**; `cognify.startPage.showOnStartup` turns it off.
+- **Start page backgrounds and Aurora themes (#134).** `cognify.startPage.background` chooses the start page's background: `aurora` (the default), `neural`, `glass` or `solid`; high contrast themes always use solid colours. Two optional colour themes, Cognify Aurora Dark and Cognify Aurora Light, are in the Color Theme picker. The plan behind them is [`Cognify_Appearance_Implementation_Plan.md`](DevDocs/Design/Cognify_Appearance_Implementation_Plan.md) (#133).
 - **Chat footer (S7-08).** A `@cognify` answer now ends with the role as a violet badge, the model that served it and the input size. The task and a successful outcome moved into **Why this provider?**. When no model is available, the message links to **Check AI Setup**.
+- **Cognify Tutor agent (#127).** The Tutor role, which explains and guides, is in Chat's agent picker next to the Coder, Reviewer, Planner and Tester, so every Cognify role can be used where `@cognify` isn't offered (the Copilot harness). **Cognify: Why This Provider?** in the Command Palette explains the last routed request. `@cognify` keeps working.
 - **Brand and UI guide (S7-11).** [`COGNIFY_BRAND_AND_UI_GUIDE.md`](DevDocs/Design/COGNIFY_BRAND_AND_UI_GUIDE.md): the rules of the look, where each part lives, and how to add a themed page, a colour or an icon.
 
 ### Changed
 
 - **Defaults for beginners (S7-06).** The minimap is off and files save automatically after a short delay, unless you set otherwise. Run and the preview use the saved file, so an unsaved edit no longer looks like a change that didn't work.
-- **First-run theme step.** On a first launch the step now highlights the theme that is applied (Cognify Dark), not Dark 2026.
+- **First-run theme step.** On a first launch the step now highlights the theme that is applied (Cognify Dark), not Dark 2026. It follows the active theme while it is shown.
 - **Selection in Cognify Dark.** Selected text now reaches 4.5:1 contrast.
 - **Upstream import.** Cognify IDE is now based on Code - OSS 1.152.0 (microsoft/vscode `7c72ad7`), up from 1.146.0, with Electron 45.8.2. See [`UPSTREAM_BASELINE.md`](DevDocs/Governance/UPSTREAM_BASELINE.md) for what the import changed. `cognify-v0.1.0` stays certified against the earlier baseline.
 

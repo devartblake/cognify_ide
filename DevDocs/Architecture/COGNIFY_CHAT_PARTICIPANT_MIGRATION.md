@@ -1,6 +1,6 @@
 # Moving `@cognify` Off Chat Participants
 
-- **Status:** Proposed (2026-11-05), for a sprint after the MVP. No code changes until then (owner's decision; Sprint 6 adds no features).
+- **Status:** In progress. Proposed on 2026-11-05; the first phase was done on 2026-12-21 (issue #127): see [Progress](#progress). `@cognify` stays until the remaining steps are done.
 - **Trigger:** **Customizations → Migrations** lists `@cognify` under "Replace Chat Participant". Upstream has deprecated chat participants and says the Copilot harness doesn't support them (`customizationMigrationDashboard.ts`). Its guidance tells users to "ask the extension publisher whether it provides an agent plugin, MCP server, or extension tools", and to "use a custom agent when the integration needs an ongoing specialist role".
 - **Related:** [`AGENT_ROLES_AND_REUSE_MATRIX.md`](AGENT_ROLES_AND_REUSE_MATRIX.md), [`ADR-0001`](ADR-0001-AI-PROVIDER-ABSTRACTION-AND-ROUTING.md), [`AI_PROVIDER_ROUTING_CONTRACT.md`](AI_PROVIDER_ROUTING_CONTRACT.md), `DevDocs/Quality/DEV_BUILD_VERIFICATION_2026-11-05.md` (branding item 7).
 
@@ -26,7 +26,7 @@ Other features depend on the participant:
 - **The empty-chat welcome line** (#28) is a Cognify edit to upstream that reads `chatParticipants[].welcomeMessage`.
 
 Already participant-free:
-- **The four role personas** (Planner, Coder, Reviewer, Tester) are custom agents: `chatAgents`, `agents/*.agent.md`. Each runs on its role's Cognify model, so agent mode already goes through the router (S3-05).
+- **The role personas** (Planner, Coder, Reviewer, Tester and, since 2026-12-21, Tutor) are custom agents: `chatAgents`, `agents/*.agent.md`. Each runs on its role's Cognify model, so agent mode already goes through the router (S3-05).
 - **The `cognify_projectModel` tool** (`languageModelTools`).
 - **The `cognify` model provider** (`languageModelChatProviders`).
 
@@ -57,6 +57,31 @@ Already participant-free:
 - Can a built-in extension contribute prompt files or skills that pin a custom agent, and does that work in the Copilot harness?
 - Does upstream's agent plugin format apply to built-in extensions, or only to installed ones?
 - Without a participant, how should Cognify show the route explanation inline, so routing stays visible to the user (a principle in ADR-0001)?
+
+## Progress
+
+### Done on 2026-12-21 (issue #127)
+
+- **Step 1, the Tutor agent:** `agents/tutor.agent.md` (**Cognify Tutor**), read-only, with a **Make the Change** handoff to the Coder, on a new routed model `Cognify · Tutor`. Every `@cognify` role now also exists as a custom agent.
+- **Step 2, project context:** the Tutor's instructions tell it to ask `cognify_projectModel` how the project is run and tested. Answer quality against the S5-07 and S5-09 scenarios is not checked yet.
+- **Step 3, "Why this provider?":** **Cognify: Why This Provider?** is in the Command Palette and explains the newest routed request, so an agent's answer, which has no footer, can be explained too. An inline link in agent answers is still open.
+- **The Migrations notice** no longer lists `@cognify` (a narrow upstream edit, recorded in `UPSTREAM_BASELINE.md`).
+
+### What was observed on the 1.152 baseline (dev build, signed out)
+
+- A new chat editor starts in the **Copilot** harness (`chat.defaultToCopilotHarness` and `chat.editor.preferCopilotHarness` default to on). The harness picker also offers **Local**.
+- In a Copilot harness chat, typing `@` does not suggest `@cognify`. A request typed as `@cognify /explain …` is still answered by Cognify: upstream moves it to a Local chat (`requiresLocalChat` in `chatActions.ts` does the same for `workbench.action.chat.open`, which Fix with Cognify, Explain with Cognify and Guide Me use). So every entry point works today.
+- The Cognify agents are offered in the agent picker of both harnesses.
+- In a Local chat, picking **Cognify Tutor** switches the model to `Cognify · Tutor`. In a Copilot harness chat the model picker kept the model it had (`Cognify · Coder`, the only one offered while signed out), so the agent's `model:` line was not applied there.
+- Not checked: a served answer from an agent in either harness (it needs a Copilot sign-in), and whether a request to a Cognify model in the Copilot harness goes through the router.
+
+### Remaining
+
+4. **Beginner modes** still open Chat with `@cognify` queries. Moving them to agents changes what Fix with Cognify does: the Coder agent can edit files and run commands (each tool call asks first), while `@cognify /fix` only proposes a change. That needs an owner decision, and a signed-in check.
+5. **The welcome line (#28)** still reads the participant's `welcomeMessage`; it now names the agents too.
+6. **Removing `chatParticipants`** waits for steps 4 and 5, and for the check that a Cognify model is routed in the Copilot harness. Until upstream removes Local chat, the participant keeps working.
+
+The open questions above are still open, except that the agents and the `cognify_projectModel` tool are confirmed to be offered in the Copilot harness.
 
 ## Test impact
 
