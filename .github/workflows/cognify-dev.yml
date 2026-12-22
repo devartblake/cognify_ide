@@ -161,6 +161,9 @@ jobs:
       - name: Check Cognify upstream baseline
         run: node scripts/cognify/check-upstream-baseline.mts
 
+      - name: Check native AI independence boundary
+        run: node scripts/cognify/check-native-ai-boundary.mts
+
       - name: Check the Cognify themes
         run: node scripts/cognify/cognify-themes.mts
 
