@@ -310,7 +310,7 @@
         "cognify.startPage.background": {
           "type": "string",
           "scope": "application",
-          "enum": ["aurora", "neural", "glass", "solid"],
+          "enum": ["aurora", "neural", "glass", "solid", "mix", "custom"],
           "default": "aurora",
           "description": "%config.startPage.background%"
         },

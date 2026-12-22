@@ -19,6 +19,8 @@
 	},
 	"customizationZones": [
 		"DevDocs/**",
+		"src/vs/workbench/workbench.common.main.ts (Cognify wallpaper contribution import)",
+		"src/vs/workbench/contrib/themes/browser/cognifyWallpaper.ts (Cognify-owned)",
 		"product.json",
 		"src/vs/platform/product/common/product.ts (web fallback identity only)",
 		"resources/win32/VisualElementsManifest.xml",
