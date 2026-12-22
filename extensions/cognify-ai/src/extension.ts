@@ -17,6 +17,7 @@ import { indexOnOpen, registerOnboarding, showFirstRunWalkthrough } from './onbo
 import { registerStartPage } from './startPage';
 import { registerRouteExplanation } from './routeExplanation';
 import { createRoleHandler } from './roles';
+import { registerNativeAssistant } from './nativeAssistant';
 import { registerDirectProviderSetup } from './directProviderSetup';
 import { registerDirectInference } from './directInference';
 
@@ -43,6 +44,7 @@ export function activate(context: vscode.ExtensionContext): CognifyAiApi {
 		registerRunCommands(runner, log),
 		registerBeginnerModes(),
 		startPage,
+		registerNativeAssistant(router),
 		registerDirectProviderSetup(context),
 		registerDirectInference(context),
 		registerOnboarding(context, projectModel, log, firstRun => startPage.showAtStartup(firstRun)),
