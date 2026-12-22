@@ -72,7 +72,7 @@ Cognify can only style what it writes into a chat answer: Markdown, links, and a
 
 ## 8. Changing upstream UI
 
-Anything that edits a file under `src/vs/` is a workbench change. Sprint 7 allows three, each approved by the owner. Two are used: **Help > Welcome** opens the start page, and the first-run theme step reads the active theme when it is drawn. Mark the edit `Cognify`, keep it to a few lines, and record it in [`UPSTREAM_BASELINE.md`](../Governance/UPSTREAM_BASELINE.md) with what to do at the next upstream sync.
+Anything that edits a file under `src/vs/` is a workbench change. Sprint 7 allows three, each approved by the owner. Two are used: **Help > Welcome** opens the start page, and the first-run theme step follows the active theme. Mark the edit `Cognify`, keep it to a few lines, and record it in [`UPSTREAM_BASELINE.md`](../Governance/UPSTREAM_BASELINE.md) with what to do at the next upstream sync.
 
 ## 9. After an upstream import
 
