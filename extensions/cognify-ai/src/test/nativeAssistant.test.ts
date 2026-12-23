@@ -17,6 +17,7 @@ describe('Native assistant protocol S8-01', () => {
 	test('accepts cancellation and setup commands only', () => {
 		assert.deepEqual(parseNativeAssistantMessage({ type: 'cancel' }), { type: 'cancel' });
 		assert.deepEqual(parseNativeAssistantMessage({ type: 'checkSetup' }), { type: 'checkSetup' });
+		assert.deepEqual(parseNativeAssistantMessage({ type: 'changeProvider' }), { type: 'changeProvider' });
 		assert.equal(parseNativeAssistantMessage({ type: 'checkSetupAndRun' }), undefined);
 	});
 	test('uses restrictive CSP, accessible status, and text-only response output', () => {
@@ -28,5 +29,7 @@ describe('Native assistant protocol S8-01', () => {
 		assert.doesNotMatch(html, /innerHTML|enableCommandUris|unsafe-inline/);
 		assert.match(html, /option value="agent" disabled/);
 		assert.match(html, /option value="edit" disabled/);
+		assert.match(html, /changeProvider/);
+		assert.doesNotMatch(html, /responses use the existing model router/);
 	});
 });
