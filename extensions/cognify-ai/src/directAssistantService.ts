@@ -29,7 +29,10 @@ const MAX_PROMPT_LENGTH = 24_000;
  * The policy is checked before model discovery and again at stream time.
  */
 export class DirectAssistantService {
-	constructor(private readonly registry: DirectProviderRegistry) { }
+	private readonly registry: DirectProviderRegistry;
+	constructor(registry: DirectProviderRegistry) {
+		this.registry = registry;
+	}
 
 	async models(providerId: string, policy: ProviderAccessPolicy, signal: AbortSignal): Promise<readonly ProviderModel[]> {
 		if (signal.aborted) { return []; }
