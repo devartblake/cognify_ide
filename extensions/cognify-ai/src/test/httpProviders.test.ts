@@ -102,4 +102,20 @@ describe('Direct provider HTTP transport', () => {
 		});
 	});
 
+	it('disables redirects so a loopback endpoint cannot silently forward a local-only prompt', async () => {
+		let redirectPolicy: RequestRedirect | undefined;
+		const provider = new DirectHttpProvider({
+			id: 'ollama',
+			credentials,
+			fetcher: (async (_url: string | URL | Request, init?: RequestInit) => {
+				redirectPolicy = init?.redirect;
+				return response('{"done":true}\n');
+			}) as typeof fetch,
+		});
+		const events = [];
+		for await (const event of provider.stream(input, new AbortController().signal)) { events.push(event); }
+		assert.equal(redirectPolicy, 'error');
+		assert.deepEqual(events, [{ type: 'complete', finishReason: 'stop' }]);
+	});
+
 });
