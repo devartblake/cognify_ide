@@ -28,25 +28,55 @@ export function responseError(id: DirectProviderId, status: number, retry: strin
 	return new ProviderFailure(id, kind, Number.isFinite(seconds) && seconds >= 0 && seconds <= 3600 ? seconds * 1000 : undefined);
 }
 
+/** Parse SSE frames, including data split across chunks and multiline data fields. */
 export async function* parseEventStream(response: Response, signal: AbortSignal): AsyncIterable<Json> {
 	if (!response.body) { throw new Error('Streaming response unavailable'); }
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
 	let buffer = '';
+	let dataLines: string[] = [];
+	let eventBytes = 0;
+	const limit = 1024 * 1024;
 	try {
 		while (!signal.aborted) {
 			const { done, value } = await reader.read();
-			if (done) { break; }
-			buffer += decoder.decode(value, { stream: true });
-			if (buffer.length > 1024 * 1024) { throw new Error('Streaming event exceeds size limit'); }
+			buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+			if (buffer.length > limit) { throw new Error('Streaming event exceeds size limit'); }
+			// An SSE frame ends with a blank line. Several data fields belong
+			// to the same JSON event; emitting each line separately is unsafe.
 			let newline: number;
 			while ((newline = buffer.indexOf('\n')) !== -1) {
-				const line = buffer.slice(0, newline).trim();
+				const line = buffer.slice(0, newline).replace(/\r$/, '');
 				buffer = buffer.slice(newline + 1);
-				if (!line || line.startsWith(':') || line === 'data: [DONE]') { continue; }
-				if (!line.startsWith('data:')) { continue; }
-				const json = line.slice(5).trim();
-				if (json) { yield record(JSON.parse(json)); }
+				if (line === '') {
+					if (dataLines.length) {
+						const payload = dataLines.join('\n');
+						dataLines = [];
+						eventBytes = 0;
+						if (payload !== '[DONE]') { yield record(JSON.parse(payload)); }
+					}
+					continue;
+				}
+				if (line.startsWith('data:')) {
+					const data = line.slice(5).replace(/^ /, '');
+					eventBytes += data.length;
+					if (eventBytes > limit) { throw new Error('Streaming event exceeds size limit'); }
+					dataLines.push(data);
+				}
+			}
+			if (done) {
+				// Some providers terminate without the last blank line.
+				if (buffer.startsWith('data:')) {
+					const data = buffer.slice(5).replace(/^ /, '').replace(/\r$/, '');
+					eventBytes += data.length;
+					if (eventBytes > limit) { throw new Error('Streaming event exceeds size limit'); }
+					dataLines.push(data);
+				}
+				if (dataLines.length) {
+					const payload = dataLines.join('\n');
+					if (payload !== '[DONE]') { yield record(JSON.parse(payload)); }
+				}
+				break;
 			}
 		}
 	} finally {
@@ -118,9 +148,12 @@ export class DirectHttpProvider implements CognifyModelProvider {
 	}
 	private async request(path: string, init: RequestInit, signal: AbortSignal): Promise<Response> {
 		if (signal.aborted) { throw new ProviderFailure(this.id, 'cancelled'); }
+		// Authentication errors must remain 'auth', not become 'unavailable'.
+		const headers = await this.headers();
+		if (signal.aborted) { throw new ProviderFailure(this.id, 'cancelled'); }
 		let response: Response;
 		try {
-			response = await this.fetcher(this.base + path, { ...init, signal, headers: { ...(await this.headers()), ...init.headers } });
+			response = await this.fetcher(this.base + path, { ...init, signal, headers: { ...headers, ...init.headers } });
 		} catch {
 			throw new ProviderFailure(this.id, signal.aborted ? 'cancelled' : 'unavailable');
 		}
@@ -172,6 +205,7 @@ export class DirectHttpProvider implements CognifyModelProvider {
 		let finished = false;
 		for await (const event of events) {
 			if (signal.aborted) { throw new ProviderFailure(this.id, 'cancelled'); }
+			if (event.type === 'error') { throw new ProviderFailure(this.id, 'unavailable'); }
 			if (this.id === 'openai') {
 				const choice = record(list(event.choices)[0]);
 				const delta = record(choice.delta);
@@ -194,6 +228,7 @@ export class DirectHttpProvider implements CognifyModelProvider {
 				if (event.done === true) { finished = true; yield { type: 'complete', finishReason: 'stop' }; }
 			}
 		}
-		if (!finished && !signal.aborted) { yield { type: 'complete', finishReason: 'unknown' }; }
+		if (signal.aborted) { throw new ProviderFailure(this.id, 'cancelled'); }
+		if (!finished) { throw new ProviderFailure(this.id, 'unavailable'); }
 	}
 }
