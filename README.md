@@ -26,17 +26,17 @@ Cognify IDE is an AI-native development environment built on the open-source [`C
 
 ## Status
 
-Cognify's first release, [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0), is an **MVP pre-release** for Windows x64, published on 2026-12-21 after the certification in Sprint 6: the owner installed the Windows build, ran and previewed a project on the host and in a Dev Container, and used the chat roles with a GitHub Copilot sign-in. What was checked, and what was found: [`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md). Cognify's own look ([Sprint 7](DevDocs/Sprints/SPRINT_7_VISUAL_IDENTITY.md), [design](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md)) is on `main` and will be released as `cognify-v0.2.0`; it is not in the `cognify-v0.1.0` download. Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
+The current release, [`cognify-v0.2.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.2.0), is a **pre-release** for Windows x64, published on 2026-12-23: Cognify's own look ([Sprint 7](DevDocs/Sprints/SPRINT_7_VISUAL_IDENTITY.md), [design](DevDocs/Design/COGNIFY_VISUAL_IDENTITY.md)) on Code - OSS 1.152.0, with fixes for the first release's known issues. Its look, first launch and fixes were checked on packaged Windows builds. The first release, [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) (2026-12-21), went through the full certification in Sprint 6: the owner installed the Windows build, ran and previewed a project on the host and in a Dev Container, and used the chat roles with a GitHub Copilot sign-in. What was checked, and what was found: [`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md). Notable changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Install
 
-- **Windows x64:** download the user setup (`CognifyUserSetup-x64-1.146.0-24f9f91.exe`; the app's version is that of the Code - OSS it's built on) from the [`cognify-v0.1.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.1.0) pre-release. Each download has a `.sha256` file to check it against. The installer isn't code-signed, so Windows SmartScreen warns: choose **More info**, then **Run anyway**. It installs for your user only, without administrator rights.
+- **Windows x64:** download the user setup (`CognifyUserSetup-x64-1.152.0-3439f37.exe`; the app's version is that of the Code - OSS it's built on) from the [`cognify-v0.2.0`](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.2.0) pre-release. Over an earlier install it keeps your settings and extensions. Each download has a `.sha256` file to check it against. The installer isn't code-signed, so Windows SmartScreen warns: choose **More info**, then **Run anyway**. It installs for your user only, without administrator rights.
 - **Linux x64:** the release has a `.tar.gz` archive. It's checked in CI, but not certified.
 - **macOS:** not built yet.
 
 ## First steps
 
-1. **Get started.** The first launch opens the **Get Started with Cognify IDE** walkthrough. From `cognify-v0.2.0` on, the Cognify start page is behind it and opens from **Help > Welcome**; the walkthrough is its **Take the Tour** link.
+1. **Get started.** The first launch opens the **Get Started with Cognify IDE** walkthrough. The Cognify start page is behind it and opens from **Help > Welcome**; the walkthrough is its **Take the Tour** link.
 2. **Create a project:** [Create a project](DevDocs/Guides/CREATE_A_PROJECT.md), and [Environments](DevDocs/Guides/ENVIRONMENTS.md) for your machine's tools and Dev Containers (Docker Desktop).
 3. **Run it:** [Run and preview](DevDocs/Guides/RUN_AND_PREVIEW.md).
 4. **Ask Cognify:** sign in to GitHub Copilot through Chat (**Cognify: Check AI Setup** shows what's missing), then see [Ask Cognify](DevDocs/Guides/ASK_COGNIFY.md).
