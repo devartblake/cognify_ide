@@ -30,6 +30,10 @@ describe('Native assistant protocol S8-01', () => {
 		assert.match(html, /option value="agent" disabled/);
 		assert.match(html, /option value="edit" disabled/);
 		assert.match(html, /changeProvider/);
+		assert.match(html, /selection\.textContent/);
+		assert.match(html, /aria-live="polite"/);
+		assert.match(html, /event\.ctrlKey\|\|event\.metaKey/);
+		assert.match(html, /this view never edits files or runs tools/);
 		assert.doesNotMatch(html, /responses use the existing model router/);
 	});
 });

@@ -102,6 +102,7 @@ class NativeAssistant implements vscode.Disposable {
 		if (msg.type === 'changeProvider') {
 			if (!this.running) {
 				this.selection = undefined;
+				await panel.webview.postMessage({ type: 'selectionCleared' });
 				await panel.webview.postMessage({ type: 'status', text: 'Choose a direct provider and model with the next request.' });
 			}
 			return;
@@ -131,6 +132,7 @@ class NativeAssistant implements vscode.Disposable {
 				this.selection = await this.selectModel(signal);
 			}
 			if (!this.selection || signal.aborted || this.panel !== panel) { return; }
+			await panel.webview.postMessage({ type: 'selection', providerId: this.selection.providerId, modelId: this.selection.modelId });
 			await panel.webview.postMessage({ type: 'status', text: `Using ${this.selection.providerId} / ${this.selection.modelId} (direct)` });
 			let chars = 0;
 			const result = await this.service.send({
