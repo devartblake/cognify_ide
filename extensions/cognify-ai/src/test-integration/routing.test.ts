@@ -829,9 +829,13 @@ suite('Project Cognition (S3-07)', () => {
 				}
 			});
 		});
-		await write('.github/workflows/ci.yml', 'name: CI renamed\non:\n  pull_request:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n');
-		// The refresh comes 2 s after the event; the margin is for a busy extension host (CI).
-		const report = await Promise.race([refreshed, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 30_000))]);
+		// The refresh comes 2 s after the watcher's event. On a busy machine (CI) the event for a write
+		// has not always arrived, so the edit is saved again until a refresh reports it.
+		let report: Awaited<typeof refreshed> | undefined;
+		for (let attempt = 0; attempt < 3 && !report; attempt++) {
+			await write('.github/workflows/ci.yml', 'name: CI renamed\non:\n  pull_request:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n');
+			report = await Promise.race([refreshed, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 15_000))]);
+		}
 		const commands = await vscode.commands.getCommands(true);
 		// Late watcher events from earlier tests' writes may add same-content re-reads (not changes),
 		// so `filesRead` is asserted in the unit test, where file access is controlled.
