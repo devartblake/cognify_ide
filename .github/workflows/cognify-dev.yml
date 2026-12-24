@@ -201,8 +201,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter cognify-ai --ignore-scripts
 
+      # Two steps: PowerShell reports only the last command's exit code, so in one
+      # step a failing type check was hidden by passing tests.
+      - name: Cognify AI extension test type check
+        working-directory: extensions/cognify-ai
+        run: pnpm run typecheck-test
+
       - name: Cognify AI extension unit tests
         working-directory: extensions/cognify-ai
-        run: |
-          pnpm run typecheck-test
-          pnpm test
+        run: pnpm test
