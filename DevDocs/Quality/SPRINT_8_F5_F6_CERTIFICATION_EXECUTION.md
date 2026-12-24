@@ -6,7 +6,7 @@
 
 `extensions/cognify-ai/src/test/nativeDirectHttpIntegration.test.ts` uses injected fake HTTP transports to exercise *real direct-provider adapters* and the Cognify-owned `DirectAssistantService` with OpenAI, Anthropic, Gemini and Ollama protocol fixtures. It verifies model discovery, streaming, no key in request URLs, no provider switching and zero cloud traffic under local-only conditions. Existing unit/integration tests still cover other errors and the legacy MVP.
 
-The development workflow runs `node --test scripts/cognify/test/check-s8-release-evidence.test.mjs`, checking that the independent release evidence gate refuses unsafe or incomplete certification. **These automated tests do not prove a shipped installed Windows application is Copilot-independent.**
+The development workflow runs `node --test scripts/cognify/test/check-s8-release-evidence.test.mts`, checking that the independent release evidence gate refuses unsafe or incomplete certification. **These automated tests do not prove a shipped installed Windows application is Copilot-independent.**
 
 ## Mandatory installed-runtime procedure (F6)
 
@@ -19,7 +19,7 @@ The development workflow runs `node --test scripts/cognify/test/check-s8-release
 7. Export sanitized evidence to a private secure location, not public GitHub issues or a public repository. Create a `certification.json` file referencing local evidence files; call the strict validator:
 
 ```sh
-node scripts/cognify/check-s8-release-evidence.mjs /secure/cognify-s8-evidence/certification.json
+node scripts/cognify/check-s8-release-evidence.mts /secure/cognify-s8-evidence/certification.json
 ```
 
 ## Evidence manifest shape
@@ -53,7 +53,7 @@ This example is deliberately **not** a pass. It must fail validation until all f
 }
 ```
 
-`check-s8-release-evidence.mjs` validates explicit signed-out/no-Copilot state, an exact A1–A12 set, evidence file existence under the declared folder, non-empty notes, commit/artifact checksums and likely secret patterns. It cannot independently authenticate the content of evidence files or prove that a screenshot or network capture is genuine. Human review and owner sign-off are mandatory.
+`check-s8-release-evidence.mts` validates explicit signed-out/no-Copilot state, an exact A1–A12 set, evidence file existence under the declared folder, non-empty notes, commit/artifact checksums and likely secret patterns. It cannot independently authenticate the content of evidence files or prove that a screenshot or network capture is genuine. Human review and owner sign-off are mandatory.
 
 ## Exit criteria
 

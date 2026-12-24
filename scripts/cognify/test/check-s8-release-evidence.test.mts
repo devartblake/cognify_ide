@@ -1,6 +1,10 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Cognify IDE contributors. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GATES, verify } from '../check-s8-release-evidence.mjs';
+import { GATES, verify } from '../check-s8-release-evidence.mts';
 
 const good = () => ({
 	commit: 'a'.repeat(40),
