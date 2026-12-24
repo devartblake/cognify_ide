@@ -5,7 +5,12 @@
 
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import type { CognifyRouter } from './routing';
+import { DirectAssistantService, type DirectAssistantSelection } from './directAssistantService';
+import { DirectHttpProvider } from './providers/httpProviders';
+import { SecretStorageCredentials } from './providers/credentials';
+import { DIRECT_PROVIDER_IDS, type DirectProviderId } from './providers/contracts';
+import { DirectProviderRegistry, type ProviderAccessPolicy } from './providers/registry';
+import { readPrivacySettings, readRoutingSettings } from './routing';
 import { parseNativeAssistantMessage, renderNativeAssistantHtml, type NativeAssistantMessage } from './nativeAssistantProtocol';
 
 const VIEW_TYPE = 'cognify.nativeAssistant';
@@ -14,8 +19,18 @@ class NativeAssistant implements vscode.Disposable {
 	private panel: vscode.WebviewPanel | undefined;
 	private cancellation: vscode.CancellationTokenSource | undefined;
 	private running = false;
+	private selection: DirectAssistantSelection | undefined;
+	private readonly service: DirectAssistantService;
+	private readonly credentials: SecretStorageCredentials;
 
-	constructor(private readonly router: CognifyRouter) { }
+	constructor(context: vscode.ExtensionContext) {
+		this.credentials = new SecretStorageCredentials(context.secrets);
+		const registry = new DirectProviderRegistry();
+		for (const id of DIRECT_PROVIDER_IDS) {
+			registry.register(new DirectHttpProvider({ id, credentials: this.credentials }));
+		}
+		this.service = new DirectAssistantService(registry);
+	}
 
 	show(): void {
 		if (this.panel) {
@@ -33,68 +48,115 @@ class NativeAssistant implements vscode.Disposable {
 			this.cancellation?.cancel();
 			this.cancellation?.dispose();
 			this.cancellation = undefined;
+			this.selection = undefined;
 			this.panel = undefined;
 		});
 		panel.webview.onDidReceiveMessage(message => void this.handle(message, panel));
 	}
 
-	private async handle(raw: unknown, panel: vscode.WebviewPanel): Promise<void> {
-		const msg = parseNativeAssistantMessage(raw);
-		if (!msg || this.panel !== panel) {
+	private policy(): ProviderAccessPolicy {
+		const privacy = readPrivacySettings();
+		const routing = readRoutingSettings();
+		return {
+			localOnly: privacy.localOnly || privacy.confidentialWorkspace,
+			disabledProviderIds: routing.disabledVendors,
+		};
+	}
+
+	private async selectModel(signal: AbortSignal): Promise<DirectAssistantSelection | undefined> {
+		const policy = this.policy();
+		const provider = await vscode.window.showQuickPick(
+			DIRECT_PROVIDER_IDS.map(id => ({ id, label: id === 'ollama' ? 'Ollama (local)' : id[0].toUpperCase() + id.slice(1) })),
+			{ title: 'Cognify AI: Choose direct provider', placeHolder: 'No GitHub Copilot account required' },
+		);
+		if (!provider || signal.aborted) { return; }
+		const providerId: DirectProviderId = provider.id;
+		if (policy.disabledProviderIds?.has(providerId) || (policy.localOnly && providerId !== 'ollama')) {
+			void vscode.window.showWarningMessage(vscode.l10n.t('This provider is blocked by Cognify privacy or routing policy.'));
 			return;
 		}
+		if (providerId !== 'ollama' && !await this.credentials.configured(providerId)) {
+			void vscode.window.showWarningMessage(vscode.l10n.t('Configure this provider key using Cognify: Configure Direct AI Provider.'));
+			return;
+		}
+		const models = await this.service.models(providerId, policy, signal);
+		if (signal.aborted) { return; }
+		const model = await vscode.window.showQuickPick(
+			models.map(item => ({ id: item.id, label: item.displayName })),
+			{ title: 'Cognify AI: Choose model', placeHolder: models.length ? 'Choose an available model' : 'No available models detected' },
+		);
+		return model && !signal.aborted ? { providerId, modelId: model.id } : undefined;
+	}
+
+	private async handle(raw: unknown, panel: vscode.WebviewPanel): Promise<void> {
+		const msg = parseNativeAssistantMessage(raw);
+		if (!msg || this.panel !== panel) { return; }
 		if (msg.type === 'checkSetup') {
-			await vscode.commands.executeCommand('cognify.ai.checkSetup');
+			await vscode.commands.executeCommand('cognify.ai.configureDirectProvider');
 			return;
 		}
 		if (msg.type === 'cancel') {
 			this.cancellation?.cancel();
 			return;
 		}
-		if (this.running) {
+		if (msg.type === 'changeProvider') {
+			if (!this.running) {
+				this.selection = undefined;
+				await panel.webview.postMessage({ type: 'status', text: 'Choose a direct provider and model with the next request.' });
+			}
 			return;
 		}
+		if (this.running) { return; }
 		this.running = true;
 		const source = new vscode.CancellationTokenSource();
+		const abort = new AbortController();
+		const subscription = source.token.onCancellationRequested(() => abort.abort());
 		this.cancellation = source;
 		try {
-			await this.respond(msg, panel, source.token);
+			await this.respond(msg, panel, abort.signal);
 		} finally {
 			this.running = false;
-			if (this.cancellation === source) {
-				this.cancellation = undefined;
-			}
+			if (this.cancellation === source) { this.cancellation = undefined; }
+			subscription.dispose();
 			source.dispose();
-			await panel.webview.postMessage({ type: 'done' });
+			if (this.panel === panel) { await panel.webview.postMessage({ type: 'done' }); }
 		}
 	}
 
-	private async respond(message: Extract<NativeAssistantMessage, { type: 'submit' }>, panel: vscode.WebviewPanel, token: vscode.CancellationToken): Promise<void> {
+	private async respond(message: Extract<NativeAssistantMessage, { type: 'submit' }>, panel: vscode.WebviewPanel, signal: AbortSignal): Promise<void> {
 		try {
-			const task = message.mode === 'plan' ? 'architecture' : 'chat';
-			const question = message.mode === 'plan' ?
-				`Create a read-only, numbered implementation plan. Do not execute tools or edit files.\n\n${message.prompt}` : message.prompt;
-			const result = await this.router.route({
-				task,
-				role: message.mode === 'plan' ? 'planner' : 'tutor',
-				messages: [vscode.LanguageModelChatMessage.User(question)],
-				justification: vscode.l10n.t('Cognify AI sends the requested text to the selected AI provider.'),
-			}, token);
-			if (!result.route.value) {
-				await panel.webview.postMessage({ type: 'status', text: result.route.reason + ' Use Check AI Setup to configure an available model.' });
-				return;
+			// Revalidate policy on each request; settings can change while the
+			// panel is open. Never silently choose a legacy or cloud model.
+			if (!this.selection) {
+				this.selection = await this.selectModel(signal);
 			}
-			await panel.webview.postMessage({ type: 'status', text: 'Response streaming…' });
-			for await (const fragment of result.route.value.text) {
-				if (token.isCancellationRequested || this.panel !== panel) {
-					break;
-				}
-				await panel.webview.postMessage({ type: 'delta', text: fragment });
+			if (!this.selection || signal.aborted || this.panel !== panel) { return; }
+			await panel.webview.postMessage({ type: 'status', text: `Using ${this.selection.providerId} / ${this.selection.modelId} (direct)` });
+			let chars = 0;
+			const result = await this.service.send({
+				...this.selection,
+				mode: message.mode,
+				prompt: message.prompt,
+				signal,
+				policy: this.policy(),
+				onEvent: async event => {
+					if (this.panel !== panel || signal.aborted) { return; }
+					if (event.type === 'text-delta') {
+						chars += event.text.length;
+						if (chars > 400_000) { this.cancellation?.cancel(); return; }
+						await panel.webview.postMessage({ type: 'delta', text: event.text });
+					}
+				},
+			});
+			if (this.panel === panel) {
+				const status = result.outcome === 'success' ? 'Complete' : result.outcome === 'cancelled' || signal.aborted ? 'Cancelled' : 'Direct AI request failed. Check provider credentials and connection.';
+				await panel.webview.postMessage({ type: 'status', text: status });
 			}
-			await panel.webview.postMessage({ type: 'status', text: token.isCancellationRequested ? 'Cancelled' : 'Complete' });
 		} catch {
-			// Do not expose provider exception bodies (which may contain credentials or prompts).
-			await panel.webview.postMessage({ type: 'status', text: token.isCancellationRequested ? 'Cancelled' : 'Request failed. Check AI Setup and the routing log.' });
+			// No raw provider error, API key or source content reaches UI/logs.
+			if (this.panel === panel) {
+				await panel.webview.postMessage({ type: 'status', text: signal.aborted ? 'Cancelled' : 'Direct AI unavailable. Check your provider configuration and privacy settings.' });
+			}
 		}
 	}
 
@@ -105,8 +167,8 @@ class NativeAssistant implements vscode.Disposable {
 	}
 }
 
-/** Independent editor-owned UI; legacy @cognify commands remain during migration. */
-export function registerNativeAssistant(router: CognifyRouter): vscode.Disposable {
-	const view = new NativeAssistant(router);
+/** Independent editor-owned UI. Legacy commands are retained only for migration. */
+export function registerNativeAssistant(context: vscode.ExtensionContext): vscode.Disposable {
+	const view = new NativeAssistant(context);
 	return vscode.Disposable.from(view, vscode.commands.registerCommand('cognify.ai.openNativeAssistant', () => view.show()));
 }
