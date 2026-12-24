@@ -6,9 +6,9 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
-## [cognify-v0.2.1] - not published yet
+## [cognify-v0.2.1] - 2026-12-24
 
-A follow-up to `cognify-v0.2.0`: Cognify's own AI panel now works without GitHub Copilot, as a preview, and two fixes. Like 0.2.0 it is a pre-release for Windows x64 on Code - OSS 1.152.0, and it is not code-signed. The Copilot-independent AI work (Sprint 8) is not finished: its certification gates have not been run, and no answer from a real provider was checked for this release.
+A follow-up to `cognify-v0.2.0`, a [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.2.1) built from `main` at `baf4598`: Cognify's own AI panel now works without GitHub Copilot, as a preview, and two fixes. Like 0.2.0 it is a pre-release for Windows x64 on Code - OSS 1.152.0, and it is not code-signed. The Copilot-independent AI work (Sprint 8) is not finished: its certification gates have not been run, and no answer from a real provider was checked for this release.
 
 > **Cognify IDE 0.2.1 (pre-release).** Cognify's own AI panel without GitHub Copilot, as a preview, and two fixes.
 >
