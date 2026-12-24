@@ -103,7 +103,7 @@ describe('Direct provider HTTP transport', () => {
 	});
 
 	it('disables redirects so a loopback endpoint cannot silently forward a local-only prompt', async () => {
-		let redirectPolicy: RequestRedirect | undefined;
+		let redirectPolicy: RequestInit['redirect'];
 		const provider = new DirectHttpProvider({
 			id: 'ollama',
 			credentials,
