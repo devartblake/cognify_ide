@@ -10,6 +10,19 @@
  */
 export const DIRECT_PROVIDER_IDS = ['openai', 'anthropic', 'gemini', 'ollama'] as const;
 export type DirectProviderId = typeof DIRECT_PROVIDER_IDS[number];
+/** The providers' names as shown to the user. Product names, so not localized. */
+export const DIRECT_PROVIDER_LABELS: Record<DirectProviderId, string> = {
+	openai: 'OpenAI',
+	anthropic: 'Anthropic',
+	gemini: 'Google Gemini',
+	ollama: 'Ollama (local)',
+};
+
+/** The name to show for a provider id; an id Cognify does not know is shown as it is. */
+export function directProviderLabel(id: string): string {
+	const known = DIRECT_PROVIDER_IDS.find(candidate => candidate === id);
+	return known ? DIRECT_PROVIDER_LABELS[known] : id;
+}
 export type CognifyProviderId = DirectProviderId | (string & {});
 export type ProviderResidency = 'cloud' | 'local' | 'remote';
 export type ProviderRole = 'system' | 'user' | 'assistant' | 'tool';

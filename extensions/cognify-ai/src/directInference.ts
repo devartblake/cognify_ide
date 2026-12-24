@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import { DirectHttpProvider } from './providers/httpProviders';
 import { SecretStorageCredentials } from './providers/credentials';
 import { isProviderAllowed } from './providers/registry';
-import { DIRECT_PROVIDER_IDS, type DirectProviderId } from './providers/contracts';
+import { DIRECT_PROVIDER_IDS, DIRECT_PROVIDER_LABELS, type DirectProviderId } from './providers/contracts';
 import { readPrivacySettings } from './routing';
 
 /**
@@ -21,7 +21,7 @@ export function registerDirectInference(context: vscode.ExtensionContext): vscod
 	const credentials = new SecretStorageCredentials(context.secrets);
 	return vscode.commands.registerCommand('cognify.ai.askDirectProvider', async () => {
 		const selected = await vscode.window.showQuickPick(
-			DIRECT_PROVIDER_IDS.map(id => ({ label: id === 'ollama' ? 'Ollama (local)' : id[0].toUpperCase() + id.slice(1), id })),
+			DIRECT_PROVIDER_IDS.map(id => ({ label: DIRECT_PROVIDER_LABELS[id], id })),
 			{ title: 'Cognify: Select a direct AI provider', placeHolder: 'No GitHub Copilot account required' },
 		);
 		if (!selected) { return; }

@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CognifyModelProvider, ProviderRequest, ProviderStreamEvent } from '../providers/contracts.ts';
+import { DIRECT_PROVIDER_IDS, directProviderLabel, type CognifyModelProvider, type ProviderRequest, type ProviderStreamEvent } from '../providers/contracts.ts';
 import { DirectProviderRegistry, isProviderAllowed, ollamaEndpointResidency } from '../providers/registry.ts';
 
 function fakeProvider(id: string, residency: 'cloud' | 'local' | 'remote'): CognifyModelProvider {
@@ -65,5 +65,11 @@ describe('Sprint 8 direct provider contract', () => {
 			events.push(event);
 		}
 		assert.deepEqual(events, [{ type: 'text-delta', text: 'hello' }, { type: 'complete', finishReason: 'stop' }]);
+	});
+});
+
+describe('Direct provider names', () => {
+	it('names every provider the same way everywhere, and shows an unknown id as it is', () => {
+		assert.deepStrictEqual([...DIRECT_PROVIDER_IDS, 'custom'].map(directProviderLabel), ['OpenAI', 'Anthropic', 'Google Gemini', 'Ollama (local)', 'custom']);
 	});
 });
