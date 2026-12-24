@@ -6,8 +6,28 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
+## [cognify-v0.2.1] - not published yet
+
+A follow-up to `cognify-v0.2.0`: Cognify's own AI panel now works without GitHub Copilot, as a preview, and two fixes. Like 0.2.0 it is a pre-release for Windows x64 on Code - OSS 1.152.0, and it is not code-signed. The Copilot-independent AI work (Sprint 8) is not finished: its certification gates have not been run, and no answer from a real provider was checked for this release.
+
+> **Cognify IDE 0.2.1 (pre-release).** Cognify's own AI panel without GitHub Copilot, as a preview, and two fixes.
+>
+> - **Cognify AI without Copilot (preview):** **Ask Cognify** on the start page, or **Cognify: Open Cognify AI**, opens a panel with Chat and Plan. Your first request asks for a provider (OpenAI, Anthropic, Google Gemini or a local Ollama) and a model; the panel shows which one is in use. Only the text you type is sent. Neither mode changes files; Edit and Agent are not available yet. Store a key with **Configure Provider**. With local-only or confidential-workspace privacy set, only Ollama is allowed.
+> - **Fixed:** Cognify's picture of your project is refreshed while an install is running; before, a long `npm install` held it back.
+> - **Fixed:** the Cognify AI panel says when nothing was sent, and names the providers the same way everywhere.
+
+### Added
+
+- **Cognify AI panel on direct providers (Sprint 8 F1 to F4: #160, #161, #162, #167).** Chat and Plan in **Cognify: Open Cognify AI** go to the provider and model you choose, with no fallback to the editor's language models or to another provider. Provider streams are read by complete frames and fail closed on a truncated or failed stream; redirects are refused, so a local endpoint cannot pass a prompt on. The panel shows the provider and model, sends on Ctrl+Enter, and has **Configure Provider** and **Change Model**. Guide: [`COGNIFY_NATIVE_AI_GUIDE.md`](DevDocs/Guides/COGNIFY_NATIVE_AI_GUIDE.md). On the installed build with a new profile, signed out and with no key, the panel, the provider list and the messages for a missing key and for Ollama not running were checked; an answer from a provider was not.
+- **Foundations that nothing uses yet (#153, #154, #155, #156, #169).** A source search for evidence without Copilot, a deny-by-default tool permission broker, a bounded agent runtime prototype, and a gate script that checks a Sprint 8 certification record. They are in the build; no command or panel reaches them.
+
+### Changed
+
+- **Plain wording in the Cognify AI panel and provider setup (#164).** The panel no longer names sprints, and the setup messages say what you can do next.
+
 ### Fixed
 
+- **The Cognify AI panel says when nothing was sent (#173).** After a request that ended without a provider and model, the panel stayed on "Routing request…". The provider lists now use one set of names: OpenAI, Anthropic, Google Gemini, Ollama (local).
 - **The project model keeps up during an install.** Cognify refreshes what it knows about a project after two seconds without file changes. Files written under `node_modules` counted as changes, so a long `npm install` kept postponing the refresh, and a workflow or manifest edited meanwhile was not picked up until the install ended. Changes under `node_modules` and `.git` no longer count, and a refresh now runs at the latest ten seconds after the first change, however busy the workspace is.
 
 ## [cognify-v0.2.0] - 2026-12-23
