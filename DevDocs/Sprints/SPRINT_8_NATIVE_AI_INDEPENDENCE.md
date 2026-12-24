@@ -49,3 +49,16 @@ Parallel research branches for Sprint 9 [#153](https://github.com/devartblake/co
 The initial application-service implementation is proposed on `feature/s8-f1-native-direct-application-service` (pending PR/CI). Native Chat/Plan now invokes `DirectAssistantService`, which runs only through registered direct HTTP providers with explicit per-session provider/model selection and checked local-only policy. Legacy chat/role commands are preserved separately; the webview does not implicitly fall back to `vscode.lm`.
 
 **Still unverified:** installed Windows signed-out run, four live provider API requests, provider protocol parity/tool decoding, persisted conversation history, cost/latency-aware routing, legacy migration parity, accessibility, and all A1–A12 certification records. F1's pure unit tests do not close Sprint 8. Upcoming work follows S8-F2 transport parity, F3 privacy/audit, F4 UX and migration, F5 end-to-end CI, F6 release certification.
+
+## Sprint 8 follow-up implementation PR tracker
+
+| Package | Pull request | Current engineering status |
+|---|---|---|
+| S8-F1 — Native direct AI application service | [#160](https://github.com/devartblake/cognify_ide/pull/160) | Implementation and mocked tests submitted; Windows strip-only syntax fix pushed; refreshed CI pending. |
+| S8-F2 — Provider stream/error parity | [#161](https://github.com/devartblake/cognify_ide/pull/161) | SSE framing, auth and incomplete-stream hardening submitted as dependent PR; real provider tests outstanding. |
+| S8-F3 — Transport privacy guards | [#162](https://github.com/devartblake/cognify_ide/pull/162) | Redirect and cancellation guards submitted as dependent PR; live network evidence outstanding. |
+| S8-F4 — Native UX and migration | Not opened | Accessible model/session controls, role parity and deprecated chat participant migration. |
+| S8-F5 — Integration CI | Not opened | Installed no-Copilot extension-host fixtures and provider test matrix. |
+| S8-F6 — Release certification | Not opened | Execute A1–A12 with sanitized evidence and owner approval. |
+
+**Dependency:** #161 is stacked on #160 and #162 on #161. Rebase/retarget each onto `dev` after its prerequisite merges; rerun required CI before merge. No sprint-exit claim until all mandatory gates are evidenced.
