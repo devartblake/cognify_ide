@@ -35,6 +35,9 @@ if (existsSync(join(source, 'nativeAssistant.ts'))) {
 	const text = readFileSync(join(source, 'nativeAssistantProtocol.ts'), 'utf8');
 	assert(/default-src 'none'/.test(text), 'native assistant webview requires a restrictive CSP');
 	assert(!/innerHTML\s*=/.test(text), 'native assistant must never render generated HTML unsanitized');
+	const nativeSource = readFileSync(join(source, 'nativeAssistant.ts'), 'utf8');
+	assert(/DirectAssistantService/.test(nativeSource), 'native assistant must invoke Cognify direct application service');
+	assert(!/this\.router\.route|vscode\.LanguageModelChatMessage|new CognifyRouter/.test(nativeSource), 'native assistant must not depend on legacy VS Code LM routing');
 }
 if (failures) { process.exitCode = 1; }
 else { console.log('Native AI boundary checks passed (missing future modules are not certified).'); }
