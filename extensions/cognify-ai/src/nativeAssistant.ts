@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 import { DirectAssistantService, type DirectAssistantSelection } from './directAssistantService';
 import { DirectHttpProvider } from './providers/httpProviders';
 import { SecretStorageCredentials } from './providers/credentials';
-import { DIRECT_PROVIDER_IDS, type DirectProviderId } from './providers/contracts';
+import { DIRECT_PROVIDER_IDS, DIRECT_PROVIDER_LABELS, directProviderLabel, type DirectProviderId } from './providers/contracts';
 import { DirectProviderRegistry, type ProviderAccessPolicy } from './providers/registry';
 import { readPrivacySettings, readRoutingSettings } from './routing';
 import { parseNativeAssistantMessage, renderNativeAssistantHtml, type NativeAssistantMessage } from './nativeAssistantProtocol';
@@ -66,7 +66,7 @@ class NativeAssistant implements vscode.Disposable {
 	private async selectModel(signal: AbortSignal): Promise<DirectAssistantSelection | undefined> {
 		const policy = this.policy();
 		const provider = await vscode.window.showQuickPick(
-			DIRECT_PROVIDER_IDS.map(id => ({ id, label: id === 'ollama' ? 'Ollama (local)' : id[0].toUpperCase() + id.slice(1) })),
+			DIRECT_PROVIDER_IDS.map(id => ({ id, label: DIRECT_PROVIDER_LABELS[id] })),
 			{ title: 'Cognify AI: Choose direct provider', placeHolder: 'No GitHub Copilot account required' },
 		);
 		if (!provider || signal.aborted) { return; }
@@ -131,9 +131,15 @@ class NativeAssistant implements vscode.Disposable {
 			if (!this.selection) {
 				this.selection = await this.selectModel(signal);
 			}
-			if (!this.selection || signal.aborted || this.panel !== panel) { return; }
-			await panel.webview.postMessage({ type: 'selection', providerId: this.selection.providerId, modelId: this.selection.modelId });
-			await panel.webview.postMessage({ type: 'status', text: `Using ${this.selection.providerId} / ${this.selection.modelId} (direct)` });
+			if (this.panel !== panel) { return; }
+			if (!this.selection || signal.aborted) {
+				// No provider or model was chosen (dismissed, no key, or blocked by policy): the panel must not go on saying a request is under way.
+				await panel.webview.postMessage({ type: 'status', text: signal.aborted ? 'Cancelled' : 'Nothing was sent. Choose a provider and model to send your request.' });
+				return;
+			}
+			const providerLabel = directProviderLabel(this.selection.providerId);
+			await panel.webview.postMessage({ type: 'selection', providerId: providerLabel, modelId: this.selection.modelId });
+			await panel.webview.postMessage({ type: 'status', text: `Using ${providerLabel} / ${this.selection.modelId} (direct)` });
 			let chars = 0;
 			const result = await this.service.send({
 				...this.selection,

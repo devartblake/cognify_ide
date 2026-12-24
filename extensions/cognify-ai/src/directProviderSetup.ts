@@ -4,15 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
-import { DIRECT_PROVIDER_IDS, type DirectProviderId } from './providers/contracts';
+import { DIRECT_PROVIDER_IDS, DIRECT_PROVIDER_LABELS as PROVIDER_LABELS, type DirectProviderId } from './providers/contracts';
 import { SecretStorageCredentials } from './providers/credentials';
-
-const PROVIDER_LABELS: Record<DirectProviderId, string> = {
-	openai: 'OpenAI',
-	anthropic: 'Anthropic',
-	gemini: 'Google Gemini',
-	ollama: 'Ollama (local; key optional)',
-};
 
 async function chooseProvider(): Promise<DirectProviderId | undefined> {
 	const choices = DIRECT_PROVIDER_IDS.map(id => ({ label: PROVIDER_LABELS[id], id }));
