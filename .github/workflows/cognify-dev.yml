@@ -164,6 +164,11 @@ jobs:
       - name: Check native AI independence boundary
         run: node scripts/cognify/check-native-ai-boundary.mts
 
+      # Evidence-gate tests are not the real installed certification.
+      # They prove the gate fails closed for incomplete or unsafe records.
+      - name: Test Sprint 8 certification evidence gate
+        run: node --test scripts/cognify/test/check-s8-release-evidence.test.mjs
+
       - name: Check the Cognify themes
         run: node scripts/cognify/cognify-themes.mts
 
