@@ -153,7 +153,7 @@ export class DirectHttpProvider implements CognifyModelProvider {
 		if (signal.aborted) { throw new ProviderFailure(this.id, 'cancelled'); }
 		let response: Response;
 		try {
-			response = await this.fetcher(this.base + path, { ...init, signal, headers: { ...headers, ...init.headers } });
+			response = await this.fetcher(this.base + path, { ...init, signal, redirect: 'error', headers: { ...headers, ...init.headers } });
 		} catch {
 			throw new ProviderFailure(this.id, signal.aborted ? 'cancelled' : 'unavailable');
 		}

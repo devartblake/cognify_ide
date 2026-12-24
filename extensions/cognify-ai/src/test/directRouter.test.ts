@@ -53,4 +53,19 @@ describe('Direct router policy and fallback', () => {
 		controller.abort();
 		assert.equal((await routeDirectProviders(registry, call)).outcome, 'cancelled');
 	});
+	it('reports cancellation even if the provider stream finishes silently after abort', async () => {
+		const controller = new AbortController();
+		const registry = new DirectProviderRegistry();
+		registry.register({
+			id: 'ollama', residency: 'local',
+			async listModels() { return []; },
+			async *stream() { controller.abort(); return; yield { type: 'text-delta', text: 'never' }; },
+		});
+		const result = await routeDirectProviders(registry, {
+			providerOrder: ['ollama'], request,
+			policy: { localOnly: true }, signal: controller.signal, onEvent: () => {},
+		});
+		assert.equal(result.outcome, 'cancelled');
+	});
+
 });
