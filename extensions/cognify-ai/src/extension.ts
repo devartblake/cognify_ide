@@ -46,7 +46,7 @@ export function activate(context: vscode.ExtensionContext): CognifyAiApi {
 		registerBeginnerModes(),
 		startPage,
 		registerIndependentCodeSearch(),
-		registerNativeAssistant(router),
+		registerNativeAssistant(context),
 		registerDirectProviderSetup(context),
 		registerDirectInference(context),
 		registerOnboarding(context, projectModel, log, firstRun => startPage.showAtStartup(firstRun)),

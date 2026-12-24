@@ -50,6 +50,7 @@ export async function routeDirectProviders(registry: DirectProviderRegistry, inp
 				if (event.type === 'text-delta' || event.type === 'tool-call') { outputStarted = true; }
 				await input.onEvent(event, provider.id);
 			}
+			if (input.signal.aborted) { return { outcome: 'cancelled', attempts }; }
 			attempts.push({ provider: id, outcome: 'success' });
 			return { providerId: id, outcome: 'success', attempts };
 		} catch (e) {

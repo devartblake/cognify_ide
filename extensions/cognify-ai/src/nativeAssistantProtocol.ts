@@ -8,7 +8,8 @@ export type NativeAssistantMode = 'chat' | 'plan' | 'edit' | 'agent';
 export type NativeAssistantMessage =
 	| { readonly type: 'submit'; readonly mode: 'chat' | 'plan'; readonly prompt: string }
 	| { readonly type: 'cancel' }
-	| { readonly type: 'checkSetup' };
+	| { readonly type: 'checkSetup' }
+	| { readonly type: 'changeProvider' };
 
 export const MAX_PROMPT_CHARS = 24_000;
 export function parseNativeAssistantMessage(value: unknown): NativeAssistantMessage | undefined {
@@ -16,7 +17,7 @@ export function parseNativeAssistantMessage(value: unknown): NativeAssistantMess
 		return;
 	}
 	const obj = value as Record<string, unknown>;
-	if (obj.type === 'cancel' || obj.type === 'checkSetup') {
+	if (obj.type === 'cancel' || obj.type === 'checkSetup' || obj.type === 'changeProvider') {
 		return { type: obj.type };
 	}
 	if (obj.type === 'submit' && (obj.mode === 'chat' || obj.mode === 'plan') &&
@@ -47,7 +48,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hint{font-size:12px;color:var(--vscode-descriptionForeground)}
 </style></head><body>
 <h1>Cognify AI</h1>
-<p class="hint">Independent assistant surface (Sprint 8). Chat and Plan are read-only. Edit and Agent require Sprint 9's permission broker. Until direct providers are configured, responses use the existing model router.</p>
+<p class="hint">Cognify's own assistant, in preview. Chat answers questions and Plan writes a step-by-step plan; neither changes your files. Edit and Agent are not available yet. Choose a direct provider and model on your first request. No Copilot sign-in required.</p>
 <label for="mode">Mode</label>
 <select id="mode" aria-label="Assistant mode">
 <option value="chat">Chat</option><option value="plan">Plan</option>
@@ -55,7 +56,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </select>
 <label for="prompt">Ask Cognify</label>
 <textarea id="prompt" maxlength="${MAX_PROMPT_CHARS}" placeholder="Ask about your project or plan a change"></textarea>
-<div class="controls"><button id="send">Send</button><button id="cancel" disabled>Cancel</button><button id="setup">Check AI Setup</button></div>
+<div class="controls"><button id="send">Send</button><button id="cancel" disabled>Cancel</button><button id="setup">Configure Provider</button><button id="changeProvider">Change Model</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <section aria-label="Assistant response"><div id="output" role="log" aria-live="polite" aria-relevant="additions text"></div></section>
 <script nonce="${nonce}">
@@ -73,6 +74,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  });
  cancel.addEventListener('click',()=>api.postMessage({type:'cancel'}));
  document.getElementById('setup').addEventListener('click',()=>api.postMessage({type:'checkSetup'}));
+ document.getElementById('changeProvider').addEventListener('click',()=>api.postMessage({type:'changeProvider'}));
  window.addEventListener('message',event=>{
   const msg=event.data;
   if(!msg||typeof msg!=='object')return;

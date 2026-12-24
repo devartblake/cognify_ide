@@ -30,7 +30,7 @@ export function registerDirectProviderSetup(context: vscode.ExtensionContext): v
 			const id = await chooseProvider();
 			if (!id) { return; }
 			if (id === 'ollama') {
-				vscode.window.showInformationMessage('Local Ollama normally does not require an API key. Provider discovery and endpoint setup are part of the next implementation increment.');
+				vscode.window.showInformationMessage(vscode.l10n.t('Ollama runs on this machine and needs no API key.'));
 				return;
 			}
 			const value = await vscode.window.showInputBox({
@@ -42,7 +42,7 @@ export function registerDirectProviderSetup(context: vscode.ExtensionContext): v
 			});
 			if (value === undefined) { return; }
 			await credentials.store(id, value);
-			vscode.window.showInformationMessage(`${PROVIDER_LABELS[id]} key saved securely. Direct inference will be enabled when its adapter is available.`);
+			vscode.window.showInformationMessage(vscode.l10n.t('{0} key saved securely. Use Cognify: Ask Direct AI (No Copilot) to try it.', PROVIDER_LABELS[id]));
 		}),
 		vscode.commands.registerCommand('cognify.ai.revokeDirectProvider', async () => {
 			const id = await chooseProvider();
@@ -53,9 +53,9 @@ export function registerDirectProviderSetup(context: vscode.ExtensionContext): v
 		vscode.commands.registerCommand('cognify.ai.directProviderStatus', async () => {
 			const items = await Promise.all(DIRECT_PROVIDER_IDS.map(async id => ({
 				label: PROVIDER_LABELS[id],
-				description: id === 'ollama' ? 'Local endpoint discovery pending' : (await credentials.configured(id) ? 'Key configured' : 'Key missing'),
+				description: id === 'ollama' ? vscode.l10n.t('Local; no key needed') : (await credentials.configured(id) ? 'Key configured' : 'Key missing'),
 			})));
-			await vscode.window.showQuickPick(items, { title: 'Cognify direct provider setup', placeHolder: 'Credentials only; adapters not yet active' });
+			await vscode.window.showQuickPick(items, { title: 'Cognify direct provider setup', placeHolder: vscode.l10n.t('Which providers have a key stored') });
 		}),
 	);
 }

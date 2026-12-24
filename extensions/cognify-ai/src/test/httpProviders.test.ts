@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DirectHttpProvider, responseError } from '../providers/httpProviders.ts';
+import { DirectHttpProvider, parseEventStream, responseError } from '../providers/httpProviders.ts';
 import type { DirectProviderId, ProviderCredentialStore, ProviderRequest } from '../providers/contracts.ts';
 const credentials: ProviderCredentialStore = {
 	async get() { return 'test-only-credential'; },
@@ -62,4 +62,60 @@ describe('Direct provider HTTP transport', () => {
 			for await (const _ of provider.stream({ ...input, tools: [{ name: 'run', description: 'dangerous', inputSchema: {} }] }, new AbortController().signal)) { /* no-op */ }
 		}, /invalid-request/);
 	});
+	it('reassembles split SSE chunks and multiline frames safely', async () => {
+		const chunks = ['data: {"type":', '\n', 'data: "ready"}\r\n\r\n'];
+		const stream = new ReadableStream<Uint8Array>({
+			start(controller) {
+				for (const chunk of chunks) { controller.enqueue(new TextEncoder().encode(chunk)); }
+				controller.close();
+			},
+		});
+		const parsed = [];
+		for await (const event of parseEventStream(new Response(stream), new AbortController().signal)) { parsed.push(event); }
+		assert.deepEqual(parsed, [{ type: 'ready' }]);
+	});
+	it('preserves missing-key authentication failures without contacting the network', async () => {
+		let sent = false;
+		const provider = new DirectHttpProvider({
+			id: 'openai',
+			credentials: { async get() { return undefined; }, async store() {}, async delete() {} },
+			fetcher: (async () => { sent = true; return response(''); }) as typeof fetch,
+		});
+		await assert.rejects(async () => {
+			await provider.listModels(new AbortController().signal);
+		}, /auth/);
+		assert.equal(sent, false);
+	});
+	it('fails closed when SSE ends before provider finish event', async () => {
+		await assert.rejects(
+			async () => collect('openai', 'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n', () => {}),
+			/unavailable/,
+		);
+	});
+	it('normalizes provider error events without exposing raw error content', async () => {
+		await assert.rejects(async () =>
+			collect('anthropic', 'event: error\ndata: {"type":"error","error":{"message":"SECRET-IN-ERROR"}}\n\n', () => {}),
+		(error: unknown) => {
+			assert.equal(error instanceof Error, true);
+			assert.doesNotMatch(String(error), /SECRET-IN-ERROR/);
+			return true;
+		});
+	});
+
+	it('disables redirects so a loopback endpoint cannot silently forward a local-only prompt', async () => {
+		let redirectPolicy: RequestInit['redirect'];
+		const provider = new DirectHttpProvider({
+			id: 'ollama',
+			credentials,
+			fetcher: (async (_url: string | URL | Request, init?: RequestInit) => {
+				redirectPolicy = init?.redirect;
+				return response('{"done":true}\n');
+			}) as typeof fetch,
+		});
+		const events = [];
+		for await (const event of provider.stream(input, new AbortController().signal)) { events.push(event); }
+		assert.equal(redirectPolicy, 'error');
+		assert.deepEqual(events, [{ type: 'complete', finishReason: 'stop' }]);
+	});
+
 });
