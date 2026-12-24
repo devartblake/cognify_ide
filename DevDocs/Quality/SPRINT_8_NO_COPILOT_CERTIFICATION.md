@@ -31,3 +31,10 @@
 ## Required release evidence
 
 Record tested SHA, OS/version, package artifact name and checksum, installed extensions, authentication state, provider/model identity (not API key), synthetic request, expected/actual result, sanitized screenshot/log and tester signoff. Never commit actual keys or private source to evidence. Do not mark Sprint 8 complete from static checker alone.
+
+## F5–F6 implementation update (2026-12-24)
+
+- Protocol-level direct HTTP integration fixtures for all four providers and a local-only zero-network scenario have been added on the F5–F6 feature branch. Their actual GitHub CI results must be checked before merge.
+- A strict evidence manifest validator and seven locally tested negative/positive gate checks were prepared. These assert format and presence, **not authenticity or correctness** of real runtime evidence.
+- See [F5–F6 certification execution](SPRINT_8_F5_F6_CERTIFICATION_EXECUTION.md) for the installed-build procedure and manifest schema.
+- **All manual A1–A12 gates remain unverified** until actual signed-out/no-Copilot installed-build records are independently reviewed. Do not mark Sprint 8 done merely because automation is green.
