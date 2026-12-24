@@ -41,6 +41,8 @@ export class ProjectModelService implements vscode.Disposable {
 	private refreshes: Promise<void> = Promise.resolve();
 	/** Counts builds, so a refresh that a rebuild overtook doesn't replace the rebuilt index. */
 	private generation = 0;
+	/** The last steps of the refresh path, for `diagnostics`. Paths of input files and counts only. */
+	private readonly trace: string[] = [];
 	private readonly onDidRefreshEmitter = new vscode.EventEmitter<RefreshReport>();
 	private readonly folderListener: vscode.Disposable;
 
@@ -63,6 +65,22 @@ export class ProjectModelService implements vscode.Disposable {
 	get(token?: vscode.CancellationToken): Promise<ProjectModel> {
 		this.current ??= this.loadOrBuild(token);
 		return this.current;
+	}
+
+	/**
+	 * The most recent steps of the refresh path, oldest first: file events received, batches
+	 * applied and what they changed. For a test or a bug report to tell a file event that never
+	 * arrived from a refresh that did not finish.
+	 */
+	diagnostics(): readonly string[] {
+		return [...this.trace];
+	}
+
+	private note(step: string): void {
+		this.trace.push(`${new Date().toISOString().slice(11, 23)} ${step}`);
+		if (this.trace.length > 100) {
+			this.trace.shift();
+		}
 	}
 
 	/** Rebuild from the workspace and store the result. */
@@ -105,6 +123,7 @@ export class ProjectModelService implements vscode.Disposable {
 
 	private async build(token?: vscode.CancellationToken): Promise<ProjectModel> {
 		this.generation++;
+		this.note(`build ${this.generation} started`);
 		const folders = vscode.workspace.workspaceFolders ?? [];
 		const uris = new Map<string, vscode.Uri>();
 		// One more than the budget, so the indexer can tell the budget was hit.
@@ -121,6 +140,7 @@ export class ProjectModelService implements vscode.Disposable {
 		this.log.info(`[project-model] ${model.packages.length} packages, ${model.ci.length} pipelines, ${model.coverage.filesScanned} files in ${model.coverage.durationMs} ms${model.coverage.truncated ? ' (truncated)' : ''}`);
 		await this.store(model);
 		this.startWatching();
+		this.note(`build finished, ${model.coverage.filesScanned} files`);
 		return model;
 	}
 
@@ -155,6 +175,7 @@ export class ProjectModelService implements vscode.Disposable {
 		if (!canBeInput(path)) {
 			return;
 		}
+		this.note(`event ${kind} ${path}`);
 		this.pending.set(path, kind);
 		this.batcher.touch();
 	}
@@ -162,6 +183,7 @@ export class ProjectModelService implements vscode.Disposable {
 	private async applyPending(): Promise<void> {
 		const changes = [...this.pending].map(([path, kind]) => ({ path, kind }));
 		this.pending.clear();
+		this.note(`apply ${changes.length} changes${this.current ? '' : ', no model in use'}`);
 		if (!changes.length || !this.current) {
 			return;
 		}
@@ -176,6 +198,7 @@ export class ProjectModelService implements vscode.Disposable {
 		if (generation !== this.generation) {
 			// A rebuild started meanwhile. It reads the files after these changes were made, so it
 			// already includes them; keep its index rather than this one, which is based on the old.
+			this.note(`applied, overtaken by a rebuild; changed ${report.changedPaths.length}`);
 			this.onDidRefreshEmitter.fire(report);
 			return;
 		}
@@ -186,6 +209,7 @@ export class ProjectModelService implements vscode.Disposable {
 			await this.store(model);
 		}
 		// Metadata only: paths of the project's own input files and domain names.
+		this.note(`applied, changed ${report.changedPaths.length}, read ${report.filesRead}`);
 		this.log.info(JSON.stringify({ timestamp: new Date().toISOString(), event: 'project-model-refresh', ...report }));
 		this.onDidRefreshEmitter.fire(report);
 	}

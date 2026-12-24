@@ -829,6 +829,12 @@ suite('Project Cognition (S3-07)', () => {
 				}
 			});
 		});
+		// This test has failed on the Linux runner with no refresh for any save. For the next time:
+		// a watcher of the test's own, to tell whether file events reach the extension host at all.
+		const started = Date.now();
+		const ownEvents: string[] = [];
+		const ownWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.workspace.workspaceFolders![0], '.github/workflows/*.yml'));
+		const ownListeners = [ownWatcher.onDidChange(() => ownEvents.push(`changed +${Date.now() - started} ms`)), ownWatcher.onDidCreate(() => ownEvents.push(`created +${Date.now() - started} ms`))];
 		// The refresh comes 2 s after the watcher's event. On a busy machine (CI) the event for a write
 		// has not always arrived, so the edit is saved again until a refresh reports it.
 		let report: Awaited<typeof refreshed> | undefined;
@@ -836,11 +842,13 @@ suite('Project Cognition (S3-07)', () => {
 			await write('.github/workflows/ci.yml', 'name: CI renamed\non:\n  pull_request:\n    branches: [main]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n');
 			report = await Promise.race([refreshed, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 15_000))]);
 		}
+		ownListeners.forEach(listener => listener.dispose());
+		ownWatcher.dispose();
 		const commands = await vscode.commands.getCommands(true);
 		// Late watcher events from earlier tests' writes may add same-content re-reads (not changes),
 		// so `filesRead` is asserted in the unit test, where file access is controlled.
 		assert.deepStrictEqual({
-			report: report ? { changedPaths: report.changedPaths, domains: report.domains } : { timedOut: true, refreshesSeen: seen },
+			report: report ? { changedPaths: report.changedPaths, domains: report.domains } : { timedOut: true, refreshesSeen: seen, ownWatcherEvents: ownEvents, serviceTrace: service.diagnostics() },
 			ci: (await service.get()).ci.map(c => c.name),
 			commands: ['cognify.ai.showProjectModel', 'cognify.ai.rebuildProjectModel', 'cognify.ai.clearProjectModel'].every(id => commands.includes(id)),
 		}, {
