@@ -43,6 +43,7 @@ textarea{box-sizing:border-box;width:100%;min-height:110px;background:var(--vsco
 button,select{font:inherit;padding:6px 12px;color:var(--vscode-button-foreground);background:var(--vscode-button-background);border:1px solid var(--vscode-contrastBorder,transparent)}
 button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--vscode-focusBorder)}
 button:disabled{opacity:.55;cursor:not-allowed}
+#selection{font-size:12px;color:var(--vscode-descriptionForeground);margin:8px 0 12px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #output{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--vscode-panel-border);border-radius:6px;min-height:100px;padding:12px;line-height:1.5}
 .hint{font-size:12px;color:var(--vscode-descriptionForeground)}
@@ -54,8 +55,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <option value="chat">Chat</option><option value="plan">Plan</option>
 <option value="edit" disabled>Edit — not yet available</option><option value="agent" disabled>Agent — not yet available</option>
 </select>
+<p id="selection" aria-live="polite">No provider or model selected. Your first request asks you to choose one.</p>
 <label for="prompt">Ask Cognify</label>
 <textarea id="prompt" maxlength="${MAX_PROMPT_CHARS}" placeholder="Ask about your project or plan a change"></textarea>
+<p class="hint">Press Ctrl+Enter to send. Nothing is sent until you choose a provider and model; this view never edits files or runs tools.</p>
 <div class="controls"><button id="send">Send</button><button id="cancel" disabled>Cancel</button><button id="setup">Configure Provider</button><button id="changeProvider">Change Model</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <section aria-label="Assistant response"><div id="output" role="log" aria-live="polite" aria-relevant="additions text"></div></section>
@@ -64,7 +67,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  const api=acquireVsCodeApi();
  const mode=document.getElementById('mode'), prompt=document.getElementById('prompt'),
  output=document.getElementById('output'),status=document.getElementById('status'),
- send=document.getElementById('send'),cancel=document.getElementById('cancel');
+ send=document.getElementById('send'),cancel=document.getElementById('cancel'), selection=document.getElementById('selection');
  let busy=false;
  function setBusy(on){busy=on;send.disabled=on;cancel.disabled=!on;mode.disabled=on;prompt.disabled=on}
  send.addEventListener('click',()=>{
@@ -72,6 +75,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   output.textContent='';status.textContent='Routing request…';setBusy(true);
   api.postMessage({type:'submit',mode:mode.value,prompt:prompt.value});
  });
+ prompt.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();send.click();}});
  cancel.addEventListener('click',()=>api.postMessage({type:'cancel'}));
  document.getElementById('setup').addEventListener('click',()=>api.postMessage({type:'checkSetup'}));
  document.getElementById('changeProvider').addEventListener('click',()=>api.postMessage({type:'changeProvider'}));
@@ -80,6 +84,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   if(!msg||typeof msg!=='object')return;
   if(msg.type==='delta'&&typeof msg.text==='string')output.textContent+=msg.text;
   if(msg.type==='status'&&typeof msg.text==='string')status.textContent=msg.text;
+  if(msg.type==='selection'&&typeof msg.providerId==='string'&&typeof msg.modelId==='string')selection.textContent='Provider: '+msg.providerId+' | Model: '+msg.modelId;
+  if(msg.type==='selectionCleared')selection.textContent='No provider or model selected. Your next request asks you to choose one.';
   if(msg.type==='done')setBusy(false);
  });
 })();
