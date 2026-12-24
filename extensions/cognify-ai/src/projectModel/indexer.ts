@@ -8,6 +8,7 @@
 // under `node --test` and never touches the workspace itself. It never executes
 // anything, and in untrusted workspaces it reads only manifests and workflows.
 
+import { canBeInput } from './batching.ts';
 import { isSensitivePath } from '../privacy.ts';
 import { type CiPipeline, type CognifyProject, type Convention, type DependencyEdge, type EntryPoint, type IndexCoverage, type PackageNode, PROJECT_MODEL_SCHEMA_VERSION, type ProjectModel, type SkipReason, type TestSuite } from './model.ts';
 import { isManifestOrWorkflow, type ModelFragment, parseConvention, parseGithubWorkflow, parserFor } from './parsers.ts';
@@ -191,7 +192,7 @@ export function assembleModel(state: IndexState, clock: () => number = Date.now)
 }
 
 function isCandidate(path: string, trusted: boolean): boolean {
-	return !/(?:^|\/)(?:node_modules|\.git)\//.test(path) && parserFor(path) !== undefined && (trusted || isManifestOrWorkflow(path));
+	return canBeInput(path) && parserFor(path) !== undefined && (trusted || isManifestOrWorkflow(path));
 }
 
 /** Either `input` or `skip` is set. */

@@ -850,6 +850,29 @@ suite('Project Cognition (S3-07)', () => {
 		});
 	});
 
+	test('files written under node_modules all the while do not hold the refresh back', async () => {
+		const service = (await api()).projectModel;
+		await service.rebuild();
+		const refreshed = new Promise<readonly string[]>(resolve => {
+			const listener = service.onDidRefresh(report => {
+				if (report.changedPaths.length) {
+					listener.dispose();
+					resolve(report.changedPaths);
+				}
+			});
+		});
+		// An install: a package.json every 400 ms, more often than the 2 s of quiet a refresh waits for.
+		let count = 0;
+		const install = setInterval(() => void write(`node_modules/dep${count++ % 20}/package.json`, JSON.stringify({ name: `dep${count}` })), 400);
+		try {
+			await write('.github/workflows/ci.yml', 'name: CI during install\non:\n  push:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n');
+			const changedPaths = await Promise.race([refreshed, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 20_000))]);
+			assert.deepStrictEqual({ changedPaths, ci: (await service.get()).ci.map(c => c.name) }, { changedPaths: ['.github/workflows/ci.yml'], ci: ['CI during install'] });
+		} finally {
+			clearInterval(install);
+		}
+	});
+
 	test('the cognify_projectModel tool answers how to test a file, logs metadata only, and refuses when local-only is set (S3-09)', async () => {
 		await (await api()).projectModel.rebuild();
 		const invoke = async (input: object) => {
