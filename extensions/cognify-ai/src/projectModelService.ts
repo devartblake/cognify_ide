@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as vscode from 'vscode';
+import { canBeInput, ChangeBatcher } from './projectModel/batching';
 import { assembleModel, buildIndex, DEFAULT_BUDGETS, FileChange, IndexState, refreshIndex, RefreshReport } from './projectModel/indexer';
 import { PROJECT_MODEL_SCHEMA_VERSION, ProjectModel } from './projectModel/model';
 import { INPUT_GLOBS } from './projectModel/parsers';
@@ -16,6 +17,9 @@ const ALWAYS_EXCLUDED = ['**/node_modules/**', '**/.git/**'];
 
 /** Section 4: input changes are batched and applied after 2 s of quiet. */
 const DEFAULT_DEBOUNCE_MS = 2_000;
+
+/** A batch is applied this long after its first change at the latest, however busy the workspace is. */
+const DEFAULT_MAX_WAIT_MS = 10_000;
 
 /**
  * Builds, caches, stores and refreshes the Project Cognition model for the open
@@ -32,7 +36,7 @@ export class ProjectModelService implements vscode.Disposable {
 	private index: IndexState | undefined;
 	private watching: vscode.Disposable[] = [];
 	private pending = new Map<string, FileChange['kind']>();
-	private timer: ReturnType<typeof setTimeout> | undefined;
+	private readonly batcher: ChangeBatcher;
 	/** Refreshes run one at a time, in order, so a slow one can't overwrite a later one's index. */
 	private refreshes: Promise<void> = Promise.resolve();
 	/** Counts builds, so a refresh that a rebuild overtook doesn't replace the rebuilt index. */
@@ -43,7 +47,10 @@ export class ProjectModelService implements vscode.Disposable {
 	/** Fires after a refresh applied file changes (also when they turned out to change nothing). */
 	readonly onDidRefresh = this.onDidRefreshEmitter.event;
 
-	constructor(private readonly storageUri: vscode.Uri | undefined, private readonly log: RoleLog, private readonly debounceMs = DEFAULT_DEBOUNCE_MS) {
+	constructor(private readonly storageUri: vscode.Uri | undefined, private readonly log: RoleLog, debounceMs = DEFAULT_DEBOUNCE_MS, maxWaitMs = DEFAULT_MAX_WAIT_MS) {
+		this.batcher = new ChangeBatcher(debounceMs, maxWaitMs, () => {
+			this.refreshes = this.refreshes.then(() => this.applyPending()).catch(error => this.log.warn(`[project-model] refresh failed: ${error instanceof Error ? error.message : String(error)}`));
+		});
 		// Folders added or removed: rebuild, but only if the model is in use.
 		this.folderListener = vscode.workspace.onDidChangeWorkspaceFolders(() => {
 			if (this.current) {
@@ -137,18 +144,19 @@ export class ProjectModelService implements vscode.Disposable {
 	private stopWatching(): void {
 		this.watching.forEach(d => d.dispose());
 		this.watching = [];
-		clearTimeout(this.timer);
-		this.timer = undefined;
+		this.batcher.cancel();
 		this.pending.clear();
 	}
 
 	private queue(uri: vscode.Uri, kind: FileChange['kind']): void {
-		this.pending.set(relativePath(uri), kind);
-		clearTimeout(this.timer);
-		this.timer = setTimeout(() => {
-			this.timer = undefined;
-			this.refreshes = this.refreshes.then(() => this.applyPending()).catch(error => this.log.warn(`[project-model] refresh failed: ${error instanceof Error ? error.message : String(error)}`));
-		}, this.debounceMs);
+		const path = relativePath(uri);
+		// A package.json under node_modules matches the watched patterns but is never an input.
+		// Left in, a long install would keep postponing the refresh of the files that are.
+		if (!canBeInput(path)) {
+			return;
+		}
+		this.pending.set(path, kind);
+		this.batcher.touch();
 	}
 
 	private async applyPending(): Promise<void> {

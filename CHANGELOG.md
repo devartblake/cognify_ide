@@ -6,6 +6,10 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
+### Fixed
+
+- **The project model keeps up during an install.** Cognify refreshes what it knows about a project after two seconds without file changes. Files written under `node_modules` counted as changes, so a long `npm install` kept postponing the refresh, and a workflow or manifest edited meanwhile was not picked up until the install ended. Changes under `node_modules` and `.git` no longer count, and a refresh now runs at the latest ten seconds after the first change, however busy the workspace is.
+
 ## [cognify-v0.2.0] - 2026-12-23
 
 The second Cognify IDE release, a [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.2.0) published at the end of Sprint 7 (S7-12) and built from `main` at `3439f37`: Cognify's own look, the import of Code - OSS 1.152.0, and fixes for what the checks of `cognify-v0.1.0` found ([`MVP_CERTIFICATION.md`](DevDocs/Quality/MVP_CERTIFICATION.md), section 4.1). Like 0.1.0 it is a pre-release for Windows x64, and it is not code-signed.
