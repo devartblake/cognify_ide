@@ -3,10 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { DIRECT_ASSISTANT_MODES, type DirectAssistantMode } from './directAssistantService.ts';
+
 /** Validated messages are the only input the webview may send to its host. */
-export type NativeAssistantMode = 'chat' | 'plan' | 'edit' | 'agent';
+export type NativeAssistantMode = DirectAssistantMode | 'edit' | 'agent';
 export type NativeAssistantMessage =
-	| { readonly type: 'submit'; readonly mode: 'chat' | 'plan'; readonly prompt: string }
+	| { readonly type: 'submit'; readonly mode: DirectAssistantMode; readonly prompt: string }
 	| { readonly type: 'cancel' }
 	| { readonly type: 'checkSetup' }
 	| { readonly type: 'changeProvider' };
@@ -20,10 +22,11 @@ export function parseNativeAssistantMessage(value: unknown): NativeAssistantMess
 	if (obj.type === 'cancel' || obj.type === 'checkSetup' || obj.type === 'changeProvider') {
 		return { type: obj.type };
 	}
-	if (obj.type === 'submit' && (obj.mode === 'chat' || obj.mode === 'plan') &&
+	const mode = DIRECT_ASSISTANT_MODES.find(candidate => candidate === obj.mode);
+	if (obj.type === 'submit' && mode &&
 		typeof obj.prompt === 'string' && obj.prompt.trim().length > 0 &&
 		obj.prompt.length <= MAX_PROMPT_CHARS) {
-		return { type: 'submit', mode: obj.mode, prompt: obj.prompt };
+		return { type: 'submit', mode, prompt: obj.prompt };
 	}
 	return;
 }
@@ -49,10 +52,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hint{font-size:12px;color:var(--vscode-descriptionForeground)}
 </style></head><body>
 <h1>Cognify AI</h1>
-<p class="hint">Cognify's own assistant, in preview. Chat answers questions and Plan writes a step-by-step plan; neither changes your files. Edit and Agent are not available yet. Choose a direct provider and model on your first request. No Copilot sign-in required.</p>
+<p class="hint">Cognify's own assistant, in preview. Chat answers questions and Plan writes a step-by-step plan. Explain, Guide Me, Fix and Review are Cognify's roles: paste the code or the error you mean. None of them changes your files; Fix proposes a change for you to apply. Edit and Agent are not available yet. Choose a direct provider and model on your first request. No Copilot sign-in required.</p>
 <label for="mode">Mode</label>
 <select id="mode" aria-label="Assistant mode">
 <option value="chat">Chat</option><option value="plan">Plan</option>
+<option value="explain">Explain</option><option value="guide">Guide Me</option><option value="fix">Fix (proposes a change)</option><option value="review">Review</option>
 <option value="edit" disabled>Edit — not yet available</option><option value="agent" disabled>Agent — not yet available</option>
 </select>
 <p id="selection" aria-live="polite">No provider or model selected. Your first request asks you to choose one.</p>

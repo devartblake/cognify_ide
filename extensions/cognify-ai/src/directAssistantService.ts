@@ -7,6 +7,30 @@ import { randomUUID } from 'node:crypto';
 import { DirectProviderRegistry, type ProviderAccessPolicy } from './providers/registry.ts';
 import { routeDirectProviders, type DirectRouteOutcome } from './providers/directRouter.ts';
 import type { ProviderModel, ProviderStreamEvent } from './providers/contracts.ts';
+import { buildExplainPrompt, buildFixPrompt, buildGuidePrompt, buildReviewPrompt } from './rolePrompts.ts';
+
+/**
+ * What the assistant can be asked to do. All of them are read-only: Chat and Plan, and the
+ * four role commands that `@cognify` offers in Chat (Explain, Guide Me, Fix, Review).
+ */
+export const DIRECT_ASSISTANT_MODES = ['chat', 'plan', 'explain', 'guide', 'fix', 'review'] as const;
+export type DirectAssistantMode = typeof DIRECT_ASSISTANT_MODES[number];
+
+/**
+ * The text sent to the provider for a mode: Cognify's instructions for the mode or role, and
+ * what the user typed. Nothing from the workspace is added.
+ */
+export function buildDirectPrompt(mode: DirectAssistantMode, prompt: string): string {
+	switch (mode) {
+		case 'plan': return 'Provide a read-only, numbered implementation plan. Never call tools, execute commands, or edit files.\n\n' + prompt;
+		case 'explain': return buildExplainPrompt(prompt, []);
+		case 'guide': return buildGuidePrompt(prompt, []);
+		case 'fix': return buildFixPrompt(prompt, []);
+		// The Reviewer's prompt expects code as attached material; here the code is what the user pasted.
+		case 'review': return buildReviewPrompt('', [{ label: 'Pasted by the user', text: prompt }]);
+		case 'chat': return prompt;
+	}
+}
 
 export interface DirectAssistantSelection {
 	readonly providerId: string;
@@ -14,7 +38,7 @@ export interface DirectAssistantSelection {
 }
 
 export interface DirectAssistantInput extends DirectAssistantSelection {
-	readonly mode: 'chat' | 'plan';
+	readonly mode: DirectAssistantMode;
 	readonly prompt: string;
 	readonly policy: ProviderAccessPolicy;
 	readonly signal: AbortSignal;
@@ -47,9 +71,7 @@ export class DirectAssistantService {
 		if (input.signal.aborted) { return { outcome: 'cancelled', attempts: [] }; }
 		// Do not include workspace code, selections, tools, or previous conversations
 		// without explicit user-controlled context sharing.
-		const prompt = input.mode === 'plan'
-			? 'Provide a read-only, numbered implementation plan. Never call tools, execute commands, or edit files.\n\n' + input.prompt
-			: input.prompt;
+		const prompt = buildDirectPrompt(input.mode, input.prompt);
 		return routeDirectProviders(this.registry, {
 			providerOrder: [input.providerId],
 			maxAttempts: 1,

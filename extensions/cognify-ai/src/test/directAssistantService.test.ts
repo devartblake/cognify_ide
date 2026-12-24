@@ -61,6 +61,27 @@ describe('Sprint 8 native direct AI application service', () => {
 		assert.match(requests[0].messages[0].content, /Plan work/);
 		assert.equal(requests[0].tools, undefined);
 	});
+	it('sends a role command as the role\'s instructions and the user\'s text, with nothing from the workspace', async () => {
+		const requests: ProviderRequest[] = [];
+		const registry = new DirectProviderRegistry();
+		registry.register(fakeProvider('ollama', requests, { discovery: 0, inference: 0 }));
+		const service = new DirectAssistantService(registry);
+		for (const mode of ['explain', 'guide', 'fix', 'review'] as const) {
+			await service.send({ providerId: 'ollama', modelId: 'mock', mode, prompt: 'TypeError: x is undefined', policy: { localOnly: true }, signal: new AbortController().signal, onEvent: () => { } });
+		}
+		assert.deepStrictEqual(requests.map(request => ({
+			role: /You are the (\w+) role in Cognify IDE/.exec(request.messages[0].content)?.[1],
+			messages: request.messages.length,
+			carriesUserText: request.messages[0].content.includes('TypeError: x is undefined'),
+			projectContext: request.messages[0].content.includes('What Cognify knows about this project'),
+			tools: request.tools,
+		})), [
+			{ role: 'Tutor', messages: 1, carriesUserText: true, projectContext: false, tools: undefined },
+			{ role: 'Tutor', messages: 1, carriesUserText: true, projectContext: false, tools: undefined },
+			{ role: 'Coder', messages: 1, carriesUserText: true, projectContext: false, tools: undefined },
+			{ role: 'Reviewer', messages: 1, carriesUserText: true, projectContext: false, tools: undefined },
+		]);
+	});
 	it('rejects tool events rather than executing them', async () => {
 		const registry = new DirectProviderRegistry();
 		registry.register({ id: 'ollama', residency: 'local', async listModels() { return []; }, async *stream() { yield { type: 'tool-call', name: 'shell', callId: '1', argumentsJson: '{}' }; } });
