@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hint{font-size:12px;color:var(--vscode-descriptionForeground)}
 </style></head><body>
 <h1>Cognify AI</h1>
-<p class="hint">Independent assistant surface (Sprint 8). Chat and Plan are read-only. Edit and Agent require Sprint 9's permission broker. Choose a direct provider and model on your first request. No Copilot sign-in required.</p>
+<p class="hint">Cognify's own assistant, in preview. Chat answers questions and Plan writes a step-by-step plan; neither changes your files. Edit and Agent are not available yet. Choose a direct provider and model on your first request. No Copilot sign-in required.</p>
 <label for="mode">Mode</label>
 <select id="mode" aria-label="Assistant mode">
 <option value="chat">Chat</option><option value="plan">Plan</option>
