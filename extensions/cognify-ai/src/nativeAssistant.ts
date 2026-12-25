@@ -22,6 +22,32 @@ export type ProjectFactsProvider = (token: vscode.CancellationToken) => Promise<
 
 const VIEW_TYPE = 'cognify.nativeAssistant';
 
+/**
+ * What the panel says when a request failed, by the kind of failure. The kind is all that is
+ * known here: the provider's own error text never reaches the panel.
+ */
+function failureStatus(provider: string, reason: string | undefined): string {
+	switch (reason) {
+		case 'auth':
+			return vscode.l10n.t('{0} did not accept the key. Check it with Configure Provider.', provider);
+		case 'rate-limited':
+		case 'quota-exhausted':
+			return vscode.l10n.t('{0} refused the request: too many requests, or the account has no credit or quota left. Check the plan and billing of the account the key belongs to, or try again later.', provider);
+		case 'not-found':
+			return vscode.l10n.t('{0} does not have this model, or your key cannot use it. Use Change Model to choose another.', provider);
+		case 'invalid-request':
+			return vscode.l10n.t('{0} rejected the request for this model. It may not be a chat model. Use Change Model to choose another.', provider);
+		case 'context-too-large':
+			return vscode.l10n.t('The request is too long for this model. Shorten the prompt or remove the attachment.');
+		case 'unavailable':
+			return vscode.l10n.t('{0} could not be reached, or stopped answering. Check your connection and try again.', provider);
+		case 'policy-blocked-or-unavailable':
+			return vscode.l10n.t('Nothing was sent. This provider is blocked by Cognify privacy or routing policy.');
+		default:
+			return vscode.l10n.t('The request to {0} failed. Check the key, the model and your connection.', provider);
+	}
+}
+
 class NativeAssistant implements vscode.Disposable {
 	private panel: vscode.WebviewPanel | undefined;
 	private cancellation: vscode.CancellationTokenSource | undefined;
@@ -216,7 +242,7 @@ class NativeAssistant implements vscode.Disposable {
 				},
 			});
 			if (this.panel === panel) {
-				const status = result.outcome === 'success' ? 'Complete' : result.outcome === 'cancelled' || signal.aborted ? 'Cancelled' : 'Direct AI request failed. Check provider credentials and connection.';
+				const status = result.outcome === 'success' ? 'Complete' : result.outcome === 'cancelled' || signal.aborted ? 'Cancelled' : failureStatus(providerLabel, result.attempts.at(-1)?.reason);
 				await panel.webview.postMessage({ type: 'status', text: status });
 			}
 		} catch {

@@ -17,6 +17,10 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 - **The panel applies the privacy gate.** A request that contains a credential, or code attached from a sensitive file such as `.env`, is not sent to a cloud provider; the panel says nothing was sent and names the reason.
 - **Cognify: Check AI Setup** and the startup notice say that the Cognify agents in Chat need a GitHub Copilot sign-in and that the Cognify AI panel doesn't.
 
+### Fixed
+
+- **The Cognify AI panel says why a request failed.** Every failure used to read "Check provider credentials and connection". The panel now tells a rejected key from a refused request (too many requests, or no credit or quota left), a model the key cannot use, a request the model rejects, and a provider that cannot be reached. It shows the kind of failure only, never the provider's own error text.
+
 ### Removed
 
 - **`@cognify` in Chat (#127).** Cognify no longer contributes a chat participant, which VS Code has deprecated and reported under **Customizations → Migrations**. With it go its line in the empty Chat view, the answer footer of the role commands, and two sets of upstream edits: the participant welcome line (#28) and the exemption that hid the migration notice for `@cognify`. A role command now goes to the one provider you choose: it is not routed by task, has no fallback, and is not in the AI routing log; that remains for the Cognify agents in Chat.
