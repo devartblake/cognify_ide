@@ -25,7 +25,7 @@
 | A8 | Sensitive file or secret in context | Cloud provider blocked, no key/error/content leak | Unverified |
 | A9 | Keyboard-only and screen reader interaction | Inputs labelled, focus visible, response status accessible; contrast pass | Unverified |
 | A10 | Native Chat and Plan vs Edit/Agent modes | No file/terminal side effects without Sprint 9 permissions; Edit/Agent disabled | Unverified |
-| A11 | Existing `@cognify` user and role workflows | Work unchanged until role migration parity achieved | Unverified |
+| A11 | Role workflows after the `@cognify` participant was removed (#127) | Explain, Review, Fix and Guide Me open the Cognify AI panel with the code attached; nothing is sent before Send | Unverified |
 | A12 | VS Code upstream quarantine sync candidate | Typecheck, packaged UI and API compatibility; any `src/vs/**` changes reviewed | Unverified |
 
 ## Required release evidence

@@ -11,7 +11,6 @@ import 'mocha';
 import * as vscode from 'vscode';
 import { CognifyAiApi, CognifyRouter, CooldownStore } from '../routing';
 import { EXPLAIN_ROUTE_COMMAND, explainRouteLink, formatRouteExplanation } from '../routeExplanation';
-import { createRoleHandler, RoleResponseStream } from '../roles';
 
 type FakeBehavior =
 	| { kind: 'ok'; text?: string }
@@ -483,103 +482,33 @@ suite('Cognify router (integration, fake vendors)', () => {
 		});
 	});
 
-	suite('role commands through the participant handler (S2-13)', () => {
-		const run = async (command: string | undefined, prompt: string, projectContext?: () => Promise<string | undefined>) => {
-			const router = new CognifyRouter();
-			const output: string[] = [];
-			const stream: RoleResponseStream = {
-				markdown: value => { output.push(typeof value === 'string' ? value : value.value); },
-				progress: () => { },
-			};
-			const log = { info: () => { }, warn: () => { } };
-			const result = await createRoleHandler(router, log, projectContext)({ command, prompt, references: [] }, stream, new vscode.CancellationTokenSource().token);
-			const text = output.join('');
-			const fakeCalls = await calls();
-			return { result, text, audit: router.audit.all(), calls: fakeCalls.map(c => c.vendor), promptChars: fakeCalls.map(c => c.promptChars) };
-		};
+	suite('Cognify roles without a chat participant (#127)', () => {
+		const assistantTabs = () => vscode.window.tabGroups.all.flatMap(group => group.tabs).filter(tab => tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes('cognify.nativeAssistant')).length;
 
-		test('/explain is served by the Tutor through the same router, footer and audit trail', async () => {
-			const { result, text, audit, calls: vendors } = await run('explain', 'what is a closure?');
+		test('the extension contributes no chat participant, and its role commands are registered', async () => {
+			const commands = await vscode.commands.getCommands(true);
 			assert.deepStrictEqual(
 				{
-					answered: text.startsWith('answer from copilot'),
-					footerRole: text.includes('&nbsp;Tutor&nbsp;</span> · served by **'),
-					footerInput: /input [1-9]\d* tokens/.test(text),
-					footerLink: text.includes('command:cognify.ai.explainRoute'),
-					metadata: [result.metadata?.cognify.role, result.metadata?.cognify.task, result.metadata?.cognify.servedBy?.vendor, result.metadata?.cognify.handoff],
-					audit: audit.map(r => [r.role, r.task, r.outcome, r.servedBy?.vendor]),
-					vendors,
+					participants: vscode.extensions.getExtension('vscode.cognify-ai')!.packageJSON.contributes.chatParticipants,
+					commands: ['cognify.explainSelection', 'cognify.reviewSelection', 'cognify.guideMe', 'cognify.fixDiagnostic', 'cognify.ai.openNativeAssistant'].filter(id => !commands.includes(id)),
 				},
-				{
-					answered: true,
-					footerRole: true,
-					footerInput: true,
-					footerLink: true,
-					metadata: ['tutor', 'explain', 'copilot', undefined],
-					audit: [['tutor', 'explain', 'success', 'copilot']],
-					vendors: ['copilot'],
-				},
+				{ participants: undefined, commands: [] },
 			);
 		});
 
-		test('/review keeps its behavior after the refactor', async () => {
-			const { result, text } = await run('review', 'focus on errors');
-			assert.deepStrictEqual(
-				[result.metadata?.cognify.role, result.metadata?.cognify.servedBy?.vendor, result.metadata?.cognify.handoff?.toRole, text.includes('Suggested handoff: **Tester**')],
-				['reviewer', 'gemini', 'tester', true],
-			);
-		});
-
-		test('with no model available, the reply says so and how to fix it, nothing is called, and the failure is audited (S6-07)', async () => {
-			const configuration = vscode.workspace.getConfiguration('cognify.ai');
-			await configuration.update('disabledVendors', ['gemini', 'openai', 'copilot', 'ollama'], vscode.ConfigurationTarget.Global);
+		test('Guide Me opens the Cognify AI panel, and a second role command reuses it', async () => {
 			try {
-				const { result, text, audit, calls: vendors } = await run('review', 'focus on errors');
-				assert.deepStrictEqual(
-					{ text: text.split('\n')[0], outcome: result.metadata?.cognify.outcome, audit: audit.map(r => r.outcome), vendors },
-					{ text: '**Cognify could not complete the review.** No language model is available for this task. Enable a provider (for example Copilot, or an OpenAI/Gemini key) and try again. [Check AI Setup](command:cognify.ai.checkSetup)', outcome: 'failed', audit: ['failed'], vendors: [] },
-				);
+				const before = assistantTabs();
+				await vscode.commands.executeCommand('cognify.guideMe');
+				for (let i = 0; i < 50 && assistantTabs() === 0; i++) {
+					await new Promise(resolve => setTimeout(resolve, 100));
+				}
+				const afterGuide = assistantTabs();
+				await vscode.commands.executeCommand('cognify.explainSelection');
+				assert.deepStrictEqual({ before, afterGuide, afterExplain: assistantTabs() }, { before: 0, afterGuide: 1, afterExplain: 1 });
 			} finally {
-				await configuration.update('disabledVendors', undefined, vscode.ConfigurationTarget.Global);
+				await vscode.commands.executeCommand('workbench.action.closeAllEditors');
 			}
-		});
-
-		test('/explain with no question and no code asks for one instead of calling a model', async () => {
-			const { result, text, audit, calls: vendors } = await run('explain', '   ');
-			assert.deepStrictEqual({ asks: text.includes('What should the Tutor explain?'), metadata: result.metadata, audit, vendors }, { asks: true, metadata: undefined, audit: [], vendors: [] });
-		});
-
-		test('/guide (Tutor) and /fix (Coder) include the project context; with none they still answer (S5-07, S5-08)', async () => {
-			const context = 'Run: `uvicorn app.main:app` (task `cognify: run`).\n'.repeat(20);
-			let asked = 0;
-			const provider = async () => {
-				asked++;
-				return context;
-			};
-			const guide = await run('guide', 'run the tests', provider);
-			await configure({});
-			const bare = await run('guide', 'run the tests');
-			await configure({});
-			const fix = await run('fix', 'NameError at line 3 of app/main.py', provider);
-			const empty = await run('fix', ' ', provider);
-			assert.deepStrictEqual({
-				guide: [guide.result.metadata?.cognify.role, guide.result.metadata?.cognify.task],
-				fix: [fix.result.metadata?.cognify.role, fix.result.metadata?.cognify.task],
-				asked,
-				contextAdded: guide.promptChars[0] - bare.promptChars[0] >= context.length,
-				emptyAsks: [empty.text.includes('What should Cognify fix?'), empty.result.metadata],
-			}, {
-				guide: ['tutor', 'explain'],
-				fix: ['coder', 'edit'],
-				asked: 2,
-				contextAdded: true,
-				emptyAsks: [true, undefined],
-			});
-		});
-
-		test('an unknown command lists the available roles', async () => {
-			const { text, calls: vendors } = await run(undefined, 'hello');
-			assert.deepStrictEqual({ lists: text.includes('`/review`') && text.includes('`/explain`'), vendors }, { lists: true, vendors: [] });
 		});
 	});
 

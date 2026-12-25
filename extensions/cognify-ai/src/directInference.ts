@@ -12,7 +12,7 @@ import { readPrivacySettings } from './routing';
 
 /**
  * Signed-out, provider-native inference smoke path. This deliberately does
- * not involve vscode.lm, chatParticipants, or Copilot sign-in.
+ * not involve vscode.lm, Chat, or a Copilot sign-in.
  *
  * No code context is implicitly attached. Responses are shown in an untitled
  * editor instead of being persisted in the routing log.

@@ -86,7 +86,7 @@ Run after every Microsoft import before merging the sync branch into `dev`:
 6. pnpm run transpile-client && pnpm run test-node
 7. Native Watchdog/node-gyp verification on Windows
 8. Cognify identity smoke test: node scripts/cognify/check-product-identity.mts
-9. Cognify AI extension tests: `cd extensions/cognify-ai && pnpm run typecheck-test && pnpm test`, then `xvfb-run -a pnpm run test-integration` (fake vendors, the participant handler, the persona files through upstream's prompt validator)
+9. Cognify AI extension tests: `cd extensions/cognify-ai && pnpm run typecheck-test && pnpm test`, then `xvfb-run -a pnpm run test-integration` (fake vendors, the role commands' requests, the persona files through upstream's prompt validator)
 10. Project Cognition initialization smoke test once implemented
 11. workflow/security configuration review
 12. update upstream-baseline.json and this document
@@ -101,15 +101,6 @@ At this baseline, Cognify intentionally differs from Microsoft VS Code OSS in:
 - DevDocs planning/governance structure;
 - Cognify product identity (`product.json` identifiers plus narrow edits to `product.ts` web fallback, `VisualElementsManifest.xml`, `resources/server/manifest.json`, `scripts/code.sh` WSL path, and `.vscode/launch.json`; see `PRODUCT_IDENTITY_AND_BRANDING.md`);
 - Cognify branding artwork (product icons and watermarks; see `resources/cognify/brand/PROVENANCE.md`);
-- **chat participant welcome line** (#28). An optional `welcomeMessage` field on the `chatParticipants` contribution, honored for built-in extensions only. It is shown in its own slot in the empty-chat welcome, below the default agent's content, and not while the anonymous sign-in terms are shown. The files involved:
-  - `chatParticipantContribTypes.ts`: the field;
-  - `chatParticipant.contribution.ts`: the schema and the built-in-only check;
-  - `chatAgents.ts`: the `IChatAgentData.welcomeMessage` field and the `getParticipantWelcomeMessages` helper;
-  - `chatWidget.ts`: fills `participantMessage`;
-  - `chatViewWelcomeController.ts`: renders `participantMessage` and compares it in `needsRerender`;
-  - `chatViewWelcome.css`: one spacing rule.
-
-  Every edit is additive and marked `Cognify` in a comment. On an upstream sync, keep the field and the rendering. If upstream gains a native way for participants to add welcome content, switch to it and drop this delta. The test is `ChatAgents › participant welcome messages` (`chatAgents.test.ts`);
 - **NLS override layer** (R-02; `REBRANDING_PLAN.md`, phase 2). Packaged builds replace reviewed "VS Code" messages with Cognify text, by NLS key, from `build/cognify/nls-rebrand.json`. The logic is in `build/cognify/nlsRebrand.ts`. Three upstream build files call it, each with one import and a few lines marked `Cognify` in a comment:
   - `build/next/nls-plugin.ts`, in `finalizeNLS`: `nls.messages.json`/`.js`;
   - `build/lib/nls.ts`, at the end of `nls()`: the same, for the gulp pipeline;
@@ -118,7 +109,6 @@ At this baseline, Cognify intentionally differs from Microsoft VS Code OSS in:
 
   On an upstream sync, keep the hooks. If upstream changed a message the table overrides, the build fails and names the key. Run `node scripts/cognify/nls-rebrand.mts` (also a CI step), fix the entries it reports, and review them. The tests are in `build/cognify/test/nlsRebrand.test.ts`;
 - **"No language model is available" for chat requests** (found in the `cognify-v0.1.0` checks). `src/vs/workbench/api/common/extHostLanguageModels.ts`, in `getLanguageModelForRequest`: when no language model is known at all (for example, signed out of Copilot), a chat request fails with "No language model is available. Sign in to GitHub Copilot, or add a model from another provider, and try again." instead of upstream's "The selected model ... is not available" or "Language model unavailable". The model is resolved before a participant's handler runs, so Cognify's extension can't say this itself. Two checks and one helper, each marked `Cognify` in a comment. On an upstream sync, keep them; drop the delta if upstream gains a message that tells a signed-out user to sign in. The test is `ExtHostLanguageModels request model resolution` (`extHostLanguageModels.test.ts`);
-- **`@cognify` is not reported as needing an update** (#127). `src/vs/workbench/contrib/chat/browser/aiCustomization/customizationMigrationServiceImpl.ts`: upstream's customization migration lists every chat participant that an extension other than Copilot Chat contributes as something that "needs an update to keep working", and a new user saw that notice for Cognify's own `@cognify`. One constant and one condition, marked `Cognify`, leave the `vscode.cognify-ai` extension out, next to upstream's own exemption for the Copilot Chat extension. A user's other customizations are still reported. On an upstream sync, keep the condition while `@cognify` is a chat participant; drop it when the Cognify roles move to what the Copilot harness supports. The test is `discovers only third-party participants and explicit user and extension tool sets` (`customizationMigrationServiceImpl.test.ts`);
 - **Shipped-build packaging hooks** (S6-16). `build/lib/extensions.ts` has two small edits, each marked `Cognify` in a comment:
   - `fromLocal` and `minifyExtensionResources` are exported, so `build/cognify/packageExtension.ts` packages cognify-ai through the product build's own steps for the CI shipped-build check (`extensions/cognify-ai/test-shipped-build.sh`);
   - `minifyExtensionResources` skips `extensions/cognify-ai/templates/*/files/**`, so the project files New Project copies keep their formatting in the installed product. Before this, the packaged build minified them: a new Next.js project got a one-line `package.json` and `tsconfig.json`.

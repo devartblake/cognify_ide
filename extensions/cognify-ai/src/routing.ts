@@ -159,8 +159,8 @@ export interface CognifyRouteResponse {
  * Routes a Cognify task to a `vscode.lm` model following the routing contract
  * (section 6): discover, pin, capability filter, per-model context check with the
  * provider's own tokenizer, health demotion, rank, try with fallback within a
- * deadline, and remember provider cooldowns. Shared by the `@cognify` chat
- * participant and the extension's public API (used by integration tests).
+ * deadline, and remember provider cooldowns. Shared by the Cognify
+ * role models and the extension's public API (used by integration tests).
  */
 export class CognifyRouter {
 	private readonly health: Map<string, VendorHealth>;

@@ -6,23 +6,20 @@ Cognify owns routing **policy**, not transport. It doesn't call provider APIs it
 
 ## Using it
 
-In Chat, use one of the role commands:
+Use one of the role commands. Each opens the **Cognify AI** panel with the request filled in and the code attached; nothing is sent until you press **Send**:
 
-| Command | Role | Task | Use it for |
-|---|---|---|---|
-| `@cognify /review` | Reviewer | `review` | Reviewing attached or selected code for bugs, security problems and missing edge cases. Add instructions after the command, for example `@cognify /review focus on error handling`. |
-| `@cognify /explain` | Tutor | `explain` | Explaining attached or selected code, or answering a programming question. Examples: `@cognify /explain how does this work?`, or `@cognify /explain what is a closure?` with nothing attached. |
-| `@cognify /guide` | Tutor | `explain` | Small numbered steps toward a goal, using the project's own run and test commands (see [Explain, Guide Me and Fix It](#explain-guide-me-and-fix-it-sprint-5)). |
-| `@cognify /fix` | Coder | `edit` | Explaining an error and proposing the smallest fix as a code block, which you apply or not. |
+| Command | Role | Use it for |
+|---|---|---|
+| **Review with Cognify** (editor menu) | Reviewer | Reviewing the selection, or the whole file, for bugs, security problems and missing edge cases. Add what to focus on to the prompt. |
+| **Explain with Cognify** (editor menu) | Tutor | Explaining the selection, the current line, or the error under the cursor. In the panel's **Explain** mode, a question with nothing attached. |
+| **Cognify: Guide Me...** | Tutor | Small numbered steps toward a goal, using the project's own run and test commands (see [Explain, Guide Me and Fix It](#explain-guide-me-and-fix-it-sprint-5)). |
+| **Fix with Cognify** (quick fix) | Coder | Explaining an error and proposing the smallest fix as a code block, which you apply or not. |
 
-Attach files with `#`, or select code first; without either, the active editor's file is used. All four commands go through the same router, privacy gate, footer and audit trail. Only the role, the task and the prompt differ. The task decides the provider order: `review` prefers Gemini, then GPT, then Copilot; `explain` prefers Copilot, then Gemini, then GPT.
+The panel sends a role command to the provider and model you chose (OpenAI, Anthropic, Google Gemini or a local Ollama), with no GitHub Copilot sign-in. It is not routed by task and has no footer; the rest of this section is about the Cognify agents in Chat, whose requests go through the router. For an agent, the task decides the provider order, a failed provider falls back to the next, and **Cognify: Why This Provider?** explains the newest request.
 
-The response footer shows:
-- the role and task;
-- the provider that answered;
-- the input size, in tokens;
-- any fallbacks, and models that were skipped (with the reason);
-- a **Why this provider?** link. It opens the full route explanation for that response, built from its audit record: the reason, each attempt with its error kind, matching rule and duration, the skipped models with reasons, the privacy class, and the input size.
+The `@cognify` chat participant was removed (#127): VS Code has deprecated extension chat participants.
+
+**Cognify: Why This Provider?** explains an agent's newest request from its audit record: the reason, each attempt with its error kind, matching rule and duration, the skipped models with reasons, the privacy class, and the input size.
 
 Every routed request is recorded in a per-workspace audit trail (the last 200 requests). The trail is metadata only: task, role, privacy class, the provider that answered, attempts with error kinds and durations, skipped models, and the reason. For agent-mode requests, it also keeps the number of tools offered and the names of the tools called. It never holds prompt, code, response or provider error text, nor tool arguments or results. The "Why this provider?" explanation shows the tool calls too.
 
@@ -34,7 +31,7 @@ Every routed request is recorded in a per-workspace audit trail (the last 200 re
 
 The extension registers its own language models, under the vendor `cognify` (**Cognify (routed by task)** in the model picker): **Cognify · Planner**, **Cognify · Coder**, **Cognify · Reviewer** and **Cognify · Tester**.
 
-A request to one of them doesn't go to a fixed model. Cognify routes it by the role's task, like `@cognify` commands:
+A request to one of them doesn't go to a fixed model. Cognify routes it by the role's task:
 - the privacy gate, which also scans tool results, such as file contents read by a tool;
 - your provider settings;
 - fallback before the first response part;
@@ -109,11 +106,11 @@ User guides: [Create a project](../../DevDocs/Guides/CREATE_A_PROJECT.md), [Envi
 ### Explain, Guide Me and Fix It (Sprint 5)
 
 Three ways to ask Cognify for help, for beginners and everyone else:
-- **Explain:** `@cognify /explain`, or **Explain with Cognify** in the editor's right-click menu (the selection, the current line, or the error under the cursor).
-- **Guide Me:** `@cognify /guide <goal>`, or **Cognify: Guide Me...**. Small numbered steps toward the goal, using this project's own run and test commands. Commands are shown for you to run; Cognify doesn't run them.
-- **Fix It:** `@cognify /fix <problem>`, the **Fix with Cognify** quick fix on an error (it attaches the code around it), or the offer that appears when a project command fails. Cognify explains the error and proposes the smallest change as a code block; you apply it with Chat's **Apply**, or not. Cognify never edits files or runs commands by itself.
+- **Explain:** **Explain with Cognify** in the editor's right-click menu (the selection, the current line, or the error under the cursor), or the panel's **Explain** mode.
+- **Guide Me:** **Cognify: Guide Me...**, or the panel's **Guide Me** mode. Small numbered steps toward the goal, using this project's own run and test commands. Commands are shown for you to run; Cognify doesn't run them.
+- **Fix It:** the **Fix with Cognify** quick fix on an error (it attaches the code around it), or the offer that appears when a project command fails. Cognify explains the error and proposes the smallest change as a code block; you copy it into your file, or not. Cognify never edits files or runs commands by itself.
 
-Guide Me and Fix It include what Project Cognition knows about running and testing the project. The privacy gate applies as for every request.
+Each opens the Cognify AI panel (`beginnerModes.ts`, `nativeAssistant.ts`); the attached code is shown there and can be removed. Guide Me and Fix It include what Project Cognition knows about running and testing the project, unless the check box under the prompt is cleared. The privacy gate applies: a credential in the request, or code attached from a sensitive file, keeps it off cloud providers (`assessDirectPrivacy` in `directAssistantService.ts`).
 
 ### Role personas (agents)
 
@@ -127,7 +124,7 @@ The extension also contributes five custom agents, which appear in the Chat view
 | Cognify Tester | `search`, `read`, `edit`, `execute`, `projectModel` | **Review the Tests** → Cognify Reviewer |
 | Cognify Tutor | `search`, `read`, `projectModel` (read-only) | **Make the Change** → Cognify Coder |
 
-Each persona runs on its role's Cognify model (`model: Cognify · Coder (cognify)`, and so on). So in agent mode, every request it sends goes through the Cognify router, just like `@cognify` commands:
+Each persona runs on its role's Cognify model (`model: Cognify · Coder (cognify)`, and so on). So in agent mode, every request it sends goes through the Cognify router:
 - the task-based provider order;
 - fallback;
 - the privacy gate, which also scans tool results;
@@ -142,13 +139,11 @@ The `search` and `edit` tool sets are contributed by GitHub Copilot; without it 
 
 ### Prerequisite: GitHub Copilot sign-in
 
-Chat only runs `@cognify` requests once GitHub Copilot is signed in, even if other language models are available (Sprint 2 decision, see [`AGENT_ROLES_AND_REUSE_MATRIX.md`](../../DevDocs/Architecture/AGENT_ROLES_AND_REUSE_MATRIX.md), finding 1). Without it, Chat reports "Language model unavailable" before Cognify can respond. Cognify points this out in four places:
+Chat only runs the Cognify agents once GitHub Copilot is signed in, even if other language models are available (Sprint 2 decision, see [`AGENT_ROLES_AND_REUSE_MATRIX.md`](../../DevDocs/Architecture/AGENT_ROLES_AND_REUSE_MATRIX.md), finding 1). Without it, Chat reports "Language model unavailable" before Cognify can respond. The Cognify AI panel and the role commands don't need it. Cognify points this out in two places:
 
-- **Chat panel welcome line:** shown in the empty chat, below Copilot's content, with a **Check AI Setup** link. It is contributed through `chatParticipants[].welcomeMessage`, and never replaces the chat input or Copilot's sign-in prompt.
-- **Participant description:** the `@cognify` description in Chat names the requirement.
-- **Warning when `@cognify` is first used:** if no Copilot model is available, a warning offers **Sign In to Copilot** (Copilot's own sign-in flow), **Check AI Setup**, and **Don't Show Again**.
+- **Warning at startup:** if no Copilot model is available, a warning offers **Sign In to Copilot** (Copilot's own sign-in flow), **Check AI Setup**, and **Don't Show Again**.
 - **`Cognify: Check AI Setup`** reports:
-  - whether Chat can run `@cognify`;
+  - whether Chat can run the Cognify agents;
   - each vendor with its number of models, and whether it's Copilot, local, or uses your API key;
   - disabled vendors and cooldowns;
   - the routing and privacy settings in effect.
@@ -224,11 +219,13 @@ A response counts as accepted once its first fragment arrives. After that, a fai
 | `media/walkthrough/` | The pages of the **Get Started with Cognify IDE** walkthrough. |
 | `templates/` | The project templates (data). `src/test/fixtures/templates.snapshot.json` pins their rendered output. |
 | `src/modelProvider.ts` | The `cognify` vendor's role models: routes agent-mode requests, with their tools, through the router. |
-| `src/rolePrompts.ts`, `src/roles.ts` | The role-command table and prompts (pure), and the participant handler that runs every command through the router (`createRoleHandler`). |
-| `src/routeExplanation.ts` | The "Why this provider?" footer link and the explanation dialog. |
+| `src/rolePrompts.ts` | The role commands' prompts (pure). |
+| `src/beginnerModes.ts` | Explain, Review and Fix with Cognify and Guide Me: each builds a request for the Cognify AI panel. |
+| `src/nativeAssistant.ts`, `src/nativeAssistantProtocol.ts`, `src/directAssistantService.ts` | The Cognify AI panel, the messages its page may send, and the service that builds a request, applies the privacy gate and sends it to one direct provider. |
+| `src/routeExplanation.ts` | **Cognify: Why This Provider?** and the explanation dialog. |
 | `src/router.ts` | Pure routing logic with no `vscode` import: role map, candidate selection, error tables, cooldown policy, fallback loop. |
 | `src/routing.ts` | `CognifyRouter`: `vscode.lm` discovery, token counting, settings, persistence, first-fragment acceptance. |
-| `src/extension.ts` | The `@cognify` chat participant, trace metadata and audit log. `activate` returns `CognifyAiApi` (`router`, `projectModel`, `checkSetup`, `checkEnvironment`). |
+| `src/extension.ts` | Registration of everything above, and the audit log commands. `activate` returns `CognifyAiApi` (`router`, `projectModel`, `checkSetup`, `checkEnvironment`). |
 | `agents/*.agent.md` | The role personas (data only). `src/test/agentPersonas.test.ts` keeps their handoffs in step with the role map. |
 | `test-fixtures/fake-lm/` | Test-only fake `vscode.lm` vendors (not packaged). |
 

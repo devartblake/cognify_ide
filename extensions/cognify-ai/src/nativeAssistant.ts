@@ -5,13 +5,20 @@
 
 import { randomBytes } from 'node:crypto';
 import * as vscode from 'vscode';
-import { DirectAssistantService, type DirectAssistantSelection } from './directAssistantService';
+import { assessDirectPrivacy, DirectAssistantService, type DirectAssistantContext, type DirectAssistantSelection } from './directAssistantService';
 import { DirectHttpProvider } from './providers/httpProviders';
 import { SecretStorageCredentials } from './providers/credentials';
 import { DIRECT_PROVIDER_IDS, DIRECT_PROVIDER_LABELS, directProviderLabel, type DirectProviderId } from './providers/contracts';
 import { DirectProviderRegistry, type ProviderAccessPolicy } from './providers/registry';
 import { readPrivacySettings, readRoutingSettings } from './routing';
-import { parseNativeAssistantMessage, renderNativeAssistantHtml, type NativeAssistantMessage } from './nativeAssistantProtocol';
+import { parseNativeAssistantMessage, renderNativeAssistantHtml, type NativeAssistantMessage, type NativeAssistantRequest } from './nativeAssistantProtocol';
+import type { ContextMaterial } from './rolePrompts';
+
+/** The most attached code the panel takes; longer code is cut, and the panel shows what is left. */
+const MAX_ATTACHMENT_CHARS = 60_000;
+
+/** How the project is run and tested, from Project Cognition; `undefined` when unknown. */
+export type ProjectFactsProvider = (token: vscode.CancellationToken) => Promise<string | undefined>;
 
 const VIEW_TYPE = 'cognify.nativeAssistant';
 
@@ -22,8 +29,15 @@ class NativeAssistant implements vscode.Disposable {
 	private selection: DirectAssistantSelection | undefined;
 	private readonly service: DirectAssistantService;
 	private readonly credentials: SecretStorageCredentials;
+	private readonly projectFacts: ProjectFactsProvider;
+	/** The code the panel shows as attached. Kept here, so what is sent is what was attached, whatever the page says. */
+	private attachment: ContextMaterial | undefined;
+	/** A request from an editor command that the page has not shown yet. */
+	private pending: NativeAssistantRequest | undefined;
+	private ready = false;
 
-	constructor(context: vscode.ExtensionContext) {
+	constructor(context: vscode.ExtensionContext, projectFacts: ProjectFactsProvider) {
+		this.projectFacts = projectFacts;
 		this.credentials = new SecretStorageCredentials(context.secrets);
 		const registry = new DirectProviderRegistry();
 		for (const id of DIRECT_PROVIDER_IDS) {
@@ -32,9 +46,14 @@ class NativeAssistant implements vscode.Disposable {
 		this.service = new DirectAssistantService(registry);
 	}
 
-	show(): void {
+	/** Open the panel; with a request, show its mode, prompt and attached code for the user to send. */
+	show(request?: NativeAssistantRequest): void {
+		if (request) {
+			this.pending = request.material ? { ...request, material: { ...request.material, text: request.material.text.slice(0, MAX_ATTACHMENT_CHARS) } } : request;
+		}
 		if (this.panel) {
 			this.panel.reveal();
+			void this.showPending();
 			return;
 		}
 		const panel = vscode.window.createWebviewPanel(VIEW_TYPE, vscode.l10n.t('Cognify AI'), vscode.ViewColumn.Beside, {
@@ -50,8 +69,22 @@ class NativeAssistant implements vscode.Disposable {
 			this.cancellation = undefined;
 			this.selection = undefined;
 			this.panel = undefined;
+			this.attachment = undefined;
+			this.pending = undefined;
+			this.ready = false;
 		});
 		panel.webview.onDidReceiveMessage(message => void this.handle(message, panel));
+	}
+
+	/** Hand the pending request to the page, once the page listens. Not while a request runs: its inputs are locked. */
+	private async showPending(): Promise<void> {
+		const request = this.pending;
+		if (!request || !this.panel || !this.ready || this.running) {
+			return;
+		}
+		this.pending = undefined;
+		this.attachment = request.material;
+		await this.panel.webview.postMessage({ type: 'request', mode: request.mode, prompt: request.prompt, attachment: request.material && { label: request.material.label, text: request.material.text } });
 	}
 
 	private policy(): ProviderAccessPolicy {
@@ -99,6 +132,15 @@ class NativeAssistant implements vscode.Disposable {
 			this.cancellation?.cancel();
 			return;
 		}
+		if (msg.type === 'ready') {
+			this.ready = true;
+			await this.showPending();
+			return;
+		}
+		if (msg.type === 'removeAttachment') {
+			this.attachment = undefined;
+			return;
+		}
 		if (msg.type === 'changeProvider') {
 			if (!this.running) {
 				this.selection = undefined;
@@ -114,17 +156,20 @@ class NativeAssistant implements vscode.Disposable {
 		const subscription = source.token.onCancellationRequested(() => abort.abort());
 		this.cancellation = source;
 		try {
-			await this.respond(msg, panel, abort.signal);
+			await this.respond(msg, panel, abort.signal, source.token);
 		} finally {
 			this.running = false;
 			if (this.cancellation === source) { this.cancellation = undefined; }
 			subscription.dispose();
 			source.dispose();
-			if (this.panel === panel) { await panel.webview.postMessage({ type: 'done' }); }
+			if (this.panel === panel) {
+				await panel.webview.postMessage({ type: 'done' });
+				await this.showPending();
+			}
 		}
 	}
 
-	private async respond(message: Extract<NativeAssistantMessage, { type: 'submit' }>, panel: vscode.WebviewPanel, signal: AbortSignal): Promise<void> {
+	private async respond(message: Extract<NativeAssistantMessage, { type: 'submit' }>, panel: vscode.WebviewPanel, signal: AbortSignal, token: vscode.CancellationToken): Promise<void> {
 		try {
 			// Revalidate policy on each request; settings can change while the
 			// panel is open. Never silently choose a legacy or cloud model.
@@ -137,6 +182,19 @@ class NativeAssistant implements vscode.Disposable {
 				await panel.webview.postMessage({ type: 'status', text: signal.aborted ? 'Cancelled' : 'Nothing was sent. Choose a provider and model to send your request.' });
 				return;
 			}
+			const usesProjectFacts = message.projectFacts && (message.mode === 'guide' || message.mode === 'fix');
+			const context: DirectAssistantContext = {
+				material: message.attached && this.attachment ? [this.attachment] : [],
+				projectFacts: usesProjectFacts ? await this.projectFacts(token).catch(() => undefined) : undefined,
+			};
+			if (this.panel !== panel || signal.aborted) { return; }
+			const policy = this.policy();
+			const privacy = assessDirectPrivacy(message.mode, message.prompt, context);
+			if (privacy.privacy === 'local-only' && !this.service.allowed(this.selection.providerId, { ...policy, localOnly: true })) {
+				// The reasons name detectors and file paths, never the secret or the code.
+				await panel.webview.postMessage({ type: 'status', text: vscode.l10n.t('Nothing was sent. This request has to stay on this computer: {0}. Use Change Model to choose a local model, or remove that content.', privacy.reasons.join('; ')) });
+				return;
+			}
 			const providerLabel = directProviderLabel(this.selection.providerId);
 			await panel.webview.postMessage({ type: 'selection', providerId: providerLabel, modelId: this.selection.modelId });
 			await panel.webview.postMessage({ type: 'status', text: `Using ${providerLabel} / ${this.selection.modelId} (direct)` });
@@ -145,8 +203,9 @@ class NativeAssistant implements vscode.Disposable {
 				...this.selection,
 				mode: message.mode,
 				prompt: message.prompt,
+				context,
 				signal,
-				policy: this.policy(),
+				policy,
 				onEvent: async event => {
 					if (this.panel !== panel || signal.aborted) { return; }
 					if (event.type === 'text-delta') {
@@ -175,8 +234,14 @@ class NativeAssistant implements vscode.Disposable {
 	}
 }
 
-/** Independent editor-owned UI. Legacy commands are retained only for migration. */
-export function registerNativeAssistant(context: vscode.ExtensionContext): vscode.Disposable {
-	const view = new NativeAssistant(context);
-	return vscode.Disposable.from(view, vscode.commands.registerCommand('cognify.ai.openNativeAssistant', () => view.show()));
+/** The Cognify AI panel, for the commands that open it with a request. */
+export interface NativeAssistantHandle extends vscode.Disposable {
+	open(request?: NativeAssistantRequest): void;
+}
+
+/** Independent editor-owned UI: Cognify's assistant, on direct providers, without Chat or a Copilot sign-in. */
+export function registerNativeAssistant(context: vscode.ExtensionContext, projectFacts: ProjectFactsProvider): NativeAssistantHandle {
+	const view = new NativeAssistant(context, projectFacts);
+	const store = vscode.Disposable.from(view, vscode.commands.registerCommand('cognify.ai.openNativeAssistant', () => view.show()));
+	return { open: request => view.show(request), dispose: () => store.dispose() };
 }

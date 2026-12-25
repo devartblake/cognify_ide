@@ -11,7 +11,7 @@ import { resolveDevContainerCli, runDevContainerCli } from './environments/devCo
 import { DevContainerRunner, EnvironmentOutput, ManagedEnvironment, PROJECT_COMMANDS, ProjectCommand, readProjectFile } from './environments/managedLocal';
 import type { CognifyProjectFile } from './environments/newProject';
 import { nodeProcessRunner, ProcessRunner } from './environments/runtimes';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 export const TASK_TYPE = 'cognify';
 
