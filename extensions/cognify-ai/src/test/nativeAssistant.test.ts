@@ -10,6 +10,7 @@ describe('Native assistant protocol S8-01', () => {
 	test('accepts only read-only modes and validated nonempty prompts', () => {
 		assert.deepEqual(parseNativeAssistantMessage({ type: 'submit', mode: 'plan', prompt: 'Help me' }), { type: 'submit', mode: 'plan', prompt: 'Help me' });
 		assert.deepEqual(parseNativeAssistantMessage({ type: 'submit', mode: 'chat', prompt: 'What?' }), { type: 'submit', mode: 'chat', prompt: 'What?' });
+		assert.deepEqual(['explain', 'guide', 'fix', 'review'].map(mode => parseNativeAssistantMessage({ type: 'submit', mode, prompt: 'x' })?.type === 'submit'), [true, true, true, true]);
 		for (const candidate of [null, [], { type: 'submit', mode: 'agent', prompt: 'run' }, { type: 'submit', mode: 'edit', prompt: 'write' }, { type: 'submit', mode: 'chat', prompt: ' ' }, { type: 'submit', mode: 'chat', prompt: 'x'.repeat(MAX_PROMPT_CHARS + 1) }, { type: 'execute', command: 'rm -rf /' }]) {
 			assert.equal(parseNativeAssistantMessage(candidate), undefined);
 		}
@@ -29,6 +30,7 @@ describe('Native assistant protocol S8-01', () => {
 		assert.doesNotMatch(html, /innerHTML|enableCommandUris|unsafe-inline/);
 		assert.match(html, /option value="agent" disabled/);
 		assert.match(html, /option value="edit" disabled/);
+		assert.match(html, /option value="explain">Explain<.*option value="guide">Guide Me<.*option value="fix">Fix \(proposes a change\)<.*option value="review">Review</);
 		assert.match(html, /changeProvider/);
 		assert.match(html, /selection\.textContent/);
 		assert.match(html, /aria-live="polite"/);

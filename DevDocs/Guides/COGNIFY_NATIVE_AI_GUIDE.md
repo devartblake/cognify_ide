@@ -5,7 +5,7 @@
 
 ## First use
 1. Launch **Cognify IDE**, open the Start Page and choose **Ask Cognify**, or run **Cognify: Open Cognify AI** from the Command Palette.
-2. Select **Chat** (questions) or **Plan** (read-only guidance).
+2. Select **Chat** (questions) or **Plan** (read-only guidance), or one of Cognify's roles: **Explain**, **Guide Me**, **Fix** (proposes a change; you apply it) or **Review**. For a role, paste the code or the error you mean into the prompt.
 3. Enter your own text and use **Send** or **Ctrl+Enter** (Cmd+Enter on macOS).
 4. When prompted, choose a provider (**OpenAI, Anthropic, Gemini, Ollama**) and a model. Current provider and model are shown above the prompt.
 5. For a cloud provider, choose **Configure Provider** to store its API key through VS Code SecretStorage; keys are not saved in the project.

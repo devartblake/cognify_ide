@@ -6,6 +6,10 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ## [Unreleased]
 
+### Added
+
+- **Cognify's roles in the Cognify AI panel (#127, #137).** The panel's mode list has **Explain**, **Guide Me**, **Fix** and **Review** next to Chat and Plan. They are the `@cognify` commands' roles, with the same instructions, on the provider and model you choose, so they need no GitHub Copilot sign-in and no chat participant. Paste the code or the error you mean: the panel sends what you type and nothing from the workspace, so Guide Me and Fix do not know how your project is run and tested, as `@cognify /guide` and `/fix` do. Fix proposes a change for you to apply. `@cognify` in Chat is unchanged.
+
 ## [cognify-v0.2.1] - 2026-12-24
 
 A follow-up to `cognify-v0.2.0`, a [pre-release](https://github.com/devartblake/cognify_ide/releases/tag/cognify-v0.2.1) built from `main` at `baf4598`: Cognify's own AI panel now works without GitHub Copilot, as a preview, and two fixes. Like 0.2.0 it is a pre-release for Windows x64 on Code - OSS 1.152.0, and it is not code-signed. The Copilot-independent AI work (Sprint 8) is not finished: its certification gates have not been run, and no answer from a real provider was checked for this release.
