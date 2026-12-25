@@ -8,7 +8,18 @@ The AI extension also keeps its own log: [`extensions/cognify-ai/CHANGELOG.md`](
 
 ### Added
 
-- **Cognify's roles in the Cognify AI panel (#127, #137).** The panel's mode list has **Explain**, **Guide Me**, **Fix** and **Review** next to Chat and Plan. They are the `@cognify` commands' roles, with the same instructions, on the provider and model you choose, so they need no GitHub Copilot sign-in and no chat participant. Paste the code or the error you mean: the panel sends what you type and nothing from the workspace, so Guide Me and Fix do not know how your project is run and tested, as `@cognify /guide` and `/fix` do. Fix proposes a change for you to apply. `@cognify` in Chat is unchanged.
+- **Cognify's roles in the Cognify AI panel (#127, #137).** The panel's mode list has **Explain**, **Guide Me**, **Fix** and **Review** next to Chat and Plan. They are the roles of the former `@cognify` commands, with the same instructions, on the provider and model you choose, so they need no GitHub Copilot sign-in and no chat participant. Fix proposes a change for you to apply.
+- **Review with Cognify** in the editor's right-click menu: it opens the panel in Review mode with the selection, or the whole file, attached.
+
+### Changed
+
+- **The role commands open the Cognify AI panel, not Chat (#127).** **Explain with Cognify**, **Fix with Cognify** (the quick fix, and the offer after a failed project command) and **Cognify: Guide Me...** fill in the request and attach the code they are about. The panel shows the attached code, and **Remove Attachment** takes it out; nothing is sent until you press **Send**. Guide Me and Fix also send how the project is run and tested, unless you clear the check box under the prompt. Guide Me no longer asks for the goal in a box first: type it in the panel.
+- **The panel applies the privacy gate.** A request that contains a credential, or code attached from a sensitive file such as `.env`, is not sent to a cloud provider; the panel says nothing was sent and names the reason.
+- **Cognify: Check AI Setup** and the startup notice say that the Cognify agents in Chat need a GitHub Copilot sign-in and that the Cognify AI panel doesn't.
+
+### Removed
+
+- **`@cognify` in Chat (#127).** Cognify no longer contributes a chat participant, which VS Code has deprecated and reported under **Customizations → Migrations**. With it go its line in the empty Chat view, the answer footer of the role commands, and two sets of upstream edits: the participant welcome line (#28) and the exemption that hid the migration notice for `@cognify`. A role command now goes to the one provider you choose: it is not routed by task, has no fallback, and is not in the AI routing log; that remains for the Cognify agents in Chat.
 
 ## [cognify-v0.2.1] - 2026-12-24
 

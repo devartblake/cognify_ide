@@ -12,7 +12,7 @@ import { requestProjectTrust } from './environmentTasks';
 import { readProjectFile } from './environments/managedLocal';
 import { CreatedProjectNote, isJustCreatedProject } from './environments/newProject';
 import { ProjectModelService } from './projectModelService';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 export const WALKTHROUGH_ID = 'vscode.cognify-ai#cognify.gettingStarted';
 const WALKTHROUGH_SHOWN_KEY = 'cognify.onboarding.walkthroughShown.v1';
@@ -65,7 +65,7 @@ async function showProjectNote(workspaceState: vscode.Memento): Promise<void> {
 	}
 	await workspaceState.update(PROJECT_NOTE_SHOWN_KEY, true);
 	const run = vscode.l10n.t('Run Project');
-	if (await vscode.window.showInformationMessage(vscode.l10n.t('Cognify knows how to run and test this project. Ask it with @cognify /guide, or run it now.'), run) === run) {
+	if (await vscode.window.showInformationMessage(vscode.l10n.t('Cognify knows how to run and test this project. Ask it with Guide Me in the Command Palette, or run it now.'), run) === run) {
 		await vscode.commands.executeCommand('cognify.project.run');
 	}
 }

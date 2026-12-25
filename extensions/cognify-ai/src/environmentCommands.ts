@@ -9,7 +9,7 @@ import { containerAvailable, CreatedProjectNote, NewProjectResult, NewProjectUi,
 import { hostOs, PackageManager, Remediation, remediationFor } from './environments/remediation';
 import { checkRequirements, detectRuntimes, nodeProcessRunner, ProcessRunner, RequirementCheck, RUNTIME_IDS, RuntimeId, RuntimeState, RuntimeStatus } from './environments/runtimes';
 import { loadTemplates, ProjectNameProblem } from './environments/templates';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 /** Product names: not translated. */
 export const RUNTIME_NAMES: Record<RuntimeId, string> = {

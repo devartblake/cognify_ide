@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import { answer, answerRecentChanges, ProjectQuery, QueryAnswer, RecentChanges } from './projectModel/queries';
 import { ProjectModelService } from './projectModelService';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 import { readPrivacySettings } from './routing';
 
 export const PROJECT_MODEL_TOOL = 'cognify_projectModel';

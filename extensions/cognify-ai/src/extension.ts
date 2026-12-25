@@ -16,13 +16,10 @@ import { registerBeginnerModes } from './beginnerModes';
 import { indexOnOpen, registerOnboarding, showFirstRunWalkthrough } from './onboarding';
 import { registerStartPage } from './startPage';
 import { registerRouteExplanation } from './routeExplanation';
-import { createRoleHandler } from './roles';
 import { registerIndependentCodeSearch } from './independentRetrieval';
 import { registerNativeAssistant } from './nativeAssistant';
 import { registerDirectProviderSetup } from './directProviderSetup';
 import { registerDirectInference } from './directInference';
-
-const PARTICIPANT_ID = 'cognify.roles';
 
 export function activate(context: vscode.ExtensionContext): CognifyAiApi {
 	const log = vscode.window.createOutputChannel('Cognify AI', { log: true });
@@ -33,9 +30,8 @@ export function activate(context: vscode.ExtensionContext): CognifyAiApi {
 	const runner = new ProjectRunner();
 	const startPage = registerStartPage(context);
 
-	const handleRequest = createRoleHandler(router, log, token => projectContextFor(projectModel, token));
-	const participant = vscode.chat.createChatParticipant(PARTICIPANT_ID, (request, _chatContext, stream, token) => handleRequest(request, stream, token));
-	participant.iconPath = new vscode.ThemeIcon('sparkle');
+	// Cognify's assistant is its own panel; it contributes no chat participant (#127).
+	const assistant = registerNativeAssistant(context, token => projectContextFor(projectModel, token));
 
 	context.subscriptions.push(
 		log,
@@ -43,14 +39,13 @@ export function activate(context: vscode.ExtensionContext): CognifyAiApi {
 		registerEnvironmentTasks(log),
 		runner,
 		registerRunCommands(runner, log),
-		registerBeginnerModes(),
+		registerBeginnerModes(request => assistant.open(request)),
 		startPage,
 		registerIndependentCodeSearch(),
-		registerNativeAssistant(context),
+		assistant,
 		registerDirectProviderSetup(context),
 		registerDirectInference(context),
 		registerOnboarding(context, projectModel, log, firstRun => startPage.showAtStartup(firstRun)),
-		participant,
 		vscode.commands.registerCommand('cognify.ai.showAuditLog', () => log.show()),
 		vscode.commands.registerCommand('cognify.ai.exportAuditLog', () => exportAuditLog(router)),
 		vscode.commands.registerCommand('cognify.ai.clearAuditLog', async () => {

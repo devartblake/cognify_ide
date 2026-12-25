@@ -1,6 +1,6 @@
 # Moving `@cognify` Off Chat Participants
 
-- **Status:** In progress. Proposed on 2026-11-05; the first phase was done on 2026-12-21 (issue #127): see [Progress](#progress). `@cognify` stays until the remaining steps are done.
+- **Status:** Done on 2026-12-24 (issue #127): the participant is removed. See [Progress](#progress). The plan below is kept as the record; it proposed custom agents for the role commands, and the role commands went to the Cognify AI panel instead.
 - **Trigger:** **Customizations → Migrations** lists `@cognify` under "Replace Chat Participant". Upstream has deprecated chat participants and says the Copilot harness doesn't support them (`customizationMigrationDashboard.ts`). Its guidance tells users to "ask the extension publisher whether it provides an agent plugin, MCP server, or extension tools", and to "use a custom agent when the integration needs an ongoing specialist role".
 - **Related:** [`AGENT_ROLES_AND_REUSE_MATRIX.md`](AGENT_ROLES_AND_REUSE_MATRIX.md), [`ADR-0001`](ADR-0001-AI-PROVIDER-ABSTRACTION-AND-ROUTING.md), [`AI_PROVIDER_ROUTING_CONTRACT.md`](AI_PROVIDER_ROUTING_CONTRACT.md), `DevDocs/Quality/DEV_BUILD_VERIFICATION_2026-11-05.md` (branding item 7).
 
@@ -75,16 +75,25 @@ Already participant-free:
 - In a Local chat, picking **Cognify Tutor** switches the model to `Cognify · Tutor`. In a Copilot harness chat the model picker kept the model it had (`Cognify · Coder`, the only one offered while signed out), so the agent's `model:` line was not applied there.
 - Not checked: a served answer from an agent in either harness (it needs a Copilot sign-in), and whether a request to a Cognify model in the Copilot harness goes through the router.
 
-### Remaining
+### Done on 2026-12-24: the participant is removed
 
-4. **Beginner modes** still open Chat with `@cognify` queries. Moving them to agents changes what Fix with Cognify does: the Coder agent can edit files and run commands (each tool call asks first), while `@cognify /fix` only proposes a change. **Decided by the owner on 2026-12-21: Fix stays on `@cognify` for now.** Explain and Guide Me stay with it. Revisit when upstream removes Local chat, or after the signed-in check below.
-5. **The welcome line (#28)** still reads the participant's `welcomeMessage`; it now names the agents too.
-6. **Removing `chatParticipants`** waits for steps 4 and 5, and for the check that a Cognify model is routed in the Copilot harness. Until upstream removes Local chat, the participant keeps working.
+The owner decided on 2026-12-24 to remove `@cognify` once the Cognify AI panel's roles had the selection and the project facts. The role commands did not move to agents (step 4 as proposed): they moved to the panel, which keeps Fix a proposal the user applies.
 
-The open questions above are still open, except that the agents and the `cognify_projectModel` tool are confirmed to be offered in the Copilot harness.
+4. **Beginner modes** open the Cognify AI panel. **Explain with Cognify**, **Fix with Cognify**, **Cognify: Guide Me...** and a new **Review with Cognify** fill in the request and attach the code; the panel shows the attachment and nothing is sent until the user sends it. Guide Me and Fix add the project's run and test facts.
+5. **The welcome line (#28)** is removed, with its six upstream edits.
+6. **`chatParticipants`** is removed from the extension, with `roles.ts` (the participant handler and its footer), and the upstream edit that left `@cognify` out of the Migrations notice.
+
+What changed for users:
+
+- A role command goes to the one provider and model chosen in the panel. It is not routed by task, has no fallback, no audit record and no "Why this provider?". Those remain for the agents.
+- A role command no longer needs a GitHub Copilot sign-in, and can no longer use Copilot's models; the agents do.
+- The answer is plain text in the panel, without Chat's **Apply** button.
+- `#` attachments are gone with Chat; the editor commands attach the selection, the line, the file or the lines around a problem.
+
+Not checked: an answer from a provider in a role mode, and the packaged build's Chat view (the dev build's Migrations page lists only `@participant2`, from upstream's API test extension, which is not shipped).
 
 ## Test impact
 
 - Unit: `rolePrompts.test.ts` stays (the prompt text moves into agent files); `agentPersonas.test.ts` covers the Tutor agent.
-- Integration: the role-command tests move from participant requests to agent requests with fake vendors. The MVP scenario test (S6-06) changes its `/guide` and `/fix` steps.
+- Integration: the six participant-handler tests are removed with the handler. Three replace them: no chat participant is contributed, Guide Me opens the panel, and the Explain and Review requests. The MVP scenario test (S6-06) checks that the Guide Me and Fix requests carry the project's run and test commands. The privacy gate and the request's contents are unit tested (`directAssistantService.test.ts`).
 - Manual: the signed-in session (S6-02) repeats with the agents.

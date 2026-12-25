@@ -8,7 +8,7 @@ import { canBeInput, ChangeBatcher } from './projectModel/batching';
 import { assembleModel, buildIndex, DEFAULT_BUDGETS, FileChange, IndexState, refreshIndex, RefreshReport } from './projectModel/indexer';
 import { PROJECT_MODEL_SCHEMA_VERSION, ProjectModel } from './projectModel/model';
 import { INPUT_GLOBS } from './projectModel/parsers';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 const STORAGE_FILE = `project-model.v${PROJECT_MODEL_SCHEMA_VERSION}.json`;
 

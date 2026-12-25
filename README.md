@@ -22,7 +22,7 @@ Cognify IDE is an AI-native development environment built on the open-source [`C
 - **Build and run it** on your machine or in its Dev Container. Cognify checks which tools you have and shows how to install a missing one; it never installs anything itself.
 - **Run and preview it** beside your code: **▶ Run** in the status bar.
 - **Its own look:** the Cognify Dark and Cognify Light themes, Cognify icons, and a start page with New Project, Open Folder, Run Project and Ask Cognify.
-- **Ask for help** in Chat with role commands (`@cognify /explain`, `/guide`, `/fix` and `/review`) or with the Cognify agents in the agent picker (Tutor, Coder, Reviewer, Planner, Tester). Cognify routes each request to a suitable model, follows your privacy settings, and shows which model answered and why. It proposes changes; it doesn't edit your files or run commands by itself.
+- **Ask for help** with role commands in the editor (**Explain with Cognify**, **Review with Cognify**, **Fix with Cognify**, **Guide Me**), which open the Cognify AI panel on a provider you configure, or in Chat with the Cognify agents in the agent picker (Tutor, Coder, Reviewer, Planner, Tester). Cognify routes each request to a suitable model, follows your privacy settings, and shows which model answered and why. It proposes changes; it doesn't edit your files or run commands by itself.
 
 ## Status
 

@@ -15,9 +15,9 @@ import { rmSync } from 'fs';
 import 'mocha';
 import { join } from 'path';
 import * as vscode from 'vscode';
+import { buildDirectPrompt } from '../directAssistantService';
 import type { NewProjectUi } from '../environments/newProject';
 import { projectContextFor } from '../projectModelTool';
-import { createRoleHandler, RoleResponseStream } from '../roles';
 import type { CognifyAiApi } from '../routing';
 
 /** Runs a `cognify` task and resolves with its exit code. */
@@ -61,24 +61,15 @@ suite('MVP scenario (S6-06)', () => {
 			const run = await api.runProject(folder, { timeoutMs: 120_000 });
 			const body = run.outcome === 'running' ? await (await fetch(run.url)).json() : undefined;
 
-			// 4. Ask Cognify about the open file: the Tutor (/guide) and the Coder (/fix) get the
-			// project's run and test commands from Project Cognition.
+			// 4. Guide Me and Fix, about the open file: their requests carry the project's run and
+			// test commands from Project Cognition.
 			await vscode.window.showTextDocument(vscode.Uri.file(join(folder, 'app', 'main.py')));
 			await api.projectModel.rebuild();
-			const contexts: (string | undefined)[] = [];
-			const handler = createRoleHandler(api.router, { info: () => { }, warn: () => { } }, async token => {
-				const context = await projectContextFor(api.projectModel, token);
-				contexts.push(context);
-				return context;
-			});
-			const ask = async (command: string, prompt: string) => {
-				const output: string[] = [];
-				const stream: RoleResponseStream = { markdown: value => { output.push(typeof value === 'string' ? value : value.value); }, progress: () => { } };
-				const result = await handler({ command, prompt, references: [] }, stream, new vscode.CancellationTokenSource().token);
-				return { role: result.metadata?.cognify.role, outcome: result.metadata?.cognify.outcome, answered: output.join('').startsWith('answer from') };
-			};
-			const guide = await ask('guide', 'how do I run this app and see it?');
-			const fix = await ask('fix', 'NameError: name \'FastAPI\' is not defined (app/main.py, line 3)');
+			const projectFacts = await projectContextFor(api.projectModel);
+			const requests = [
+				buildDirectPrompt('guide', 'how do I run this app and see it?', { projectFacts }),
+				buildDirectPrompt('fix', 'NameError: name \'FastAPI\' is not defined (app/main.py, line 3)', { projectFacts }),
+			];
 
 			// 5. Stop.
 			await api.stopProject(folder);
@@ -89,9 +80,7 @@ suite('MVP scenario (S6-06)', () => {
 				tests,
 				run: run.outcome === 'running' ? [run.port, run.surface] : run,
 				body,
-				guide,
-				fix,
-				context: contexts.map(context => !!context && context.includes('uvicorn app.main:app') && context.includes('pytest')),
+				requests: requests.map(request => [/You are the (\w+) role/.exec(request)?.[1], request.includes('uvicorn app.main:app') && request.includes('pytest')]),
 				afterStop: api.projectRunState(folder),
 			}, {
 				created: ['fastapi', 'host', true],
@@ -99,9 +88,7 @@ suite('MVP scenario (S6-06)', () => {
 				tests: 0,
 				run: [8000, 'integratedBrowser'],
 				body: { message: 'Hello from MVP Demo' },
-				guide: { role: 'tutor', outcome: 'success', answered: true },
-				fix: { role: 'coder', outcome: 'success', answered: true },
-				context: [true, true],
+				requests: [['Tutor', true], ['Coder', true]],
 				afterStop: { state: 'stopped' },
 			});
 		} finally {

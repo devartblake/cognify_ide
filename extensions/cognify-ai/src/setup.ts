@@ -7,9 +7,9 @@
 // unit tested with `node --test`; the extension formats it for the user.
 
 /**
- * - `ready`: a Copilot model is available, so Chat dispatches `@cognify` requests.
+ * - `ready`: a Copilot model is available, so Chat runs the Cognify agents.
  * - `needs-copilot`: other vendors have models (the router can use them), but
- *   Chat only dispatches participant requests once Copilot is signed in
+ *   Chat only runs agents once Copilot is signed in
  *   (AGENT_ROLES_AND_REUSE_MATRIX.md, finding 1).
  * - `no-models`: no language model is available at all.
  */

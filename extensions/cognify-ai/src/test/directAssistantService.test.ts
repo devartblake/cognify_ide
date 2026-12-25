@@ -82,6 +82,46 @@ describe('Sprint 8 native direct AI application service', () => {
 			{ role: 'Reviewer', messages: 1, carriesUserText: true, projectContext: false, tools: undefined },
 		]);
 	});
+	it('sends attached code and project facts only when the request carries them', async () => {
+		const requests: ProviderRequest[] = [];
+		const registry = new DirectProviderRegistry();
+		registry.register(fakeProvider('openai', requests, { discovery: 0, inference: 0 }));
+		const service = new DirectAssistantService(registry);
+		const context = { material: [{ label: 'app/main.py:5-35', text: 'print(x)', path: 'app/main.py' }], projectFacts: 'Run: `uvicorn app.main:app`.' };
+		for (const mode of ['chat', 'plan', 'explain', 'guide', 'fix', 'review'] as const) {
+			await service.send({ providerId: 'openai', modelId: 'mock', mode, prompt: 'NameError at line 20', context, policy: { localOnly: false }, signal: new AbortController().signal, onEvent: () => { } });
+		}
+		assert.deepStrictEqual(requests.map(request => {
+			const content = request.messages[0].content;
+			return [content.includes('NameError at line 20'), content.includes('### app/main.py:5-35') && content.includes('print(x)'), content.includes('uvicorn app.main:app')];
+		}), [
+			[true, true, false],
+			[true, true, false],
+			[true, true, false],
+			[true, true, true],
+			[true, true, true],
+			[true, true, false],
+		]);
+	});
+	it('keeps a request with a credential or a sensitive file on this computer', async () => {
+		const calls = { discovery: 0, inference: 0 };
+		const local = { discovery: 0, inference: 0 };
+		const registry = new DirectProviderRegistry();
+		registry.register(fakeProvider('openai', [], calls));
+		registry.register(fakeProvider('ollama', [], local));
+		const service = new DirectAssistantService(registry);
+		// Built at run time, so the file holds no credential-shaped literal.
+		const key = 'sk-' + 'a1B2'.repeat(10);
+		const send = (providerId: string, prompt: string, material: { label: string; text: string; path?: string }[]) => service.send({ providerId, modelId: 'mock', mode: 'explain', prompt, context: { material }, policy: { localOnly: false }, signal: new AbortController().signal, onEvent: () => { } });
+		const outcomes = [
+			(await send('openai', `why does ${key} fail?`, [])).outcome,
+			(await send('openai', 'explain', [{ label: 'config.py:1-3', text: `api_key = "${key}"`, path: 'config.py' }])).outcome,
+			(await send('openai', 'explain', [{ label: '.env:1-2', text: 'DEBUG=1', path: '.env' }])).outcome,
+			(await send('ollama', 'explain', [{ label: '.env:1-2', text: 'DEBUG=1', path: '.env' }])).outcome,
+			(await send('openai', 'explain', [{ label: 'app.py:1-2', text: 'DEBUG = 1', path: 'app.py' }])).outcome,
+		];
+		assert.deepStrictEqual({ outcomes, cloudCalls: calls.inference, localCalls: local.inference }, { outcomes: ['failed', 'failed', 'failed', 'success', 'success'], cloudCalls: 1, localCalls: 1 });
+	});
 	it('rejects tool events rather than executing them', async () => {
 		const registry = new DirectProviderRegistry();
 		registry.register({ id: 'ollama', residency: 'local', async listModels() { return []; }, async *stream() { yield { type: 'tool-call', name: 'shell', callId: '1', argumentsJson: '{}' }; } });

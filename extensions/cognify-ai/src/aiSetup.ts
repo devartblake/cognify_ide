@@ -35,9 +35,9 @@ function readinessMessage(assessment: AiSetupAssessment): string {
 
 /** Localized messages, kept together so the notice and the report use the same wording. */
 const vm = {
-	ready: () => vscode.l10n.t('Cognify AI is ready: GitHub Copilot is signed in, so Chat can run `@cognify` roles.'),
-	needsCopilot: () => vscode.l10n.t('Cognify chat roles need a GitHub Copilot sign-in. Other language models are available to the Cognify router, but Chat only runs `@cognify` requests once Copilot is signed in.'),
-	noModels: () => vscode.l10n.t('No language model is available. Cognify chat roles need a GitHub Copilot sign-in; you can also add models from other providers or a local Ollama.'),
+	ready: () => vscode.l10n.t('GitHub Copilot is signed in, so Chat can run the Cognify agents. The Cognify AI panel works on a provider you configure, without Copilot.'),
+	needsCopilot: () => vscode.l10n.t('The Cognify agents in Chat need a GitHub Copilot sign-in. The Cognify AI panel works without one, on a provider you configure.'),
+	noModels: () => vscode.l10n.t('No language model is available to Chat. The Cognify agents in Chat need a GitHub Copilot sign-in. The Cognify AI panel works without one, on a provider you configure.'),
 };
 
 function describeVendor(vendor: VendorSetup, now: number): string {
@@ -79,10 +79,8 @@ export function formatAiSetupReport(assessment: AiSetupAssessment, now = Date.no
 
 /**
  * Register `Cognify: Check AI Setup` and, at activation, warn once when Chat
- * cannot run `@cognify` (no Copilot model). Activation happens when a user
- * invokes `@cognify`, even if Chat then refuses the request with "Language
- * model unavailable" before the participant handler runs, so this is the
- * earliest point at which Cognify can explain the requirement.
+ * cannot run the Cognify agents (no Copilot model), and say that the Cognify
+ * AI panel works without one.
  */
 export function registerAiSetup(context: vscode.ExtensionContext, router: CognifyRouter, log: vscode.LogOutputChannel): vscode.Disposable {
 	const store: vscode.Disposable[] = [];

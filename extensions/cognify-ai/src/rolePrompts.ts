@@ -3,9 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Role commands and their prompts. Pure: no `vscode` import, so it is unit tested
-// with `node --test`. The participant (roles.ts) routes every command through the
-// same router, footer and audit trail; only the role, task and prompt differ.
+// The prompts of Cognify's role commands (Explain, Guide Me, Fix, Review). Pure: no `vscode`
+// import, so it is unit tested with `node --test`. The Cognify AI panel builds its requests from them.
 
 /** Code or text the user attached or selected. */
 export interface ContextMaterial {
@@ -15,23 +14,8 @@ export interface ContextMaterial {
 	readonly path?: string;
 }
 
-/** The `@cognify` slash commands. */
-export type RoleCommandName = 'review' | 'explain' | 'guide' | 'fix';
-
-export interface RoleCommandSpec {
-	readonly command: RoleCommandName;
-	/** `CognifyRoleId` in router.ts; kept as a string so this module stays import-free. */
-	readonly role: 'reviewer' | 'tutor' | 'coder';
-	/** `CognifyTask` in router.ts. */
-	readonly task: 'review' | 'explain' | 'edit';
-	/** Whether the command needs attached or selected code to be useful. */
-	readonly requiresMaterial: boolean;
-	/** Whether the prompt includes what Project Cognition knows about running and testing the project (S5-07, S5-08). */
-	readonly usesProjectContext?: boolean;
-	readonly buildPrompt: (userPrompt: string, material: readonly ContextMaterial[], projectContext?: string) => string;
-}
-
-function materialSections(material: readonly ContextMaterial[]): string {
+/** The code sections of a prompt, one per attachment; empty when there is none. */
+export function materialSections(material: readonly ContextMaterial[]): string {
 	return material.map(m => `### ${m.label}\n\`\`\`\n${m.text}\n\`\`\``).join('\n\n');
 }
 
@@ -83,16 +67,4 @@ export function buildFixPrompt(userPrompt: string, material: readonly ContextMat
 		materialSections(material),
 		projectSection(projectContext),
 	].filter(Boolean).join('\n\n');
-}
-
-/** Every role command the participant handles. */
-export const ROLE_COMMANDS: readonly RoleCommandSpec[] = [
-	{ command: 'review', role: 'reviewer', task: 'review', requiresMaterial: true, buildPrompt: buildReviewPrompt },
-	{ command: 'explain', role: 'tutor', task: 'explain', requiresMaterial: false, buildPrompt: buildExplainPrompt },
-	{ command: 'guide', role: 'tutor', task: 'explain', requiresMaterial: false, usesProjectContext: true, buildPrompt: buildGuidePrompt },
-	{ command: 'fix', role: 'coder', task: 'edit', requiresMaterial: false, usesProjectContext: true, buildPrompt: buildFixPrompt },
-];
-
-export function getRoleCommand(command: string | undefined): RoleCommandSpec | undefined {
-	return ROLE_COMMANDS.find(spec => spec.command === command);
 }
