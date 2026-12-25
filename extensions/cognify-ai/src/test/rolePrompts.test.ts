@@ -6,21 +6,12 @@
 // Run with: pnpm test (node --test, TypeScript type stripping)
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { getRole, vendorPreferenceFor } from '../router.ts';
-import { buildExplainPrompt, buildFixPrompt, buildGuidePrompt, buildReviewPrompt, getRoleCommand, ROLE_COMMANDS } from '../rolePrompts.ts';
+import { vendorPreferenceFor } from '../router.ts';
+import { buildExplainPrompt, buildFixPrompt, buildGuidePrompt, buildReviewPrompt } from '../rolePrompts.ts';
 
 const CODE = [{ label: 'src/a.ts:1-3', text: 'export const add = (a, b) => a + b;' }];
 
 describe('role commands (S2-13)', () => {
-	test('each command maps to a role that owns its task', () => {
-		assert.deepEqual(
-			ROLE_COMMANDS.map(spec => [spec.command, spec.role, spec.task, getRole(spec.role).tasks.includes(spec.task)]),
-			[['review', 'reviewer', 'review', true], ['explain', 'tutor', 'explain', true], ['guide', 'tutor', 'explain', true], ['fix', 'coder', 'edit', true]],
-		);
-		assert.equal(getRoleCommand('explain')?.role, 'tutor');
-		assert.equal(getRoleCommand('deploy'), undefined);
-	});
-
 	test('explain routes Copilot first, then Gemini and GPT (contract section 5)', () => {
 		assert.deepEqual(vendorPreferenceFor('explain'), ['copilot', 'gemini', 'openai']);
 	});
@@ -50,12 +41,10 @@ describe('role commands (S2-13)', () => {
 			guide: [guide.includes('The user\'s goal: add a page that lists users'), guide.includes('numbered steps'), guide.includes('never claim to have run'), guide.includes(context), guide.includes(CODE[0].text)],
 			fix: [fix.includes('The problem: NameError'), fix.includes('smallest change'), fix.includes('apply it themselves'), fix.includes(context), fix.includes(CODE[0].text)],
 			noContextSection: bare.includes('What Cognify knows about this project'),
-			usesContext: ROLE_COMMANDS.filter(spec => spec.usesProjectContext).map(spec => spec.command),
 		}, {
 			guide: [true, true, true, true, true],
 			fix: [true, true, true, true, true],
 			noContextSection: false,
-			usesContext: ['guide', 'fix'],
 		});
 	});
 });

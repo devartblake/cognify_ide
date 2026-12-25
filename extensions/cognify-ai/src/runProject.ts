@@ -12,7 +12,7 @@ import { EnvironmentRunners, pickProject, projectTasks } from './environmentTask
 import { readProjectFile } from './environments/managedLocal';
 import { isPortInUse, type ReadyCheck, waitForHttp } from './environments/portProbe';
 import { openPreview, PreviewSurface } from './preview';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 export type RunOutcome =
 	| { readonly outcome: 'running'; readonly port: number; readonly url: string; readonly surface: PreviewSurface }

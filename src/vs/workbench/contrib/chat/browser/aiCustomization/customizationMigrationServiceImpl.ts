@@ -12,7 +12,6 @@ import { URI } from '../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { isClaudeHookFile } from '../../common/promptSyntax/hookCompatibility.js';
 import { isCopilotAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
@@ -30,12 +29,6 @@ import { ILanguageModelToolsService } from '../../common/tools/languageModelTool
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { isChatExtensionItem } from './aiCustomizationItemSource.js';
 import { readLocalFormatHookEvents } from './localFormatHooks.js';
-
-/**
- * Cognify: the built-in extension that contributes `@cognify`. Its participant ships with the product, so it is
- * not something the user can update, and it is left out of the chat participants that "need an update" (#127).
- */
-const COGNIFY_AI_EXTENSION_ID = 'vscode.cognify-ai';
 
 export class CustomizationMigrationService extends Disposable implements ICustomizationMigrationService {
 	declare readonly _serviceBrand: undefined;
@@ -97,8 +90,7 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				return {
 					type,
 					items: this.chatAgentService.getAgents()
-						.filter(agent => !agent.isCore && !agent.isDefault && !agent.isDynamic && agent.extensionId.value && !isChatExtensionItem(agent.extensionId, this.productService)
-							&& !ExtensionIdentifier.equals(agent.extensionId, COGNIFY_AI_EXTENSION_ID)) // Cognify: see COGNIFY_AI_EXTENSION_ID
+						.filter(agent => !agent.isCore && !agent.isDefault && !agent.isDynamic && agent.extensionId.value && !isChatExtensionItem(agent.extensionId, this.productService))
 						.map(agent => ({
 							id: agent.id,
 							name: `@${agent.name}`,

@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import { CognifyRoleId, getRole } from './router';
 import { COGNIFY_VENDOR, CognifyRouter, createRequestId } from './routing';
-import type { RoleLog } from './roles';
+import type { RoleLog } from './logging';
 
 /** The roles that get a Cognify model: the ones with a custom agent (`agents/*.agent.md`). */
 const ROUTED_ROLES: readonly CognifyRoleId[] = ['planner', 'coder', 'reviewer', 'tester', 'tutor'];

@@ -4,6 +4,14 @@ Changes to the built-in Cognify AI extension, newest first. The extension is ver
 
 ## [Unreleased]
 
+### Removed
+
+- **The `@cognify` chat participant (#127):** the `chatParticipants` contribution, `roles.ts` (`createRoleHandler`, `formatTraceFooter`) and the command table in `rolePrompts.ts` are removed. `RoleLog` moves to `logging.ts`.
+
+### Changed
+
+- **Role commands open the Cognify AI panel (#127):** `beginnerModes.ts` builds a `NativeAssistantRequest` (mode, prompt, attached code) for Explain, Review (new, `cognify.reviewSelection`), Fix and Guide Me; `nativeAssistant.ts` keeps the attachment on the host and shows it in the page, which reports `ready`, `removeAttachment` and, on submit, `attached` and `projectFacts`. `buildDirectPrompt` takes the attached code and the project facts; `assessDirectPrivacy` runs the privacy gate over the whole request, and `DirectAssistantService.send` makes the policy local-only when it says so.
+
 ### Added
 
 - **Tutor agent (#127):** `agents/tutor.agent.md` (**Cognify Tutor**, read-only, handoff **Make the Change** to the Coder) and the routed model `Cognify · Tutor` (`ROUTED_ROLES` in `modelProvider.ts`). Every `@cognify` role now has a custom agent, the route upstream supports in the Copilot harness. The participant's help and welcome texts name the agents.

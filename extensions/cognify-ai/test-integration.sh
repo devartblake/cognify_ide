@@ -12,7 +12,18 @@ EXT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$EXT/../.." && pwd)"
 TSC="node $ROOT/node_modules/@typescript/native/lib/tsc.js"
 WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+# On a failure, show what the file watcher logged: a watcher that stopped or restarted
+# explains tests that wait for a file event which never comes.
+cleanup() {
+	status=$?
+	if [ "$status" -ne 0 ]; then
+		echo "--- file watcher log lines (tests failed) ---"
+		grep -rhiE "file watcher|watcher\] |ENOSPC|inotify" "$WORK/logs" 2>/dev/null | tail -n 60 || true
+		echo "--- end of file watcher log lines ---"
+	fi
+	rm -rf "$WORK"
+}
+trap cleanup EXIT
 
 $TSC --project "$EXT/tsconfig.json"
 $TSC --project "$EXT/test-fixtures/fake-lm/tsconfig.json"

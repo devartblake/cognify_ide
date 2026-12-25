@@ -455,8 +455,6 @@ suite('CustomizationMigrationService', () => {
 			participant('default', { isDefault: true }),
 			participant('dynamic', { isDynamic: true }),
 			participant('copilot', { extensionId: new ExtensionIdentifier('github.Copilot-Chat') }),
-			// Cognify: the product's own participant is not reported (#127)
-			participant('cognify', { extensionId: new ExtensionIdentifier('vscode.cognify-ai') }),
 		];
 		const tools = new TestMigrationToolsService();
 		const toolSet = (id: string, source: ToolDataSource, options: Partial<Pick<IToolSet, 'deprecated' | 'hiddenInToolsPicker'>> = {}): IToolSet => ({

@@ -38,34 +38,6 @@
       "editor.minimap.enabled": false,
       "files.autoSave": "afterDelay"
     },
-    "chatParticipants": [
-      {
-        "id": "cognify.roles",
-        "name": "cognify",
-        "fullName": "Cognify",
-        "description": "%participant.description%",
-        "welcomeMessage": "%participant.welcomeMessage%",
-        "isSticky": false,
-        "commands": [
-          {
-            "name": "review",
-            "description": "%command.review.description%"
-          },
-          {
-            "name": "explain",
-            "description": "%command.explain.description%"
-          },
-          {
-            "name": "guide",
-            "description": "%command.guide.description%"
-          },
-          {
-            "name": "fix",
-            "description": "%command.fix.description%"
-          }
-        ]
-      }
-    ],
     "languageModelTools": [
       {
         "name": "cognify_projectModel",
@@ -177,6 +149,11 @@
       {
         "command": "cognify.explainSelection",
         "title": "%command.explainSelection.title%",
+        "category": "Cognify"
+      },
+      {
+        "command": "cognify.reviewSelection",
+        "title": "%command.reviewSelection.title%",
         "category": "Cognify"
       },
       {
@@ -490,6 +467,10 @@
         {
           "command": "cognify.explainSelection",
           "group": "1_cognify@1"
+        },
+        {
+          "command": "cognify.reviewSelection",
+          "group": "1_cognify@2"
         }
       ],
       "commandPalette": [
